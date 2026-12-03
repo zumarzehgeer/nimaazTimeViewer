@@ -2,11 +2,11 @@
 
 A React and TypeScript prayer-time display for a mosque screen, with configurable adhan/iqamah times, a next-prayer countdown, announcements and account-synced settings.
 
-**[Try the synthetic guest demo](https://nimaaz-time-viewer.vercel.app/?demo=1)** · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaz-time-viewer.vercel.app) · [Code tour](#code-tour)
+**[Try the synthetic guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1)** · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaztimeviewer.zumarzehgeer.workers.dev) · [Code tour](#code-tour)
 
 The guest demo uses synthetic prayer times and an example clock. It needs no account, Firebase configuration or prayer-provider connection. Switch between weekday, Friday and overnight scenarios; try the theme toggle or change the sample display name and iqamah offset. Changes remain in memory and reset on reload. The account application still requires sign-in.
 
-Guest mode and the account application are available from the same Vercel deployment. The guest URL above opens synthetic data without an account; Account sign-in opens the separate authenticated flow. The implementation and its validation are merged into the default branch.
+Guest mode and the account application are available from the same Cloudflare Workers deployment. The guest URL above opens synthetic data without an account; Account sign-in opens the separate authenticated flow. The implementation and its validation are merged into the default branch.
 
 ![Nimaaz guest demo on desktop](docs/nimaaz-guest-desktop.png)
 
@@ -36,7 +36,7 @@ The display and demo share prayer-list, Friday-selection and countdown calculati
 | Accounts and persistence | Firebase Authentication, Cloud Firestore |
 | Dates and schedules | date-fns, Aladhan API |
 | Location search | OpenStreetMap Nominatim |
-| Optional hadith | hadithapi.com through a Vite/Vercel proxy |
+| Optional hadith | hadithapi.com through a Vite/Cloudflare Worker proxy |
 
 ## Run locally
 
@@ -84,13 +84,25 @@ Firebase web-app configuration is embedded in the browser bundle; it is not a se
 
 Missing `VITE_FIREBASE_API_KEY` causes the application to stop at runtime with a configuration message. A successful build alone does not validate Firebase configuration, sign-in or database access.
 
-Hadith content is optional and configured in application settings. Its current API key is supplied by the browser to `/api/hadith`; do not use a privileged credential. The Vite development proxy handles that endpoint locally. In production, `api/hadith.js` supplies the Vercel function; a static host must provide an equivalent endpoint for that feature.
+Hadith content is optional and configured in application settings. Its current API key is supplied by the browser to `/api/hadith`; do not use a privileged credential. The Vite development proxy handles that endpoint locally. In production, `worker/index.js` serves it on Cloudflare Workers (`api/hadith.js` is the Vercel equivalent); a static host must provide an equivalent endpoint for that feature.
 
-### Cloudflare guest preview
+### Deploy to Cloudflare Workers
 
-`wrangler.jsonc` points Cloudflare Workers Builds at the generated `dist/` assets. The configured branch command, `npx wrangler versions upload`, uploads a preview version; it does not replace the existing Vercel account application. Open the preview with `?demo=1` to use the synthetic guest experience without Firebase configuration.
+`wrangler.jsonc` serves the built `dist/` assets and sends `/api/*` requests to `worker/index.js`. In Cloudflare Workers Builds, use:
 
-This Cloudflare target serves static assets only. It does not run the Vercel `api/hadith.js` function, and the current Cloudflare build has no Firebase variables. Account mode is therefore not an evaluation path on that preview. The existing Vercel URL remains the account application. Provisioning equivalent API routing and build configuration is separate work before using Cloudflare for account mode.
+| Setting | Value |
+|---|---|
+| Project name | `nimaaztimeviewer` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Non-production branch deploy command | `npx wrangler versions upload` |
+| Build variables | The six `VITE_FIREBASE_*` values above |
+
+The Firebase values are read at build time, so they must be build variables, and changing them requires a new build. `.node-version` selects Node 24. To run the built app together with the Worker locally, use `npm run preview:worker`.
+
+### Retiring the previous Vercel address
+
+The new address is a separate browser origin: users sign in again, and installed apps and open screens keep using the old one. After verifying the new deployment, set the build variable `VITE_MOVED_TO=https://nimaaztimeviewer.zumarzehgeer.workers.dev` **on Vercel only** and redeploy there. That build replaces the old service worker with a self-removing one and redirects visitors. Never set it on Cloudflare. A screen picks up the change when its browser next checks for a worker update, typically on reload, so a screen that is never reloaded may need a manual visit. Keep the old deployment online until every screen has moved.
 
 ## Code tour
 
@@ -110,7 +122,7 @@ This Cloudflare target serves static assets only. It does not run the Vercel `ap
 | `src/services/geocoding.ts` | Nominatim search/reverse lookup |
 | `src/services/hadith.ts` | Hadith selection and proxy requests |
 | `src/firebase.ts` | Firebase initialization and persistent multi-tab cache |
-| `vite.config.ts`, `api/hadith.js` | PWA caching and development/production proxy |
+| `vite.config.ts`, `worker/index.js`, `api/hadith.js` | PWA caching and development/Cloudflare/Vercel proxy |
 
 ### Data flow and storage
 
@@ -137,7 +149,7 @@ npm run test:upgrade
 npm run preview
 ```
 
-The build performs TypeScript checking and creates `dist/`. Preview serves the static build; it does not run the Vercel API function. Node's test runner covers schedule boundaries and overrides. The browser-test command first creates a test-only build with synthetic Firebase configuration, then runs six desktop/mobile Chromium cases: isolated guest behavior, controls/focus, and configured sign-in-shell caching with offline navigation into guest mode. Firebase/provider requests are blocked in the account-shell test; no credentials are entered. CI separately builds without Firebase configuration before these browser checks. The separate [local account suite](docs/ACCOUNT-VALIDATION.md) uses official Auth/Firestore emulators for owner-only rules and account behavior, with synthetic/blocked providers. See the dated [validation and dependency record](docs/VALIDATION.md).
+The build performs TypeScript checking and creates `dist/`. Preview serves the static build without an API; `npm run preview:worker` includes the Cloudflare Worker. Node's test runner covers schedule boundaries and overrides. The browser-test command first creates a test-only build with synthetic Firebase configuration, then runs six desktop/mobile Chromium cases: isolated guest behavior, controls/focus, and configured sign-in-shell caching with offline navigation into guest mode. Firebase/provider requests are blocked in the account-shell test; no credentials are entered. CI separately builds without Firebase configuration before these browser checks. The separate [local account suite](docs/ACCOUNT-VALIDATION.md) uses official Auth/Firestore emulators for owner-only rules and account behavior, with synthetic/blocked providers. See the dated [validation and dependency record](docs/VALIDATION.md).
 
 ## Current limitations
 
