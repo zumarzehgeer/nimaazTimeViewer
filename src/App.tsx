@@ -172,6 +172,7 @@ export default function App() {
         <div className='text-center text-white'>
           <div className='text-5xl mb-4'>⚠️</div>
           <p className='text-red-300'>{error}</p>
+          <p className='mt-2 text-sm text-gray-400'>Retrying automatically…</p>
         </div>
       </div>
     );

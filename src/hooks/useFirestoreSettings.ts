@@ -3,6 +3,7 @@ import { doc, onSnapshot, setDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { MosqueSettings } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
+import { withoutUndefined } from '../lib/settings'
 
 export function mergeWithDefaults(data: Partial<MosqueSettings>): MosqueSettings {
   return {
@@ -44,7 +45,7 @@ export function useFirestoreSettings(uid: string | null): UseFirestoreSettingsRe
   const saveToFirestore = useCallback(
     (settings: MosqueSettings) => {
       if (!uid) return
-      setDoc(getConfigRef(uid), settings).catch(console.error)
+      setDoc(getConfigRef(uid), withoutUndefined(settings)).catch(console.error)
     },
     [uid],
   )
