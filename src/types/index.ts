@@ -162,7 +162,7 @@ export interface NextHijriHoliday {
 export interface DayCache {
   date: string           // "DD-MM-YYYY" gregorian
   timings: PrayerTimesData
-  hijri: HijriDate
+  hijri: HijriDate | null // unknown for times estimated from a previous year
   method: string
 }
 

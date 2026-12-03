@@ -8,6 +8,7 @@ import { fetchMethods } from '../services/aladhan'
 import { fetchHadith } from '../services/hadith'
 import type { MosqueSettings, NominatimResult, LocationState, CalculationMethod, HadithCollection, DisplayHadith } from '../types'
 import { COLLECTION_LABELS, COLLECTION_COUNTS } from '../types'
+import { setManualTime } from '../lib/settings'
 
 // Module-level — safe to reference from module-level components
 const sectionLabelCls = 'text-xs font-bold text-[#11999e] uppercase tracking-widest block'
@@ -169,10 +170,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, isDark = f
   const updateManualTime = (key: string, field: 'adhan' | 'iqamah', value: string) => {
     setDraft((prev) => ({
       ...prev,
-      manualTimes: {
-        ...prev.manualTimes,
-        [key]: { ...prev.manualTimes?.[key], [field]: value || undefined },
-      },
+      manualTimes: setManualTime(prev.manualTimes, key, field, value),
     }))
   }
 

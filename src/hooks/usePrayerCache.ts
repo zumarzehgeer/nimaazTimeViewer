@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { format } from 'date-fns'
 import { db } from '../firebase'
 import { fetchMonthCalendar } from '../services/aladhan'
+import { estimateFromPreviousYear, matchesInputs } from '../lib/monthCache'
 import type { LocationState, DayCache, MonthCache } from '../types'
 import type { PrayerTimesResult } from '../services/aladhan'
 
@@ -38,11 +39,19 @@ export function usePrayerCache(
   location: LocationState | null,
   methodId: number | null,
 ): UsePrayerCacheReturn {
-  const [cache, setCache] = useState<Record<string, DayCache>>({})
+  const inputsKey = `${uid}|${location?.lat}|${location?.lng}|${methodId}`
+  const [cache, setCache] = useState<{ key: string; days: Record<string, DayCache> }>({ key: '', days: {} })
   const [syncing, setSyncing] = useState(false)
   const [syncProgress, setSyncProgress] = useState(0)
-  // Computed once on mount — month only matters at startup, not mid-session
-  const syncTotal = useMemo(() => (new Date().getMonth() + 1 >= 11 ? 2 : 1) * 12, [])
+  // Screens stay open for weeks: sync again each new day and whenever the network returns.
+  const today = format(new Date(), 'yyyy-MM-dd')
+  const [reconnects, setReconnects] = useState(0)
+  useEffect(() => {
+    const onOnline = () => setReconnects((n) => n + 1)
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [])
+  const syncTotal = (new Date().getMonth() + 1 >= 11 ? 2 : 1) * 12
 
   useEffect(() => {
     if (!uid || !location) return
@@ -57,8 +66,8 @@ export function usePrayerCache(
     const years = [currentYear]
     if (currentMonth >= 11) years.push(currentYear + 1)
 
+    setSyncing(false)
     setSyncProgress(0)
-    setCache({})
 
     const failedMonths = loadFailedMonths()
 
@@ -87,11 +96,13 @@ export function usePrayerCache(
         if (snap?.exists()) {
           const stored = snap.data() as MonthCache
           const fresh = Date.now() - stored.fetchedAt < CACHE_TTL_MS
-          if (fresh && stored.lat === lat && stored.lng === lng && stored.methodId === methodId) {
-            monthData = stored
-            failedMonths.delete(key)
-          } else if (stored.days?.length) {
-            staleData = stored // keep as offline fallback if refresh fails
+          if (matchesInputs(stored, { lat, lng, methodId })) {
+            if (fresh) {
+              monthData = stored
+              failedMonths.delete(key)
+            } else if (stored.days?.length) {
+              staleData = stored // keep as offline fallback if refresh fails
+            }
           }
         }
 
@@ -116,17 +127,8 @@ export function usePrayerCache(
                 const prevSnap = await getDoc(prevYearRef)
                 if (prevSnap.exists()) {
                   const prevData = prevSnap.data() as MonthCache
-                  if (prevData.days?.length) {
-                    // Re-key dates from the previous year to the current year so
-                    // getTimingsForDate("15-01-2027") finds "15-01-2027", not "15-01-2026".
-                    // day.date format is "DD-MM-YYYY" — slice(0,6) gives "DD-MM-".
-                    monthData = {
-                      ...prevData,
-                      days: prevData.days.map((d) => ({
-                        ...d,
-                        date: d.date.slice(0, 6) + year,
-                      })),
-                    }
+                  if (prevData.days?.length && matchesInputs(prevData, { lat, lng, methodId })) {
+                    monthData = estimateFromPreviousYear(prevData, year)
                   }
                 }
               } catch { /* ignore — truly no data available */ }
@@ -151,7 +153,8 @@ export function usePrayerCache(
       saveFailedMonths(failedMonths)
 
       if (!aborted) {
-        setCache(newCache)
+        // Keep days already loaded for these inputs if this pass could not replace them.
+        setCache((prev) => ({ key: inputsKey, days: prev.key === inputsKey ? { ...prev.days, ...newCache } : newCache }))
         setSyncing(false)
       }
     }
@@ -159,16 +162,16 @@ export function usePrayerCache(
     ensureYears()
 
     return () => { aborted = true }
-  }, [uid, location?.lat, location?.lng, methodId])
+  }, [inputsKey, today, reconnects])
 
   const getTimingsForDate = useCallback(
     (date: Date): PrayerTimesResult | null => {
       const key = format(date, 'dd-MM-yyyy')
-      const entry = cache[key]
+      const entry = cache.key === inputsKey ? cache.days[key] : undefined
       if (!entry) return null
       return { timings: entry.timings, hijri: entry.hijri, method: entry.method }
     },
-    [cache],
+    [cache, inputsKey],
   )
 
   return { getTimingsForDate, syncing, syncProgress, syncTotal }

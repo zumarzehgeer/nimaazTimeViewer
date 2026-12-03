@@ -1,11 +1,11 @@
-import { format, parse, differenceInCalendarDays } from 'date-fns'
-import type { AladhanResponse, PrayerTimesData, HijriDate, CalculationMethod, NextHijriHoliday, DayCache } from '../types'
+import { format, parse } from 'date-fns'
+import type { AladhanResponse, PrayerTimesData, HijriDate, CalculationMethod, DayCache } from '../types'
 
 const BASE_URL = 'https://api.aladhan.com/v1'
 
 export interface PrayerTimesResult {
   timings: PrayerTimesData
-  hijri: HijriDate
+  hijri: HijriDate | null
   method: string
 }
 
@@ -72,13 +72,11 @@ export async function fetchMethods(): Promise<CalculationMethod[]> {
     .sort((a, b) => a.id - b.id)
 }
 
-export async function fetchNextHijriHoliday(): Promise<NextHijriHoliday> {
+export async function fetchNextHijriHoliday(): Promise<{ name: string; date: Date }> {
   const res = await fetch(`${BASE_URL}/nextHijriHoliday`)
   if (!res.ok) throw new Error(`Request failed with status ${res.status}`)
   const json = await res.json()
   const { hijri, gregorian } = json.data
   const name: string = hijri.holidays?.[0] ?? 'Islamic Holiday'
-  const holidayDate = parse(gregorian.date, 'dd-MM-yyyy', new Date())
-  const daysUntil = differenceInCalendarDays(holidayDate, new Date())
-  return { name, daysUntil }
+  return { name, date: parse(gregorian.date, 'dd-MM-yyyy', new Date()) }
 }

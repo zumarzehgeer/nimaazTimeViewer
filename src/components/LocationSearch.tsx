@@ -97,6 +97,7 @@ export function LocationSearch({ onSelect }: LocationSearchProps) {
           )}
         </div>
         <button
+          type="button"
           onClick={handleDetect}
           disabled={detecting}
           title="Use my location"
