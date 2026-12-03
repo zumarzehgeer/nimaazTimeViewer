@@ -1,7 +1,7 @@
 import type { DisplayHadith, HadithCollection } from '../types'
 import { COLLECTION_COUNTS, COLLECTION_LABELS } from '../types'
 
-// Server-side proxy — Vite proxies in dev, Vercel serverless function in prod.
+// Server-side proxy — Vite proxies in dev, worker/index.js on Cloudflare (api/hadith.js on Vercel).
 // Avoids CORS (hadithapi.com doesn't support it).
 const BASE_URL = '/api/hadith'
 

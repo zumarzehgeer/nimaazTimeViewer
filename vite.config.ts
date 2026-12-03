@@ -8,6 +8,8 @@ export default defineConfig({
     VitePWA({
       injectRegister: false,
       registerType: 'autoUpdate',
+      // Retiring an old host: replace its installed worker with one that removes itself.
+      selfDestroying: Boolean(process.env.VITE_MOVED_TO),
       // manifest is provided via public/manifest.webmanifest
       manifest: false,
       includeAssets: ['icons/*.png', 'icons/*.svg'],
@@ -15,6 +17,8 @@ export default defineConfig({
         // Manual account-only registration still needs the original auto-update behavior.
         skipWaiting: true,
         clientsClaim: true,
+        // API requests must reach the network, never the cached app shell.
+        navigateFallbackDenylist: [/^\/api\//],
         // Pre-cache everything Vite builds
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
