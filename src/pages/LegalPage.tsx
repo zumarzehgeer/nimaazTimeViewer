@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { PRIVACY_UPDATED } from '../lib/privacyVersion'
-import { ANALYTICS_ENABLED, CONTACT_EMAIL, OPERATOR_NAME, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
+import { ANALYTICS_ENABLED, APP_CHECK_SITE_KEY, CONTACT_EMAIL, OPERATOR_NAME, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
 
 const UPDATED = PRIVACY_UPDATED
 
@@ -73,6 +73,9 @@ function Privacy() {
       <Section title="Services that receive data">
         <ul className="list-disc pl-5 space-y-1">
           <li><strong>Firebase (Google)</strong>: sign-in and the account data above.</li>
+          {APP_CHECK_SITE_KEY && (
+            <li><strong>Google reCAPTCHA</strong>: checks that requests come from this app, using information about your browser and device and your IP address.</li>
+          )}
           <li><strong>AlAdhan</strong> (api.aladhan.com): the mosque's coordinates, dates and calculation settings, to calculate prayer times and Hijri dates.</li>
           <li><strong>OpenStreetMap Nominatim</strong>: the place names you search for, or your device's coordinates when you press "Use my location".</li>
           <li><strong>HadithAPI</strong> (hadithapi.com): only if you turn hadith on. Requests pass through our server with your API key.</li>

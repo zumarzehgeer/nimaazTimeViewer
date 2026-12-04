@@ -103,6 +103,7 @@ Optional, off when unset:
 | `VITE_OPERATOR_NAME` | Names who is responsible for the data on the privacy notice. Unset, it says "the developer of Nimaaz Time Viewer". |
 | `VITE_SUPPORT_UPI_ID` | Shows "Support this app" (sign-in, Settings → Account, demo) with a UPI QR code for voluntary support of the developer. Unset, no support option appears. Never shown on the mosque display. |
 | `VITE_SUPPORT_NAME` | Optional payee name in that UPI request. |
+| `VITE_RECAPTCHA_SITE_KEY` | Turns on Firebase App Check with that reCAPTCHA Enterprise key, and adds it to the privacy notice. Follow [docs/APP-CHECK.md](docs/APP-CHECK.md), which also covers a separate development project. |
 | `VITE_CF_ANALYTICS_TOKEN` | Site token from Cloudflare Web Analytics (no cookies). Adds the beacon to `index.html` at build time and a "Visit statistics" section to the privacy notice. Unset, no analytics. |
 
 Missing `VITE_FIREBASE_API_KEY` causes the application to stop at runtime with a configuration message. A successful build alone does not validate Firebase configuration, sign-in or database access.
