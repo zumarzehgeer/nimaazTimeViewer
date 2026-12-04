@@ -222,6 +222,15 @@ export interface ScheduledNotice {
   place?: string
 }
 
+/** Full-screen messages around each prayer. */
+export interface AlertSettings {
+  enabled: boolean
+  /** How long the adhan screen stays */
+  adhanMinutes: number
+  /** How long "silence your phone" stays from the iqamah */
+  silenceMinutes: number
+}
+
 export interface MosqueSettings {
   mosqueName: string
   location: LocationState | null
@@ -246,6 +255,7 @@ export interface MosqueSettings {
   extraJumuah: JumuahJamaat[]
   announcements: string[]
   scheduledNotices: ScheduledNotice[]
+  alerts: AlertSettings
   methodId: number | null
   hadith: HadithSettings
 }
@@ -328,6 +338,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
   jumuahAdhan: '',
   extraJumuah: [],
   scheduledNotices: [],
+  alerts: { enabled: false, adhanMinutes: 2, silenceMinutes: 10 },
   announcements: [],
   methodId: null,
   hadith: {

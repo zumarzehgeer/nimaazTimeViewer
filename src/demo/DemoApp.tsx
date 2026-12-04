@@ -10,6 +10,8 @@ import { ramadanDisplay } from '../lib/ramadan'
 import { RamadanPanel } from '../components/RamadanPanel'
 import { EidBanner } from '../components/EidBanner'
 import { activeEidAnnouncements } from '../lib/eid'
+import { prayerAlert } from '../lib/alerts'
+import { PrayerAlertScreen } from '../components/PrayerAlertScreen'
 import './demo.css'
 
 function SampleSettings({ settings, onSave, onClose }: {
@@ -66,6 +68,8 @@ export default function DemoApp() {
     prayers: allPrayers, tomorrowPrayers: allPrayers,
   })
   const eids = activeEidAnnouncements(settings.eidAnnouncements, now)
+  // Only the adhan sample turns the full-screen messages on, so other samples stay explorable.
+  const alert = prayerAlert(prayers, now, { ...settings.alerts, enabled: scenario === 'adhan' })
   return <div className="guest-demo">
     <header className="demo-controls">
       <div><h1>Guest demo</h1><p>Synthetic prayer times. Explore a sample display without an account.</p></div>
@@ -91,6 +95,7 @@ export default function DemoApp() {
       isTomorrow={next.isTomorrow} hijri={demoHijri(isRamadan, 12)} nextHoliday={null} hadith={null} hadithLoading={false}
       hadithTransitioning={false} settings={settings} method={demoSchedule.method}
       onOpenSettings={() => setShowSettings(true)} isDark={isDark} onToggleTheme={() => setIsDark((value) => !value)} />
+    {!showSettings && <PrayerAlertScreen alert={alert} isDark={isDark} />}
     {showSettings && <SampleSettings settings={settings} onClose={() => setShowSettings(false)}
       onSave={(value) => { setSettings(value); setShowSettings(false) }} />}
   </div>

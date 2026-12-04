@@ -15,6 +15,7 @@ import { TimeZoneSetting } from './TimeZoneSetting'
 import { IqamahSchedule } from './IqamahSchedule'
 import { EidSchedule } from './EidSchedule'
 import { ExtraJumuah } from './ExtraJumuah'
+import { AlertSettingsFields } from './AlertSettingsFields'
 import { NoticeSchedule } from './NoticeSchedule'
 import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../lib/ramadan'
 import { wallClock } from '../lib/time'
@@ -531,6 +532,15 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                       mutedText={mutedText}
                     />
                   </div>
+                </SectionCard>
+
+                <SectionCard title="Full-Screen Prayer Messages" isDark={d}>
+                  <AlertSettingsFields
+                    alerts={draft.alerts}
+                    onChange={(alerts) => setDraft((prev) => ({ ...prev, alerts }))}
+                    inlineInput={inlineInput}
+                    mutedText={mutedText}
+                  />
                 </SectionCard>
 
                 <SectionCard title="Scheduled Iqamah Changes" isDark={d}>
