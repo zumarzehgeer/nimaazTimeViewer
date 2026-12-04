@@ -11,17 +11,18 @@ import { language, LANGUAGE_LABELS, setLanguage, t, type Language } from '../../
 import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
 import { wallClock } from '../../prayer-times/time'
-import { chooseLocation } from '../chooseLocation'
+import type { LocationChoice } from '../useLocationChoice'
 
 interface GeneralTabProps extends DraftProps {
   /** Starts the setup steps again, saving the changes made so far. */
   onRunSetup: () => void
+  locationChoice: LocationChoice
   themeMode?: ThemeMode
   onThemeModeChange?: (mode: ThemeMode) => void
 }
 
 /** The mosque, its practice and location, and choices for this screen. */
-export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onThemeModeChange }: GeneralTabProps) {
+export function GeneralTab({ draft, setDraft, styles, locationChoice, onRunSetup, themeMode, onThemeModeChange }: GeneralTabProps) {
   const { d, inputCls, subLabelCls, mutedText } = styles
   return (
     <>
@@ -71,14 +72,15 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
       <SectionCard title={t('Location')} isDark={d}>
         <LocationPicker
           value={draft.location}
-          onChange={(location) => { void chooseLocation(location, setDraft) }}
+          onChange={locationChoice.choose}
           tone={d ? 'dark' : 'light'}
         />
         <div className="mt-4">
           <TimeZoneSetting
             value={draft.timeZone}
             location={draft.location}
-            onChange={(timeZone) => setDraft((prev) => ({ ...prev, timeZone }))}
+            lookup={locationChoice.lookup}
+            onChange={(timeZone) => { locationChoice.cancel(); setDraft((prev) => ({ ...prev, timeZone })) }}
             inputCls={inputCls}
             subLabelCls={subLabelCls}
             mutedText={mutedText}
@@ -161,7 +163,7 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
 
       <SectionCard title={t('Setup')} isDark={d}>
         <p className={`text-xs -mt-1 mb-2 ${mutedText}`}>{t('Goes through the mosque, the times and the screen again, one step at a time. Changes made here are saved first.')}</p>
-        <button type="button" onClick={onRunSetup} className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10">
+        <button type="button" onClick={onRunSetup} disabled={locationChoice.lookup === 'finding'} className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10">
           {t('Run setup again')}
         </button>
       </SectionCard>

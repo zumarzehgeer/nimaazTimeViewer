@@ -13,17 +13,18 @@ test('new accounts calculate on the device; accounts stored without a choice sta
 
 function holder(initial: MosqueSettings) {
   let value = initial
-  return { update: (updater: (prev: MosqueSettings) => MosqueSettings) => { value = updater(value) }, get: () => value }
+  // A copy on every change, as settings return from the account.
+  return { update: (updater: (prev: MosqueSettings) => MosqueSettings) => { value = structuredClone(updater(value)) }, get: () => value }
 }
 const srinagar = { label: 'Srinagar', lat: 34.08, lng: 74.8 }
 const london = { label: 'London', lat: 51.5, lng: -0.12 }
 
-test('choosing a location sets its time zone', async () => {
+test('choosing a location sets its time zone, and keeps the old one if none is found', async () => {
   const state = holder(newAccountSettings({ timeZone: 'Europe/London' }))
-  await chooseLocation(srinagar, state.update, async () => 'Asia/Kolkata')
+  assert.equal(await chooseLocation(srinagar, state.update, async () => 'Asia/Kolkata'), true)
   assert.deepEqual([state.get().location, state.get().timeZone], [srinagar, 'Asia/Kolkata'])
-  await chooseLocation(london, state.update, async () => null) // not found: the old place's zone is not kept
-  assert.equal(state.get().timeZone, null)
+  assert.equal(await chooseLocation(london, state.update, async () => null), false)
+  assert.deepEqual([state.get().location, state.get().timeZone], [london, 'Asia/Kolkata'])
 })
 
 test('a slow answer for an earlier location does not replace a later one', async () => {
@@ -33,7 +34,11 @@ test('a slow answer for an earlier location does not replace a later one', async
   await chooseLocation(srinagar, state.update, async () => 'Asia/Kolkata')
   answer('Europe/London')
   await first
-  assert.equal(state.get().timeZone, 'Asia/Kolkata')
+  assert.deepEqual([state.get().location, state.get().timeZone], [srinagar, 'Asia/Kolkata'])
+})
+
+test('a Saudi time zone on the screen does not give another country Umm al-Qura', () => {
+  assert.equal(automaticMethod(34.08, 74.8, 'Asia/Riyadh').id, 1)
 })
 
 // Figures from AlAdhan, which adds fixed minutes for these methods and uses Umm al-Qura across Saudi Arabia.

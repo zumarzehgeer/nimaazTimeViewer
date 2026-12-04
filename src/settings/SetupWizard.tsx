@@ -14,7 +14,7 @@ import { ExtraJumuah } from './ExtraJumuah'
 import { twelveHour } from '../shared/format'
 import { ScreenStatus } from '../screens/ScreenStatus'
 import { mergeEdits } from './mergeEdits'
-import { chooseLocation } from './chooseLocation'
+import { useLocationChoice } from './useLocationChoice'
 
 const STEPS = ['Your mosque', "Check today's times", 'Iqamah and Jumu\'ah', 'This screen'] as const
 const IQAMAH_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
@@ -37,6 +37,8 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
   // at that moment; only values left alone follow changes made on another device.
   const keep = (entered: MosqueSettings) => onSave(mergeEdits(start, entered, settings))
   const [step, setStep] = useState(0)
+  const locationChoice = useLocationChoice(setDraft)
+  const finding = locationChoice.lookup === 'finding'
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus() }, [step])
 
@@ -91,9 +93,9 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
               </label>
               <div>
                 <span className={subLabelCls}>{t('Location')}</span>
-                <LocationPicker value={draft.location} onChange={(location) => { void chooseLocation(location, setDraft) }} tone={d ? 'dark' : 'light'} />
+                <LocationPicker value={draft.location} onChange={locationChoice.choose} tone={d ? 'dark' : 'light'} />
               </div>
-              <TimeZoneSetting value={draft.timeZone} location={draft.location} onChange={(value) => setDraft((prev) => ({ ...prev, timeZone: value }))} inputCls={inputCls} subLabelCls={subLabelCls} mutedText={mutedText} />
+              <TimeZoneSetting lookup={locationChoice.lookup} value={draft.timeZone} location={draft.location} onChange={(value) => { locationChoice.cancel(); setDraft((prev) => ({ ...prev, timeZone: value })) }} inputCls={inputCls} subLabelCls={subLabelCls} mutedText={mutedText} />
             </>
           )}
 
@@ -168,8 +170,8 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
           <button type="button" onClick={finish} className={`me-auto text-sm underline underline-offset-2 ${mutedText}`}>{t('Skip setup')}</button>
           {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className={secondary}>{t('Back')}</button>}
           {step < STEPS.length - 1
-            ? <button type="button" onClick={next} disabled={!draft.location} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{t('Continue')}</button>
-            : <button type="button" onClick={finish} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white">{t('Finish setup')}</button>}
+            ? <button type="button" onClick={next} disabled={!draft.location || finding} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{t('Continue')}</button>
+            : <button type="button" onClick={finish} disabled={finding} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white">{t('Finish setup')}</button>}
         </div>
       </div>
     </div>

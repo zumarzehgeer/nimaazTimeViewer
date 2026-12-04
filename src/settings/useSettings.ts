@@ -32,6 +32,9 @@ export function useSettings(uid: string | null = null) {
 
   // A new account must never render the previous account's in-memory settings.
   const current = state.uid === uid ? state : initialState(uid)
+  // What a change builds on. A caller may hold setSettings across an await, so it is not captured there.
+  const latest = useRef({ uid, settings: current.settings })
+  latest.current = { uid, settings: current.settings }
 
   useEffect(() => {
     setState(initialState(uid))
@@ -57,8 +60,11 @@ export function useSettings(uid: string | null = null) {
 
   const setSettings = useCallback(
     (updater: MosqueSettings | ((prev: MosqueSettings) => MosqueSettings)) => {
-      if (!uid) return
-      const next = typeof updater === 'function' ? updater(current.settings) : updater
+      if (!uid || latest.current.uid !== uid) return // for an account no longer signed in
+      const previous = latest.current.settings
+      const next = typeof updater === 'function' ? updater(previous) : updater
+      if (next === previous) return
+      latest.current = { uid, settings: next }
       setState({ uid, settings: next, status: 'ready' })
       writeLocalSettings(uid, next)
       if (pending.current) clearTimeout(pending.current.timer)
@@ -68,7 +74,7 @@ export function useSettings(uid: string | null = null) {
       }, 500)
       pending.current = { uid, settings: next, timer }
     },
-    [uid, current.settings, send],
+    [uid, send],
   )
 
   /** Sends a waiting save now, for example before signing out. */

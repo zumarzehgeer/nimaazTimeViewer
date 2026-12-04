@@ -7,8 +7,6 @@ export const MAX_NOTICE_LENGTH = 200
 /** A janazah notice with a time stays this long after it, then disappears. */
 export const JANAZAH_LINGER_MINUTES = 60
 
-
-
 export function cleanNotices(stored: unknown): ScheduledNotice[] {
   if (!Array.isArray(stored)) return []
   const result: ScheduledNotice[] = []

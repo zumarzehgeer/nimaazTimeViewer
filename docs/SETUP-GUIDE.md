@@ -95,6 +95,6 @@ To check from your phone that the screen is still running, tick **This device is
 
 ## Feedback, privacy and leaving
 
-- Feedback links are on the sign-in screen, in **Settings → Account** and in the demo. Feedback is public, so never include an email address, phone number or password.
+- **Feedback** is on the sign-in screen, in **Settings → Account** and in the demo. It gives an email address, which needs no account, and a GitHub form. Posts on GitHub are public, so never include an email address, phone number or password there; never send a password by email either.
 - The [privacy notice](https://nimaaztimeviewer.zumarzehgeer.workers.dev/privacy) explains what is stored.
 - To leave, open **Settings → Account → Delete account…**. This deletes the account and all its data.

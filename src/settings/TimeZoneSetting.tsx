@@ -1,11 +1,16 @@
 import { useMemo, useState } from 'react'
 import { deviceTimeZone } from '../prayer-times/calculate'
-import { isValidTimeZone, timeZoneNames } from '../prayer-times/time'
-import { fetchTimeZone } from '../prayer-times/aladhan'
+import { timeZoneNames } from '../prayer-times/time'
+import { zoneFor } from '../prayer-times/zoneFor'
+import type { ZoneLookup } from './useLocationChoice'
 import type { LocationState } from '../types'
 import { t } from '../i18n'
 
+const LOOKUP_FAILED = t('The time zone could not be looked up. Check the connection, or choose it from the list.')
+
 interface TimeZoneSettingProps {
+  /** The look-up that follows choosing a location. */
+  lookup: ZoneLookup
   value: string | null
   location: LocationState | null
   onChange: (timeZone: string | null) => void
@@ -15,7 +20,7 @@ interface TimeZoneSettingProps {
 }
 
 /** The mosque's time zone: this screen's own, chosen from the list, or looked up from the location. */
-export function TimeZoneSetting({ value, location, onChange, inputCls, subLabelCls, mutedText }: TimeZoneSettingProps) {
+export function TimeZoneSetting({ lookup, value, location, onChange, inputCls, subLabelCls, mutedText }: TimeZoneSettingProps) {
   const device = deviceTimeZone()
   const names = useMemo(() => {
     const list = timeZoneNames()
@@ -23,18 +28,16 @@ export function TimeZoneSetting({ value, location, onChange, inputCls, subLabelC
   }, [value])
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const note = lookup === 'finding' ? t('Looking up…') : lookup === 'failed' ? LOOKUP_FAILED : message
 
   const detect = async () => {
     if (!location) return
     setBusy(true)
     setMessage(null)
     try {
-      const found = await fetchTimeZone(location.lat, location.lng)
-      if (!isValidTimeZone(found)) throw new Error('unknown time zone')
-      onChange(found)
-      setMessage(t('Set to {zone}, the time zone of {place}.', { zone: found, place: location.label }))
-    } catch {
-      setMessage(t('The time zone could not be looked up. Check the connection, or choose it from the list.'))
+      const found = await zoneFor(location)
+      if (found) onChange(found)
+      setMessage(found ? t('Set to {zone}, the time zone of {place}.', { zone: found, place: location.label }) : LOOKUP_FAILED)
     } finally {
       setBusy(false)
     }
@@ -62,7 +65,7 @@ export function TimeZoneSetting({ value, location, onChange, inputCls, subLabelC
           {busy ? t('Looking up…') : t('Use the location’s time zone')}
         </button>
       </div>
-      {message && <p role="status" className={`mt-1.5 text-xs ${mutedText}`}>{message}</p>}
+      {note && <p role="status" className={`mt-1.5 text-xs ${mutedText}`}>{note}</p>}
       <p className={`mt-1.5 text-xs ${mutedText}`}>
         {value && value !== device
           ? t('This screen is set to {zone}. The clock, times and countdown will follow {mosque} instead.', { zone: device, mosque: value })

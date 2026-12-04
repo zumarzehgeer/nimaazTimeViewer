@@ -1,5 +1,5 @@
 import { createReporter } from './errorReport'
-import { ERROR_REPORTS_ENABLED } from './links'
+import { demoAddress, ERROR_REPORTS_ENABLED } from './links'
 
 const report = createReporter(
   (body) => {
@@ -12,7 +12,7 @@ const report = createReporter(
 
 /** Does nothing unless the build turned error reports on, and never reports from the guest demo. */
 export function reportError(error: unknown) {
-  if (ERROR_REPORTS_ENABLED && new URLSearchParams(window.location.search).get('demo') !== '1') report(error)
+  if (ERROR_REPORTS_ENABLED && !demoAddress(new URL(window.location.href)).isDemo) report(error)
 }
 
 export function watchForErrors() {

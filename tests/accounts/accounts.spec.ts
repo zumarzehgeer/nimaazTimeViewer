@@ -180,6 +180,34 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 }, school: 'hanafi', asrMethod: 'hanafi', timeZone: 'Asia/Kolkata', calculationSource: 'device', hadith: { enabled: false }, setupDone: true, adjustments: { Maghrib: 2 }, iqamahOffsets: { Fajr: 25 } })
 })
 
+test('the location chosen on the first screen is kept, with the time zone found for it', async ({ page, context }) => {
+  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `first-location-${Date.now()}`)
+  const auth = getAuth(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const email = `first-location-${Date.now()}@example.invalid`
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+  const config = doc(db, 'users', user.uid, 'config', 'mosque')
+  await providers(context)
+  // The zone answers after the location has been saved, as it can on a slow connection.
+  await context.route('https://api.aladhan.com/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    await route.fallback()
+  })
+  await page.goto('/')
+  await page.getByPlaceholder('admin@mosque.com').fill(email)
+  await page.getByPlaceholder('••••••••').fill(password)
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await page.getByPlaceholder('Search city...').fill('Synthetic')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await page.getByText('Synthetic City, Example', { exact: true }).click()
+  await expect.poll(async () => (await getDocFromServer(config)).data(), { timeout: 15000 }).toMatchObject({ location: { lat: 1, lng: 1 }, timeZone: 'Asia/Kolkata' })
+  await expect(page.getByText('Set your mosque location to get started', { exact: true })).toHaveCount(0)
+  await terminate(db)
+  await deleteApp(app)
+})
+
 test('a forgotten password sends a reset link without revealing whether an account exists', async ({ page, context }) => {
   await providers(context)
   await page.goto('/')

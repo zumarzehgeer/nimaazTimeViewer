@@ -79,7 +79,7 @@ function Privacy() {
           {APP_CHECK_SITE_KEY && (
             <li><strong>Google reCAPTCHA</strong>: checks that requests come from this app, using information about your browser and device and your IP address.</li>
           )}
-          <li><strong>AlAdhan</strong> (api.aladhan.com): the mosque's coordinates, dates and calculation settings, to calculate prayer times and Hijri dates.</li>
+          <li><strong>AlAdhan</strong> (api.aladhan.com): the mosque's coordinates, dates and calculation settings, to calculate prayer times and Hijri dates, and the coordinates alone when a location is chosen (including at sign-up), to find its time zone.</li>
           <li><strong>OpenStreetMap Nominatim</strong>: the place names you search for, or your device's coordinates when you press "Use my location".</li>
           <li><strong>HadithAPI</strong> (hadithapi.com): only if you turn hadith on. Requests pass through our server with your API key.</li>
           <li><strong>Google Fonts</strong>: fonts are loaded from Google, which receives your IP address.</li>

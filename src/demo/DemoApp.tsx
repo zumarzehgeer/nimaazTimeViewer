@@ -3,7 +3,7 @@ import { MosqueDisplay } from '../display/MosqueDisplay'
 import { SupportButton } from '../shared/SupportButton'
 import { getCountdown } from '../prayer-times/countdown'
 import { Feedback } from '../shared/Feedback'
-import { DEMO_URL } from '../shared/links'
+import { DEMO_URL, HOME_URL } from '../shared/links'
 import { buildPrayerList, filterCongregational } from '../prayer-times/prayers'
 import type { MosqueSettings } from '../types'
 import { createDemoSettings, demoHijri, demoSchedule, scenarios } from './fixtures'
@@ -82,7 +82,7 @@ export default function DemoApp() {
         </select></label>
         <button onClick={() => { setSettings(createDemoSettings()); setIsDark(true); setScenario('weekday'); setResetVersion((value) => value + 1) }}>Reset demo</button>
         <a href={`${DEMO_URL}?lang=${isRtl ? 'en' : 'ur'}`}>{isRtl ? 'English' : 'اردو (draft)'}</a>
-        <a href="./">Account sign-in</a>
+        <a href={HOME_URL}>Account sign-in</a>
         <Feedback label="Feedback" />
         <SupportButton />
       </div>
