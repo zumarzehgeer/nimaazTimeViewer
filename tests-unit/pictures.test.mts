@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activePictures, cleanPicture, currentPicture, MAX_PICTURE_CHARS, SLIDE_MS } from '../src/announcements/pictures.ts'
+import { activePictures, cleanPicture, currentPicture, MAX_PICTURE_CHARS, SLIDE_MS, freePicturePlace } from '../src/announcements/pictures.ts'
 
 const image = 'data:image/jpeg;base64,AAAA'
 const picture = (id: string, createdAt: number, until?: string) => ({ id, image, caption: '', createdAt, until })
@@ -20,4 +20,10 @@ test('pictures show through their last day, oldest first, taking turns with the 
   assert.equal(turns(false), 'abab')
   assert.equal(turns(true), 'ab-a')
   assert.equal(currentPicture([], true, 0), null)
+})
+
+test('a new picture takes the first free numbered place', () => {
+  assert.equal(freePicturePlace([]), 'picture-1')
+  assert.equal(freePicturePlace([{ id: 'picture-1' }, { id: 'an-old-random-id' }, { id: 'picture-3' }]), 'picture-2')
+  assert.equal(freePicturePlace([1, 2, 3, 4, 5].map((n) => ({ id: `picture-${n}` }))), null)
 })

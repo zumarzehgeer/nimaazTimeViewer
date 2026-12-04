@@ -199,6 +199,7 @@ Remaining one-minute differences come from rounding and the two libraries' astro
 
 ## Security
 
+- Database rules and the console settings that code cannot change: [docs/SECURITY-SETUP.md](docs/SECURITY-SETUP.md).
 - Pages are served with a content security policy and related headers from `public/_headers` (repeated in `vercel.json`). A new outside service must be added there, or the browser will block it; browser tests run under the same policy.
 - The app uses email and password sign-in only. Adding pop-up or redirect sign-in needs `getAuth` or a resolver in `src/cloud/firebase.ts`.
 - Signing out removes the browser's offline copy of the account's documents, once queued changes have been sent.
@@ -207,7 +208,7 @@ Remaining one-minute differences come from rounding and the two libraries' astro
 
 - The app has not reached version 1.0. The [version 1.0 checklist](docs/RELEASE-V1.md) lists what is still unproven, and the [changelog](CHANGELOG.md) what has changed.
 - Guest mode uses synthetic data and omits cloud synchronization and live optional content; account mode remains gated by authentication.
-- Proposed Firestore rules and local emulator tests are versioned. The [readiness record](docs/RELEASE-READINESS.md) compares their ownership boundary with observed deployed rules; the stricter candidate is not deployed by this work.
+- Firestore rules and local emulator tests are versioned. Merging code does not publish them: see [docs/SECURITY-SETUP.md](docs/SECURITY-SETUP.md).
 - Without a mosque time zone in Settings, the clock and countdown use the screen's own time zone. Set it (Settings → General → Location) when they may differ.
 - Offline fallback can reuse stale calendar data, including previous-year data when available. Treat this as approximate fallback behavior and confirm schedules against local mosque guidance.
 - Public APIs, fonts and optional content depend on network access and provider availability. Cached assets do not guarantee complete offline operation.

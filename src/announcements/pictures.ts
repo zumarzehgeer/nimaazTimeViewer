@@ -6,6 +6,13 @@ export const MAX_PICTURE_CHARS = 350_000
 export const MAX_CAPTION_LENGTH = 100
 export const SLIDE_MS = 20_000
 
+/** The first free numbered place for a new picture, or null when all are taken. The rules allow only these names. */
+export function freePicturePlace(pictures: { id: string }[]) {
+  const taken = new Set(pictures.map((p) => p.id))
+  for (let i = 1; i <= MAX_PICTURES; i++) if (!taken.has(`picture-${i}`)) return `picture-${i}`
+  return null
+}
+
 export interface Picture {
   id: string
   /** a JPEG data URL */

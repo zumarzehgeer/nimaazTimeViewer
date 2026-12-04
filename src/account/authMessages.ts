@@ -8,7 +8,7 @@ const AUTH_ERRORS: Record<string, string> = {
   'auth/invalid-credential': t('Incorrect email or password.'),
   'auth/wrong-password': t('Incorrect email or password.'),
   'auth/user-not-found': t('No account found with this email.'),
-  'auth/weak-password': t('Password must be at least 6 characters.'),
+  'auth/weak-password': t('Choose a longer or stronger password.'),
   'auth/invalid-email': t('Please enter a valid email address.'),
   'auth/network-request-failed': t('No internet connection. Please try again when online.'),
   'auth/too-many-requests': t('Too many attempts. Please try again later.'),

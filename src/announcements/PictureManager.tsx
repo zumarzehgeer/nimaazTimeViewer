@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { usePictures } from './usePictures'
 import { addPicture, removePicture } from '../cloud/accountStore'
 import { shrinkImage } from './pictureFile'
-import { MAX_CAPTION_LENGTH, MAX_PICTURES } from './pictures'
+import { freePicturePlace, MAX_CAPTION_LENGTH, MAX_PICTURES } from './pictures'
 import { formatDay } from '../shared/format'
 import { t } from '../i18n'
 
@@ -26,7 +26,10 @@ export function PictureManager({ uid, inputCls, rowBg, mutedText, subLabelCls }:
     setBusy(true)
     setError(null)
     try {
-      addPicture(uid, { image: await shrinkImage(file), caption: caption.trim(), until: until || undefined, createdAt: Date.now() },
+      const image = await shrinkImage(file)
+      const id = freePicturePlace(pictures)
+      if (!id) return
+      addPicture(uid, { id, image, caption: caption.trim(), until: until || undefined, createdAt: Date.now() },
         () => setError(t('The picture could not be saved.')))
       setCaption('')
       setUntil('')

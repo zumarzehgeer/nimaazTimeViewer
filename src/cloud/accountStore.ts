@@ -128,8 +128,8 @@ export function watchPictures(uid: string, onChange: (pictures: Picture[]) => vo
 }
 
 /** Shown at once from the local cache; offline, it is sent when the connection returns. */
-export function addPicture(uid: string, picture: Omit<Picture, 'id'>, onError: () => void) {
-  setDoc(doc(picturesRef(uid)), withoutUndefined(picture)).catch((err) => { console.error('Could not save the picture', err); onError() })
+export function addPicture(uid: string, { id, ...picture }: Picture, onError: () => void) {
+  setDoc(doc(picturesRef(uid), id), withoutUndefined(picture)).catch((err) => { console.error('Could not save the picture', err); onError() })
 }
 
 export function removePicture(uid: string, id: string, onError: () => void) {
