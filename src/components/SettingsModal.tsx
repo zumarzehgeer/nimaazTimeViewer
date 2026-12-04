@@ -15,6 +15,7 @@ import { TimeZoneSetting } from './TimeZoneSetting'
 import { IqamahSchedule } from './IqamahSchedule'
 import { EidSchedule } from './EidSchedule'
 import { ExtraJumuah } from './ExtraJumuah'
+import { NoticeSchedule } from './NoticeSchedule'
 import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../lib/ramadan'
 import { wallClock } from '../lib/time'
 import { THEME_MODE_LABELS, type ThemeMode } from '../lib/theme'
@@ -655,6 +656,17 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                     ))}
                   </ul>
                 )}
+              </SectionCard>
+              <SectionCard title="Scheduled and Janazah Notices" isDark={d}>
+                <NoticeSchedule
+                  notices={draft.scheduledNotices}
+                  onChange={(scheduledNotices) => setDraft((prev) => ({ ...prev, scheduledNotices }))}
+                  now={wallClock(new Date(), draft.timeZone ?? deviceTimeZone())}
+                  inputCls={inputCls}
+                  rowBg={rowBg}
+                  mutedText={mutedText}
+                  subLabelCls={subLabelCls}
+                />
               </SectionCard>
               <SectionCard title="Eid Prayer" isDark={d}>
                 <EidSchedule

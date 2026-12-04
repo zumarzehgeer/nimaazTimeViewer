@@ -12,6 +12,7 @@ export function createDemoSettings(): MosqueSettings {
     manualTimes: {},
     jumuahAdhan: '13:00',
     extraJumuah: [],
+    scheduledNotices: [],
     announcements: ['Guest demonstration: all prayer times are synthetic.', 'Try Friday, the overnight countdown, or display settings.'],
     hadith: { ...DEFAULT_SETTINGS.hadith, enabled: false, enabledCollections: [] },
     ramadan: { mode: 'auto', sehriMarginMinutes: 10, taraweehAfterIsha: 15 },

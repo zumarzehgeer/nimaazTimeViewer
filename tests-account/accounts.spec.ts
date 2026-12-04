@@ -588,3 +588,29 @@ test("further Jumu'ah congregations added in Settings are saved", async ({ page,
   await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
   await expect.poll(async () => (await account.stored())?.extraJumuah?.map((j: { adhan: string; iqamah: string }) => [j.adhan, j.iqamah])).toEqual([['14:30', '14:45']])
 })
+
+test('a janazah notice and a dated announcement show on the display; an expired one does not', async ({ page, context }) => {
+  const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10)
+  const account = await freshAccount(page, context, 'notices', {
+    mosqueName: 'Notice mosque', timeZone: 'UTC',
+    scheduledNotices: [{ id: 'old', kind: 'notice', text: 'Last week only', from: day(-9), until: day(-2) }],
+  })
+  await expect(page.getByText('Last week only')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Notices', exact: true }).click()
+  await page.getByLabel('Notice text').fill('Quran class this week')
+  await page.getByLabel('Notice last day').fill(day(3))
+  await page.getByRole('button', { name: 'Add notice', exact: true }).click()
+  await page.getByLabel('Notice type').selectOption('janazah')
+  await page.getByLabel('Notice text').fill('Synthetic name')
+  await page.getByLabel('Janazah date').fill(day(1))
+  await page.getByLabel('Janazah time').fill('14:00')
+  await page.getByRole('button', { name: 'Add notice', exact: true }).click()
+  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+
+  const banner = page.getByRole('region', { name: 'Janazah prayer' })
+  await expect(banner).toContainText('Synthetic name')
+  await expect(banner).toContainText('Tomorrow · 2:00 PM')
+  await expect(page.getByText('Quran class this week').first()).toBeVisible()
+  await expect.poll(async () => (await account.stored())?.scheduledNotices?.map((n: { text: string }) => n.text).sort()).toEqual(['Quran class this week', 'Synthetic name'])
+})
