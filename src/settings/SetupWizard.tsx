@@ -30,14 +30,10 @@ interface SetupWizardProps {
 /** The first run of a new account: the few things a display needs to be right, one step at a time. */
 export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode, onThemeModeChange }: SetupWizardProps) {
   const [draft, setDraft] = useState(settings)
-  const [base, setBase] = useState(settings)
-  /** Saves what was entered here, keeping changes made on another device meanwhile. */
-  const keep = (entered: MosqueSettings) => {
-    const merged = mergeEdits(base, entered, settings)
-    setBase(merged)
-    setDraft(merged)
-    onSave(merged)
-  }
+  const [start] = useState(settings)
+  // Everything entered since setup opened is saved at each step, whatever the account's copy says
+  // at that moment; only values left alone follow changes made on another device.
+  const keep = (entered: MosqueSettings) => onSave(mergeEdits(start, entered, settings))
   const [step, setStep] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus() }, [step])
