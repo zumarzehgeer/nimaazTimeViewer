@@ -6,13 +6,17 @@ import { t } from '../i18n'
 export function Dialog({ titleId, title, onClose, children }: { titleId: string; title: string; onClose: () => void; children: ReactNode }) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
+  // Held in a ref: callers pass a new function on every render, and the screen redraws each second.
+  const close = useRef(onClose)
+  close.current = onClose
+
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
     closeRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close.current() } }
     window.addEventListener('keydown', onKey, true)
     return () => { window.removeEventListener('keydown', onKey, true); previous?.focus() }
-  }, [onClose])
+  }, [])
 
   // A portal, so a transformed or scrolling parent (such as Settings) cannot clip the overlay.
   return createPortal(

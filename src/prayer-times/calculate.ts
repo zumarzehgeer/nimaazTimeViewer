@@ -68,7 +68,9 @@ function distanceKm([lat1, lng1]: [number, number], [lat2, lng2]: [number, numbe
  * nearest, except that AlAdhan uses Umm al-Qura throughout Saudi Arabia (known here by its time zone).
  */
 export function automaticMethod(lat: number, lng: number, timeZone?: string): MethodDefinition {
-  if (timeZone === 'Asia/Riyadh') return CALCULATION_METHODS.find((m) => m.id === UMM_AL_QURA)!
+  // The zone may be only this screen's own, so the place must fit too.
+  const saudi = timeZone === 'Asia/Riyadh' && lat > 16 && lat < 32.5 && lng > 34 && lng < 56
+  if (saudi) return CALCULATION_METHODS.find((m) => m.id === UMM_AL_QURA)!
   let best = CALCULATION_METHODS[1]
   let bestDistance = Infinity
   for (const method of CALCULATION_METHODS) {

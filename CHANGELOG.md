@@ -21,6 +21,14 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Fixed after the second review of 4 December 2026
+- On the first location screen, finding the time zone erased the location just chosen.
+- Choosing a location no longer drops the time zone before a new one is found, and Settings and setup wait for it before saving.
+- A screen inside the Arctic Circle calculating on the device could fail to draw in midsummer.
+- The feedback and support dialogs kept pulling the keyboard back to Close.
+- At `/demo`, errors could be reported if reporting is turned on, and "Account sign-in" could lead back to the demo.
+- A screen set to the Saudi time zone for a mosque elsewhere was given the Umm al-Qura method.
+
 ### Upkeep
 - ESLint runs on every push; repeated time formats, time arithmetic and settings lists are written once.
 - The app is split into smaller files, so a release downloads less again.

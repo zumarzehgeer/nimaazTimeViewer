@@ -1,6 +1,7 @@
 // Addresses shown to visitors. The contact email is a build variable so it is never committed.
 const base = import.meta.env.BASE_URL
 
+export const HOME_URL = base
 export const DEMO_URL = `${base}demo`
 export const PRIVACY_URL = `${base}privacy`
 export const TERMS_URL = `${base}terms`

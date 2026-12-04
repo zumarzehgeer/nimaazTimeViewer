@@ -12,4 +12,7 @@ test('the demo has its own address, and older links lead to it', async ({ page }
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Guest demo', exact: true })).toBeVisible()
+  await page.goto('/demo/')
+  await page.getByRole('link', { name: 'Account sign-in', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Sign In', exact: true })).toBeVisible()
 })

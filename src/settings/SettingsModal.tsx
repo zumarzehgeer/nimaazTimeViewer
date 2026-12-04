@@ -11,6 +11,7 @@ import { NoticesTab } from './tabs/NoticesTab'
 import { HadithTab } from './tabs/HadithTab'
 import { AccountTab } from './tabs/AccountTab'
 import { mergeEdits } from './mergeEdits'
+import { useLocationChoice } from './useLocationChoice'
 
 interface SettingsModalProps {
   settings: MosqueSettings
@@ -37,6 +38,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
   const edited = () => mergeEdits(base, draft, settings)
   const restore = (restored: MosqueSettings) => { setBase(settings); setDraft(restored) }
   const [announcementInput, setAnnouncementInput] = useState('')
+  const locationChoice = useLocationChoice(setDraft)
   const [activeTab, setActiveTab] = useState<SettingsTab>('general')
 
   const styles = settingsStyles(d)
@@ -126,7 +128,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
           <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 md:pt-4 pt-[4.5rem] min-h-0 flex flex-col gap-4">
 
             {activeTab === 'general' && (
-              <GeneralTab {...tab} onRunSetup={() => { onSave({ ...edited(), setupDone: false }); onClose() }} themeMode={themeMode} onThemeModeChange={onThemeModeChange} />
+              <GeneralTab {...tab} locationChoice={locationChoice} onRunSetup={() => { onSave({ ...edited(), setupDone: false }); onClose() }} themeMode={themeMode} onThemeModeChange={onThemeModeChange} />
             )}
             {activeTab === 'prayers' && <PrayersTab {...tab} />}
             {activeTab === 'announcements' && (
@@ -152,7 +154,8 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
           </button>
           <button
             onClick={() => { onSave(edited()); onClose() }}
-            className="flex-1 px-4 py-2.5 bg-[#11999e] hover:bg-[#0d7a7f] text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
+            disabled={locationChoice.lookup === 'finding'}
+            className="flex-1 px-4 py-2.5 bg-[#11999e] hover:bg-[#0d7a7f] disabled:opacity-60 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
           >
             {t('Save Settings')}
           </button>
