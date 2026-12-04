@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { isNightTime } from '../src/lib/theme.ts'
+import { isNightTime } from '../src/display/theme.ts'
 
 const at = (h: number, m: number) => new Date(2026, 11, 4, h, m)
 

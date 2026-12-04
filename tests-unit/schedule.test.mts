@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPrayerList, filterCongregational, addIqamahTime } from '../src/lib/prayers.ts'
-import { getCountdown } from '../src/lib/countdown.ts'
+import { buildPrayerList, filterCongregational, addIqamahTime } from '../src/prayer-times/prayers.ts'
+import { getCountdown } from '../src/prayer-times/countdown.ts'
 import { createDemoSettings, demoSchedule } from '../src/demo/fixtures.ts'
 import type { PrayerEntry } from '../src/types/index.ts'
 

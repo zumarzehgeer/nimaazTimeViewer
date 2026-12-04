@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addSnapshot, backupFileName, backupText, MAX_SNAPSHOTS, parseBackup, SNAPSHOT_EVERY_MS } from '../src/lib/backup.ts'
-import { newAccountSettings } from '../src/lib/settings.ts'
+import { addSnapshot, backupFileName, backupText, MAX_SNAPSHOTS, parseBackup, SNAPSHOT_EVERY_MS } from '../src/settings/backup.ts'
+import { newAccountSettings } from '../src/settings/settings.ts'
 
 const base = newAccountSettings({ mosqueName: 'Masjid Al-Nur', location: { label: 'Srinagar', lat: 34, lng: 74.8 } })
 const withKey = { ...base, announcements: ['Class on Sunday'], hadith: { ...base.hadith, hadithApiKey: 'secret-key' } }

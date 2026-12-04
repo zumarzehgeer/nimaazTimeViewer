@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isValidTimeZone, wallClock } from '../src/lib/time.ts'
-import { upgradeSettings } from '../src/lib/settings.ts'
+import { isValidTimeZone, wallClock } from '../src/prayer-times/time.ts'
+import { upgradeSettings } from '../src/settings/settings.ts'
 
 const fields = (d: Date) => [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getDay()]
 

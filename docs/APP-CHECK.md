@@ -20,7 +20,7 @@ App Check lets Firebase refuse requests that do not come from this app.
 2. In Firebase → App Check, register the web app with that key. A token time-to-live longer than the default uses fewer
    assessments.
 3. Set `VITE_RECAPTCHA_SITE_KEY` in the Cloudflare build variables and deploy. The privacy notice gains a line about
-   reCAPTCHA; also raise `PRIVACY_VERSION` in `src/lib/privacyVersion.ts` so accounts are told.
+   reCAPTCHA; also raise `PRIVACY_VERSION` in `src/account/privacyVersion.ts` so accounts are told.
 4. **Monitor, do not enforce.** For at least two weeks, watch App Check's metrics for Firestore and Authentication.
 5. Enforce only when nearly all requests are verified. Screens that have not reloaded the new version, and browsers that
    block reCAPTCHA, are refused after enforcement. If a screen stops loading, turn enforcement off.

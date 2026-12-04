@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPrayerList, filterCongregational } from '../src/lib/prayers.ts'
-import { upgradeSettings } from '../src/lib/settings.ts'
-import { getCountdown } from '../src/lib/countdown.ts'
+import { buildPrayerList, filterCongregational } from '../src/prayer-times/prayers.ts'
+import { upgradeSettings } from '../src/settings/settings.ts'
+import { getCountdown } from '../src/prayer-times/countdown.ts'
 
 const data = { timings: { Fajr: '05:30', Sunrise: '06:45', Dhuhr: '12:30', Asr: '15:30', Maghrib: '17:45', Isha: '19:15' }, hijri: null, method: 'x' }
 const settings = (extraJumuah: unknown) => upgradeSettings({ jumuahAdhan: '13:00', extraJumuah })

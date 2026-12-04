@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPrayerList, changesInEffect, upcomingIqamahNotices } from '../src/lib/prayers.ts'
-import { cleanIqamahChanges, upgradeSettings } from '../src/lib/settings.ts'
+import { buildPrayerList, changesInEffect, upcomingIqamahNotices } from '../src/prayer-times/prayers.ts'
+import { cleanIqamahChanges, upgradeSettings } from '../src/settings/settings.ts'
 import { createDemoSettings, demoSchedule } from '../src/demo/fixtures.ts'
 import type { IqamahChange } from '../src/types/index.ts'
 

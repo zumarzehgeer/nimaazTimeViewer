@@ -319,7 +319,7 @@ test('an account can be deleted with its password, removing every document it ow
 })
 
 test("on-device calculation shows the mosque's times with the prayer-time service unreachable, whatever the screen's time zone", async ({ browser }) => {
-  const { calculateDay } = await import('../src/lib/calculate.ts')
+  const { calculateDay } = await import('../src/prayer-times/calculate.ts')
   const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `device-${Date.now()}`)
   const auth = getAuth(app)
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })

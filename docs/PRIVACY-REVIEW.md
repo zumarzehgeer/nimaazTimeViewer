@@ -24,5 +24,5 @@ official gazette text before that date.
 
 ## When the notice changes
 
-Edit `src/pages/LegalPage.tsx`, then `PRIVACY_VERSION` and `PRIVACY_UPDATED` in `src/lib/privacyVersion.ts`. Signed-in
+Edit `src/legal/LegalPage.tsx`, then `PRIVACY_VERSION` and `PRIVACY_UPDATED` in `src/account/privacyVersion.ts`. Signed-in
 accounts are shown the update again.

@@ -2,11 +2,11 @@
 // and the countdown must reach each of them, including those that fall after midnight.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { calculateDay } from '../src/lib/calculate.ts'
-import { getCountdown } from '../src/lib/countdown.ts'
-import { buildPrayerList, filterCongregational } from '../src/lib/prayers.ts'
-import { wallClock, millisecondsUntil } from '../src/lib/time.ts'
-import { isNightTime } from '../src/lib/theme.ts'
+import { calculateDay } from '../src/prayer-times/calculate.ts'
+import { getCountdown } from '../src/prayer-times/countdown.ts'
+import { buildPrayerList, filterCongregational } from '../src/prayer-times/prayers.ts'
+import { wallClock, millisecondsUntil } from '../src/prayer-times/time.ts'
+import { isNightTime } from '../src/display/theme.ts'
 import { createDemoSettings } from '../src/demo/fixtures.ts'
 import type { PrayerEntry } from '../src/types/index.ts'
 

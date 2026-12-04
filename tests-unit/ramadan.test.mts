@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cleanRamadan, countdownTo, ramadanDisplay } from '../src/lib/ramadan.ts'
+import { cleanRamadan, countdownTo, ramadanDisplay } from '../src/announcements/ramadan.ts'
 import type { HijriDate, PrayerEntry, RamadanSettings } from '../src/types/index.ts'
 
 const hijri = (month: number, day: number): HijriDate => ({ date: '', day: String(day), weekday: { en: '', ar: '' }, month: { number: month, en: '', ar: '' }, year: '1448' })

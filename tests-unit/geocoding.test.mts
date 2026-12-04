@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { placeLabel, searchPlaces } from '../src/services/geocoding.ts'
+import { placeLabel, searchPlaces } from '../src/settings/geocoding.ts'
 
 test('searches are cached and sent at most once per second', async (t) => {
   const sent: number[] = []

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cleanScreen, ONLINE_WITHIN_MS, readThisScreen, screenName, screenStatus } from '../src/lib/screens.ts'
+import { cleanScreen, ONLINE_WITHIN_MS, readThisScreen, screenName, screenStatus } from '../src/screens/screens.ts'
 
 const now = Date.UTC(2026, 11, 4, 12)
 const seen = (ago: number) => screenStatus({ id: 'a', name: 'Hall', lastSeen: now - ago }, now)

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activeNotices, cleanNotices, noticeStatus } from '../src/lib/notices.ts'
-import { upgradeSettings } from '../src/lib/settings.ts'
+import { activeNotices, cleanNotices, noticeStatus } from '../src/announcements/notices.ts'
+import { upgradeSettings } from '../src/settings/settings.ts'
 import type { ScheduledNotice } from '../src/types/index.ts'
 
 const notice: ScheduledNotice = { id: 'a', kind: 'notice', text: 'Class', from: '2026-12-05', until: '2026-12-07' }

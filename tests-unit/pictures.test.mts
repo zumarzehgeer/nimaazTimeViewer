@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activePictures, cleanPicture, currentPicture, MAX_PICTURE_CHARS, SLIDE_MS } from '../src/lib/pictures.ts'
+import { activePictures, cleanPicture, currentPicture, MAX_PICTURE_CHARS, SLIDE_MS } from '../src/announcements/pictures.ts'
 
 const image = 'data:image/jpeg;base64,AAAA'
 const picture = (id: string, createdAt: number, until?: string) => ({ id, image, caption: '', createdAt, until })

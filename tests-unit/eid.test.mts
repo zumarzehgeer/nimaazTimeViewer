@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activeEidAnnouncements, cleanEidAnnouncements, daysUntil } from '../src/lib/eid.ts'
-import { upgradeSettings } from '../src/lib/settings.ts'
+import { activeEidAnnouncements, cleanEidAnnouncements, daysUntil } from '../src/announcements/eid.ts'
+import { upgradeSettings } from '../src/settings/settings.ts'
 
 const eid = { id: 'a', name: 'Eid al-Adha', date: '2027-05-16', times: ['09:00', '07:30'], showFrom: '2027-05-10' }
 

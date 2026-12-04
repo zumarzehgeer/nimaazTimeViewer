@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cleanAlerts, prayerAlert } from '../src/lib/alerts.ts'
+import { cleanAlerts, prayerAlert } from '../src/display/alerts.ts'
 
 const on = { enabled: true, adhanMinutes: 2, silenceMinutes: 10 }
 const prayers = [

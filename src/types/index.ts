@@ -314,7 +314,7 @@ export const PRAYER_KEYS = [
 
 /**
  * Values for fields missing from stored settings, so older accounts keep their behaviour.
- * New accounts start from newAccountSettings() in lib/settings.ts instead.
+ * New accounts start from newAccountSettings() in settings/settings.ts instead.
  */
 export const DEFAULT_SETTINGS: MosqueSettings = {
   mosqueName: 'Masjid',

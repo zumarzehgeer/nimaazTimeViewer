@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { automaticMethod, calculateDay, CALCULATION_METHODS, formatTime, hijriDate } from '../src/lib/calculate.ts'
+import { automaticMethod, calculateDay, CALCULATION_METHODS, formatTime, hijriDate } from '../src/prayer-times/calculate.ts'
 
 // AlAdhan's published calendars, fetched by scripts/fetch-aladhan-reference.mjs: a full year for
 // Srinagar with both Asr methods, and a month or two for every other kind of method.

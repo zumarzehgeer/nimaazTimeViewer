@@ -22,7 +22,7 @@ async function readLimited(request, limit) {
   }
 }
 
-/** Writes an anonymous error report from the app to the Worker log (see src/lib/errorReport.ts). */
+/** Writes an anonymous error report from the app to the Worker log (see src/shared/errorReport.ts). */
 async function logError(request) {
   if (request.method !== 'POST') {
     return Response.json({ error: 'Method not allowed' }, { status: 405, headers: { Allow: 'POST' } })

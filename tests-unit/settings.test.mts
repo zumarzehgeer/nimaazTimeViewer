@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySchool, calculationInputs, newAccountSettings, SCHOOL_PRESETS, setAsrMethod, upgradeSettings } from '../src/lib/settings.ts'
-import { calculationQuery } from '../src/services/aladhan.ts'
+import { applySchool, calculationInputs, newAccountSettings, SCHOOL_PRESETS, setAsrMethod, upgradeSettings } from '../src/settings/settings.ts'
+import { calculationQuery } from '../src/prayer-times/aladhan.ts'
 
 const place = { label: 'Srinagar, India', lat: 34.08, lng: 74.8 }
 

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { setManualTime, withoutUndefined } from '../src/lib/settings.ts'
-import { estimateFromPreviousYear, matchesInputs } from '../src/lib/monthCache.ts'
+import { setManualTime, withoutUndefined } from '../src/settings/settings.ts'
+import { estimateFromPreviousYear, matchesInputs } from '../src/prayer-times/monthCache.ts'
 import type { MonthCache } from '../src/types/index.ts'
 
 const month: MonthCache = {
