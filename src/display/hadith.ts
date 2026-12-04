@@ -1,5 +1,6 @@
 import type { DisplayHadith, HadithCollection } from '../types'
 import { COLLECTION_COUNTS, COLLECTION_LABELS } from '../types'
+import { fetchJson, ServiceError } from '../shared/fetchJson'
 
 // Server-side proxy — Vite proxies in dev, server/index.js on Cloudflare.
 // Avoids CORS (hadithapi.com doesn't support it).
@@ -42,11 +43,9 @@ export async function fetchHadith(
   apiKey: string,
 ): Promise<DisplayHadith> {
   const url = `${BASE_URL}?${new URLSearchParams({ apiKey, book: collection, hadithNumber: String(hadithNumber), paginate: '1' })}`
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  const json = await res.json()
+  const json = await fetchJson(url)
   const item = json?.hadiths?.data?.[0]
-  if (!item) throw new Error('No hadith returned')
+  if (!item) throw new ServiceError('No hadith returned', 404)
   return {
     number: String(item.hadithNumber),
     english: item.hadithEnglish ?? '',

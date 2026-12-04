@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { IconLoader2, IconEye, IconEyeOff, IconBook } from '@tabler/icons-react'
 import { fetchHadith } from '../../display/hadith'
+import { hadithErrorMessage } from '../../display/hadithError'
 import type { HadithCollection, DisplayHadith } from '../../types'
 import { COLLECTION_LABELS, COLLECTION_COUNTS } from '../../types'
 import { t } from '../../i18n'
@@ -33,8 +34,8 @@ export function HadithTab({ draft, setDraft, styles }: DraftProps) {
     try {
       const result = await fetchHadith(pinCollection, n, draft.hadith.hadithApiKey)
       setPinPreview(result)
-    } catch {
-      setPinError(t('Failed to fetch — check number and API key'))
+    } catch (err) {
+      setPinError(hadithErrorMessage(err))
     } finally {
       setPinLoading(false)
     }

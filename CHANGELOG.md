@@ -21,6 +21,10 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Error messages
+- Sign-in asks for a missing email or password, and says when an account is disabled or the web address is not allowed, instead of "Something went wrong".
+- Prayer-time failures are described in the app's language; a failed hadith preview says whether the key, the number, the service or the connection is at fault.
+
 ### Fixed after the review of 4 December 2026
 - Sehri could end too late where a mosque had typed a Fajr adhan time after dawn.
 - A newly set up screen could ignore later versions until reloaded by hand.

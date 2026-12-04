@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { sendEmailVerification, type User } from 'firebase/auth'
 import { t } from '../i18n'
+import { accountProblem } from './authMessages'
 
 export interface EmailVerification {
   email: string
@@ -43,10 +44,10 @@ export function useEmailVerification(user: User | null): EmailVerification | nul
       const message = await action()
       setState((prev) => ({ uid: user.uid, verified: prev.uid === user.uid && prev.verified, message }))
     } catch (err) {
-      const code = (err as { code?: string }).code
+      const code = (err as { code?: string }).code ?? ''
       const message = code === 'auth/too-many-requests'
         ? t('Too many attempts. Please wait a few minutes and try again.')
-        : t('That did not work. Check the connection and try again.')
+        : accountProblem(code) ?? t('That did not work. Check the connection and try again.')
       setState((prev) => ({ uid: user.uid, verified: prev.uid === user.uid && prev.verified, message }))
     } finally {
       setBusy(false)

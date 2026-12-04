@@ -1,6 +1,6 @@
 import { format, parse } from 'date-fns'
 import type { AladhanResponse, PrayerTimesData, HijriDate, DayCache, CalculationInputs } from '../types'
-import { fetchJson } from '../shared/fetchJson.ts'
+import { fetchJson, unreadableReply } from '../shared/fetchJson.ts'
 
 const BASE_URL = 'https://api.aladhan.com/v1'
 
@@ -23,7 +23,7 @@ export async function fetchPrayerTimes(date: Date, inputs: CalculationInputs): P
   const json: AladhanResponse = await fetchJson(url)
 
   if (json.code !== 200) {
-    throw new Error('Unexpected API response')
+    throw unreadableReply()
   }
 
   return {
@@ -37,7 +37,7 @@ export async function fetchMonthCalendar(year: number, month: number, inputs: Ca
   const url = `${BASE_URL}/calendar/${year}/${month}?${calculationQuery(inputs)}`
 
   const json = await fetchJson(url)
-  if (json.code !== 200) throw new Error('Unexpected API response')
+  if (json.code !== 200) throw unreadableReply()
 
   return (json.data as AladhanResponse['data'][]).map((day) => ({
     date: day.date.gregorian.date,   // "DD-MM-YYYY"
@@ -52,7 +52,7 @@ export async function fetchTimeZone(lat: number, lng: number): Promise<string> {
   const params = new URLSearchParams({ latitude: String(lat), longitude: String(lng) })
   const json = await fetchJson(`${BASE_URL}/timings/${format(new Date(), 'dd-MM-yyyy')}?${params}`)
   const timeZone = json?.data?.meta?.timezone
-  if (typeof timeZone !== 'string' || !timeZone) throw new Error('No time zone in the response')
+  if (typeof timeZone !== 'string' || !timeZone) throw unreadableReply()
   return timeZone
 }
 
