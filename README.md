@@ -24,6 +24,7 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 - Firebase email/password authentication and per-user Firestore settings.
 - Password reset, and self-service account deletion (Settings → Account) that removes every document the account owns.
 - Privacy notice and terms of use at `/privacy` and `/terms`, linked from sign-up, sign-in and Settings.
+- Feedback links (sign-in, Settings → Account, demo) open a public GitHub issue form that warns against posting personal details.
 - Browser-local settings, Firestore IndexedDB persistence and cached monthly prayer calendars.
 - PWA manifest and service-worker caching of the application shell.
 

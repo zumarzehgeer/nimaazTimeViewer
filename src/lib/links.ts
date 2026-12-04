@@ -5,6 +5,8 @@ export const PRIVACY_URL = `${base}privacy`
 export const TERMS_URL = `${base}terms`
 export const REPO_URL = 'https://github.com/zumarzehgeer/nimaazTimeViewer'
 export const ISSUES_URL = `${REPO_URL}/issues`
+/** Opens the public feedback form (.github/ISSUE_TEMPLATE/feedback.yml). */
+export const FEEDBACK_URL = `${ISSUES_URL}/new?template=feedback.yml`
 export const CONTACT_EMAIL: string = import.meta.env.VITE_CONTACT_EMAIL?.trim() ?? ''
 
 export type LegalPageName = 'privacy' | 'terms'

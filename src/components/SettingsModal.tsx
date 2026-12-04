@@ -5,7 +5,7 @@ import {
 } from '@tabler/icons-react'
 import { LocationPicker } from './LocationPicker'
 import { DeleteAccount } from './DeleteAccount'
-import { PRIVACY_URL, TERMS_URL } from '../lib/links'
+import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
 import { fetchMethods } from '../services/aladhan'
 import { fetchHadith } from '../services/hadith'
 import type { AsrMethod, MosqueSettings, CalculationMethod, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
@@ -622,6 +622,8 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   <a href={PRIVACY_URL} target="_blank" rel="noopener" className="underline underline-offset-2">Privacy notice</a>
                   {' · '}
                   <a href={TERMS_URL} target="_blank" rel="noopener" className="underline underline-offset-2">Terms of use</a>
+                  {' · '}
+                  <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Send feedback</a>
                 </p>
               </SectionCard>
             )}
