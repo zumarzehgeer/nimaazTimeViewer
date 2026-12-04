@@ -1,6 +1,6 @@
 # Nimaaz Time Viewer
 
-A React and TypeScript prayer-time display for a mosque screen, with configurable adhan/iqamah times, a next-prayer countdown, announcements and account-synced settings.
+A React and TypeScript prayer-time display for a mosque screen, with configurable adhan/iqamah times, a next-prayer countdown, announcements, account-synced settings and a draft Urdu interface.
 
 **[Try the synthetic guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1)** · [Mosque setup guide](docs/SETUP-GUIDE.md) · [Send feedback](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml) · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaztimeviewer.zumarzehgeer.workers.dev) · [Code tour](#code-tour)
 
@@ -20,9 +20,12 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 
 - Location search and Aladhan prayer-time calculation methods.
 - Optional on-device calculation (Settings → General → Calculation Method) with the `adhan` library: works offline for any date and matches AlAdhan to within a minute (see below). A button compares today's times from both.
-- Configurable iqamah offsets, manual time overrides and a separate Friday Jumu'ah entry.
+- Configurable iqamah offsets, manual time overrides and a separate Friday Jumu'ah entry, with up to three further jamaats.
 - Per-prayer minute adjustments, iqamah changes scheduled from a date (announced in the week before), a Hijri date offset of −2 to +2 days, and the mosque's own time zone for the clock and times.
 - Countdown to the next congregational prayer, including tomorrow's schedule.
+- Announcements that start and end on set dates, janazah notices, and up to five picture announcements stored with the account (no paid file storage).
+- Optional full-screen messages at the adhan, a countdown to the iqamah and a reminder to silence phones.
+- A draft Urdu interface with right-to-left layout, chosen per screen; `?demo=1&lang=ur` previews it. It has not been approved by a native reader.
 - Mosque name, announcements, Hijri date/holiday information and optional rotating hadith content.
 - Ramadan mode (Settings → Prayers → Ramadan): sehri end, iftar and taraweeh with a countdown, shown automatically during Ramadan by the Hijri date, from Maghrib on the eve of the first fast.
 - Eid prayer announcements (Settings → Notices → Eid Prayer) with up to six jamaat times and a note, shown from a chosen day until the end of Eid.
@@ -159,6 +162,10 @@ The new address is a separate browser origin: users sign in again, and installed
 | `src/lib/updates.ts`, `src/hooks/useUpdateReady.ts` | Hourly update checks and choosing a quiet moment to reload |
 | `src/hooks/useEmailVerification.ts`, `src/hooks/usePrivacyNotice.ts`, `src/lib/privacyVersion.ts` | Account prompts: email verification and the updated privacy notice |
 | `src/lib/backup.ts`, `src/components/SettingsBackup.tsx` | Backup files, daily copies and restore |
+| `src/lib/notices.ts`, `src/components/NoticeSchedule.tsx`, `src/components/JanazahBanner.tsx` | Scheduled and janazah notices |
+| `src/lib/alerts.ts`, `src/components/PrayerAlertScreen.tsx` | Full-screen messages around each prayer |
+| `src/lib/pictures.ts`, `src/lib/pictureFile.ts`, `src/components/PictureManager.tsx` | Picture announcements: limits, resizing and editor |
+| `src/i18n/` | Interface languages: English text is the key, `ur.ts` holds the Urdu; a unit test fails on a missing entry |
 | `src/components/ErrorBoundary.tsx`, `src/errorReporting.ts`, `src/lib/errorReport.ts` | Recovery from a failed screen and scrubbed error reports |
 | `src/lib/appCheck.ts` | Optional Firebase App Check |
 | `src/lib/theme.ts`, `src/hooks/useWakeLock.ts`, `src/components/FullscreenButton.tsx` | Theme mode, screen wake lock and full screen |
@@ -180,7 +187,7 @@ users/{uid}/prayerCache/{YYYY-MM}
 users/{uid}/media/{pictureId}
 ```
 
-The browser also stores settings and their daily copies, the screen's theme choice, dismissed prompts and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
+The browser also stores settings and their daily copies, the screen's theme and language choices, dismissed prompts and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
 
 ## Build and checks
 
@@ -193,7 +200,7 @@ npm run test:upgrade
 npm run preview
 ```
 
-The build performs TypeScript checking and creates `dist/`. Preview serves the static build without an API; `npm run preview:worker` includes the Cloudflare Worker. Node's test runner covers schedule boundaries and overrides. The browser-test command first creates a test-only build with synthetic Firebase configuration, then runs six desktop/mobile Chromium cases: isolated guest behavior, controls/focus, and configured sign-in-shell caching with offline navigation into guest mode. Firebase/provider requests are blocked in the account-shell test; no credentials are entered. CI separately builds without Firebase configuration before these browser checks. The separate [local account suite](docs/ACCOUNT-VALIDATION.md) uses official Auth/Firestore emulators for owner-only rules and account behavior, with synthetic/blocked providers. See the dated [validation and dependency record](docs/VALIDATION.md).
+The build performs TypeScript checking and creates `dist/`. Preview serves the static build without an API; `npm run preview:worker` includes the Cloudflare Worker. Node's test runner covers schedule boundaries and overrides. The browser-test command first creates a test-only build with synthetic Firebase configuration, then runs desktop and mobile Chromium cases, including isolated guest behavior, controls and focus, and configured sign-in-shell caching with offline navigation into guest mode. Firebase/provider requests are blocked in the account-shell test; no credentials are entered. CI separately builds without Firebase configuration before these browser checks. The separate [local account suite](docs/ACCOUNT-VALIDATION.md) uses official Auth/Firestore emulators for owner-only rules and account behavior, with synthetic/blocked providers. See the dated [validation and dependency record](docs/VALIDATION.md).
 
 ## On-device calculation and AlAdhan
 
