@@ -4,6 +4,7 @@ import type {
 } from '../types/index.ts'
 import { isValidTimeZone } from './time.ts'
 import { cleanRamadan } from './ramadan.ts'
+import { cleanEidAnnouncements } from './eid.ts'
 
 export const SCHOOL_PRESETS: Record<SchoolPreset, { label: string; asrMethod: AsrMethod | null }> = {
   hanafi: { label: 'Hanafi', asrMethod: 'hanafi' },
@@ -70,6 +71,7 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
     timeZone: isValidTimeZone(data.timeZone) ? data.timeZone : null,
     iqamahChanges: cleanIqamahChanges(data.iqamahChanges),
     ramadan: cleanRamadan(data.ramadan),
+    eidAnnouncements: cleanEidAnnouncements(data.eidAnnouncements),
   }
 }
 
