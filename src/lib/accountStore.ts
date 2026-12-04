@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocsFromServer, onSnapshot, setDoc, writeBatch, serverTimestamp } from 'firebase/firestore'
+import { clearIndexedDbPersistence, collection, deleteDoc, doc, getDoc, getDocsFromServer, onSnapshot, setDoc, writeBatch, serverTimestamp, terminate, waitForPendingWrites } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { MosqueSettings, UserProfile } from '../types'
 import { upgradeSettings, withoutUndefined } from './settings'
@@ -38,6 +38,26 @@ export function clearLocalSettings(uid: string | null, { legacy = false } = {}) 
     }
     if (legacy) localStorage.removeItem(LEGACY_LOCAL_KEY)
   } catch { /* nothing to clear */ }
+}
+
+const SEND_WAIT_MS = 3000
+
+/** True once every queued change has reached the server; false if that cannot happen soon. */
+export function sendQueuedChanges() {
+  return Promise.race([
+    waitForPendingWrites(db).then(() => true, () => false),
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), SEND_WAIT_MS)),
+  ])
+}
+
+/** Removes the browser's offline copy of cloud documents. The page must be reloaded afterwards. */
+export async function dropOfflineCopy() {
+  try {
+    await terminate(db)
+    await clearIndexedDbPersistence(db)
+  } catch (err) {
+    console.error('Could not clear the offline copy', err) // for example, the app is open in another tab
+  }
 }
 
 /** Queues the save; offline saves are sent when the connection returns. */

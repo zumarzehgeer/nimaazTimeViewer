@@ -8,7 +8,7 @@ import {
 } from 'firebase/auth'
 import type { User } from 'firebase/auth'
 import { auth } from '../firebase'
-import { clearLocalSettings, deleteAccountData } from '../lib/accountStore'
+import { clearLocalSettings, deleteAccountData, dropOfflineCopy, sendQueuedChanges } from '../lib/accountStore'
 
 interface UseAuthReturn {
   user: User | null
@@ -33,8 +33,12 @@ export function useAuth(): UseAuthReturn {
   }, [])
 
   const signOut = async () => {
+    // Changes that cannot be sent now stay stored, to be sent when this account signs in again.
+    const sent = await sendQueuedChanges()
     clearLocalSettings(auth.currentUser?.uid ?? null, { legacy: true })
+    if (sent) await dropOfflineCopy()
     await firebaseSignOut(auth)
+    if (sent) window.location.reload()
   }
 
   /** Confirms the password, deletes the account's documents, then the sign-in itself. */
@@ -43,8 +47,10 @@ export function useAuth(): UseAuthReturn {
     if (!current?.email) throw Object.assign(new Error('Not signed in'), { code: 'auth/no-current-user' })
     await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, password))
     await deleteAccountData(current.uid)
-    await deleteUser(current)
     clearLocalSettings(current.uid, { legacy: true })
+    await dropOfflineCopy()
+    await deleteUser(current)
+    window.location.reload()
   }
 
   return { user, authLoading, signOut, deleteAccount }

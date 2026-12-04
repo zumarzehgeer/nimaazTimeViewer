@@ -103,8 +103,12 @@ test('sign-in, live settings subscription, offline edits and account isolation',
     // Sign out A, then sign in B with no config: neither UI nor Firestore may inherit A.
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await page.getByRole('button', { name: 'Account', exact: true }).filter({ visible: true }).click()
+    const reloaded = page.waitForEvent('load')
     await page.getByRole('button', { name: 'Sign Out', exact: true }).click()
+    await reloaded
     await expect(page.getByRole('button', { name: 'Sign In', exact: true })).toBeVisible()
+    // Nothing of A's documents is left in the browser's offline store.
+    expect(await page.evaluate(storedText)).not.toContain('Offline edit from A')
     await signIn(page, 1)
     await expect(page.getByText('Set your mosque location to get started', { exact: true })).toBeVisible()
     await expect(page.getByText('Offline edit from A', { exact: true })).toHaveCount(0)
@@ -114,6 +118,20 @@ test('sign-in, live settings subscription, offline edits and account isolation',
     await secondContext.close()
   }
 })
+
+/** Everything in the page's IndexedDB databases, as text, with Firestore's byte keys decoded. */
+async function storedText() {
+  const done = <T>(request: IDBRequest<T>) => new Promise<T>((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error) })
+  let text = ''
+  for (const { name } of await indexedDB.databases()) {
+    const database = await done(indexedDB.open(name!))
+    for (const store of Array.from(database.objectStoreNames)) {
+      text += JSON.stringify(await done(database.transaction(store).objectStore(store).getAll()))
+    }
+    database.close()
+  }
+  return text
+}
 
 test('a missing account config never imports an unowned legacy browser setting', async ({ page, context }) => {
   await providers(context)
@@ -277,7 +295,9 @@ test('an account can be deleted with its password, removing every document it ow
   await expect(page.getByRole('alert')).toHaveText('That password is not correct.')
 
   await page.getByLabel('Password').fill(password)
+  const reloaded = page.waitForEvent('load')
   await page.getByRole('button', { name: 'Delete permanently', exact: true }).click()
+  await reloaded
   await expect(page.getByRole('button', { name: 'Sign In', exact: true })).toBeVisible()
   expect(await page.evaluate((uid) => localStorage.getItem(`nimaaz-settings:${uid}`), user.uid)).toBeNull()
 

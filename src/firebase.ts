@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { connectAuthEmulator, getAuth } from 'firebase/auth'
+import { browserLocalPersistence, browserSessionPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth'
 import {
   initializeFirestore,
   persistentLocalCache,
@@ -29,7 +29,9 @@ if (APP_CHECK_SITE_KEY && import.meta.env.VITE_USE_FIREBASE_EMULATORS !== 'true'
   startAppCheck(app, APP_CHECK_SITE_KEY, import.meta.env.DEV ? import.meta.env.VITE_APPCHECK_DEBUG_TOKEN : undefined)
 }
 
-export const auth = getAuth(app)
+// Email and password only. getAuth would also prepare pop-up sign-in, which loads a Google script
+// on phones. Persistence is the same as getAuth's, so signed-in screens stay signed in.
+export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence] })
 
 // persistentLocalCache enables IndexedDB-backed offline persistence.
 // The app will read/write from IndexedDB when offline and sync when back online.
