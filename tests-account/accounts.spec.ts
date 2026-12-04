@@ -634,7 +634,7 @@ test('a picture added in Settings shows on the display, survives offline and can
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await page.getByRole('button', { name: 'Notices', exact: true }).click()
   }
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWjR9QAAAABJRU5ErkJggg==', 'base64')
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAYAAABe3VzdAAAAW0lEQVR4AezSwQkAIAwEQUkHlu/HVrWCQGA/gazgSw/C5GKf+zrfWM2PA9IFKaggFaB5O6ggFaB5O6ggFaB5O6ggFaB5O6ggFaD5KR2kTnlewdym9qJgzSn/9QEAAP//inHA9wAAAAZJREFUAwCQfFtVFIc6GgAAAABJRU5ErkJggg==', 'base64')
 
   await openNotices()
   await page.getByLabel('Picture file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') })
