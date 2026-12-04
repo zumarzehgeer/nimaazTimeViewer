@@ -24,7 +24,12 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 - Per-prayer minute adjustments, iqamah changes scheduled from a date (announced in the week before), a Hijri date offset of −2 to +2 days, and the mosque's own time zone for the clock and times.
 - Countdown to the next congregational prayer, including tomorrow's schedule.
 - Mosque name, announcements, Hijri date/holiday information and optional rotating hadith content.
-- Light/dark display themes and automatic switching around Fajr and Maghrib.
+- Ramadan mode (Settings → Prayers → Ramadan): sehri end, iftar and taraweeh with a countdown, shown automatically during Ramadan by the Hijri date, from Maghrib on the eve of the first fast.
+- Eid prayer announcements (Settings → Notices → Eid Prayer) with up to six jamaat times and a note, shown from a chosen day until the end of Eid.
+- A theme for each screen: automatic (dark from Maghrib until Fajr), always light or always dark.
+- Keeps the screen awake with the Screen Wake Lock API where the browser supports it, and a full screen button.
+- Warns when the screen's clock is more than two minutes off, using the server's time from `/api/time`; offline, it still flags a date before 2026.
+- An open display checks for a new version every hour and reloads at a quiet moment, at least 15 minutes from any adhan or iqamah and never with Settings open.
 - Firebase email/password authentication and per-user Firestore settings.
 - Password reset, and self-service account deletion (Settings → Account) that removes every document the account owns.
 - Privacy notice and terms of use at `/privacy` and `/terms`, linked from sign-up, sign-in and Settings.
@@ -141,10 +146,15 @@ The new address is a separate browser origin: users sign in again, and installed
 | `src/services/aladhan.ts` | Prayer calendars and Hijri-related requests |
 | `src/lib/calculate.ts` | On-device prayer times and Umm al-Qura Hijri dates, set up to match AlAdhan |
 | `src/lib/time.ts` | The mosque's wall clock in its time zone |
+| `src/lib/ramadan.ts`, `src/components/RamadanPanel.tsx` | When Ramadan times show, sehri/iftar/taraweeh and the countdown |
+| `src/lib/eid.ts`, `src/components/EidSchedule.tsx`, `src/components/EidBanner.tsx` | Eid prayer announcements: rules, editor and display |
+| `src/lib/clock.ts`, `src/components/ClockWarning.tsx` | Device clock check against `/api/time` |
+| `src/lib/updates.ts`, `src/hooks/useUpdateReady.ts` | Hourly update checks and choosing a quiet moment to reload |
+| `src/lib/theme.ts`, `src/hooks/useWakeLock.ts`, `src/components/FullscreenButton.tsx` | Theme mode, screen wake lock and full screen |
 | `src/services/geocoding.ts` | Nominatim lookups, cached and limited to one request per second |
 | `src/services/hadith.ts` | Hadith selection and proxy requests |
 | `src/firebase.ts` | Firebase initialization and persistent multi-tab cache |
-| `vite.config.ts`, `worker/index.js`, `api/hadith.js` | PWA caching and development/Cloudflare/Vercel proxy |
+| `vite.config.ts`, `worker/index.js`, `api/hadith.js`, `api/time.js` | PWA caching, the hadith proxy and server time on Cloudflare and Vercel |
 
 ### Data flow and storage
 
@@ -158,7 +168,7 @@ users/{uid}/config/mosque
 users/{uid}/prayerCache/{YYYY-MM}
 ```
 
-The browser also stores settings, theme and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
+The browser also stores settings, the screen's theme choice and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
 
 ## Build and checks
 

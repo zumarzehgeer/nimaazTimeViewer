@@ -45,10 +45,13 @@ Compare every prayer, including Sunrise, with your printed timetable for at leas
 - **Prayers → Iqamah Offsets**: minutes between adhan and iqamah for each prayer, for example 15 for Fajr.
 - **Prayers → Jumu'ah**: the Friday adhan time (left empty, it uses Dhuhr) and the minutes until iqamah. On Fridays the display shows Jumu'ah in place of Dhuhr.
 - **Prayers → Scheduled Iqamah Changes**: when an iqamah time changes from a date (for example in a new season), schedule it in advance. From that day it replaces the usual iqamah, and the display announces it during the week before.
+- **Prayers → Ramadan**: during Ramadan the display shows when sehri ends, iftar (Maghrib) and taraweeh, with a countdown to the next of sehri or iftar. It starts on its own from the Hijri date (including your Hijri offset), from Maghrib on the evening before the first fast. Set how many minutes before Fajr sehri ends, and a taraweeh time or the minutes after the Isha iqamah. Choose **Always** to check how it looks before Ramadan.
 
 ## 4. Add announcements (optional)
 
 **Notices → Announcements**: add short messages, such as a class or a fundraiser. They scroll across the display.
+
+**Notices → Eid Prayer**: add the Eid date and each jamaat time (up to six), with an optional note such as where it is held. The display shows them from the number of days before you choose (7 by default) until the end of Eid day. Remember to press **Save Settings**.
 
 ## 5. Hadith (optional)
 
@@ -56,11 +59,12 @@ Compare every prayer, including Sunrise, with your printed timetable for at leas
 
 ## 6. Prepare the screen
 
-- Check that the screen's **clock** is correct. If you set the mosque time zone (step 2), the screen's own time zone does not matter.
+- Check that the screen's **clock** is correct, with automatic date and time turned on. A yellow bar appears at the top when the clock is more than two minutes off. If you set the mosque time zone (step 2), the screen's own time zone does not matter.
 - Open the app in the browser and sign in. The screen stays signed in.
-- Make the browser full screen (usually **F11** on a PC, or the browser's full-screen or kiosk option on a TV).
-- Turn off the screen's sleep or screen saver in the device's settings.
-- Use the sun/moon button to choose a light or dark theme.
+- Press the **full screen** button (beside the sun/moon button), or use **F11** on a PC or the browser's kiosk option on a TV.
+- The app asks the browser to keep the screen on while it is open. Not every browser or TV allows this, so also turn off the screen's sleep or screen saver in the device's settings.
+- The theme changes on its own: dark from Maghrib until Fajr. The sun/moon button keeps it light or dark instead; **Settings → General → Theme on This Screen** sets it back to automatic.
+- Leave the app open: it updates itself, reloading at a quiet moment away from prayer times.
 
 You can sign in on a phone as well and change settings there. The mosque screen updates on its own when it is online.
 
@@ -69,6 +73,7 @@ You can sign in on a phone as well and change settings there. The mosque screen 
 - **"Prayer times could not be loaded"**: the screen is offline or the prayer-time service is busy. The app retries every 30 seconds; press **Try again now** to retry at once.
 - **A time is wrong**: check the location, school and calculation method, or enter the time by hand. Please also [tell us](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml), so it can be fixed for everyone.
 - **The countdown is off by an hour or more**: set **Mosque time zone** in Settings → General → Location, or check the screen's clock.
+- **A yellow bar says the clock is fast or slow**: open the device's date and time settings and turn on automatic time, or set it by hand. Every time on the display follows this clock.
 
 ## Feedback, privacy and leaving
 
