@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing'
 import { newAccountSettings, withoutUndefined } from '../../src/settings/settings.ts'
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, getDocs, collection, serverTimestamp } from 'firebase/firestore'
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, getDocs, collection, serverTimestamp, writeBatch } from 'firebase/firestore'
 
 let env
 before(async () => {
@@ -147,5 +147,23 @@ test('a deleted account cannot be left with new months or screens', async () => 
   await assertSucceeds(deleteDoc(doc(db, 'users/owner/config/mosque')))
   await assertFails(setDoc(doc(db, 'users/owner/screens/one'), { name: 'Hall', lastSeen: serverTimestamp() }))
   await assertFails(setDoc(doc(db, 'users/owner/prayerCache/2027-01'), { days: [] }))
+  await assertFails(setDoc(doc(db, 'users/owner/media/picture-1'), { image: 'data:image/jpeg;base64,AAAA' }))
+  // Nor can a device still signed in bring back the settings or the profile on its own.
+  await assertFails(setDoc(doc(db, 'users/owner/config/mosque'), { mosqueName: 'Back again' }))
+  await assertFails(setDoc(doc(db, 'users/owner/profile/info'), { uid: 'owner' }, { merge: true }))
   await assertSucceeds(deleteDoc(doc(db, 'users/owner/screens/one')))
+})
+
+test('settings and profile can be created together, or one where the other exists', async () => {
+  const db = env.authenticatedContext('newcomer').firestore()
+  const profile = doc(db, 'users/newcomer/profile/info')
+  const config = doc(db, 'users/newcomer/config/mosque')
+  const batch = writeBatch(db)
+  batch.set(profile, { uid: 'newcomer' }, { merge: true })
+  batch.set(config, { mosqueName: 'New' })
+  await assertSucceeds(batch.commit())
+  await assertSucceeds(deleteDoc(config))
+  await assertSucceeds(setDoc(config, { mosqueName: 'Again' }))
+  await assertSucceeds(deleteDoc(profile))
+  await assertSucceeds(setDoc(profile, { uid: 'newcomer' }))
 })

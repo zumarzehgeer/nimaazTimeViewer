@@ -10,24 +10,40 @@ service cloud.firestore {
     function hasSettings(uid) {
       return exists(/databases/$(database)/documents/users/$(uid)/config/mosque);
     }
+    // The settings or the profile can be made again only while the other one exists, or with it in
+    // the same write, as at sign-up. After deletion neither exists.
+    function settingsAfter(uid) {
+      return existsAfter(/databases/$(database)/documents/users/$(uid)/config/mosque);
+    }
+    function profileAfter(uid) {
+      return existsAfter(/databases/$(database)/documents/users/$(uid)/profile/info);
+    }
     // The field, when present, is text no longer than the limit.
     function shortText(field, limit) {
       return !(field in request.resource.data)
         || (request.resource.data[field] is string && request.resource.data[field].size() <= limit);
     }
     match /users/{uid}/profile/info {
+      function valid() {
+        return request.resource.data.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'mosqueName', 'phoneNumber', 'location', 'createdAt', 'privacy'])
+          && shortText('email', 320) && shortText('mosqueName', 300) && shortText('phoneNumber', 100);
+      }
       allow read, delete: if owns(uid);
-      allow create, update: if owns(uid) && request.resource.data.uid == uid
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'mosqueName', 'phoneNumber', 'location', 'createdAt', 'privacy'])
-        && shortText('email', 320) && shortText('mosqueName', 300) && shortText('phoneNumber', 100);
+      allow create: if owns(uid) && settingsAfter(uid) && valid();
+      allow update: if owns(uid) && valid();
     }
     // Settings keep growing, so their fields are counted rather than named; older accounts may hold retired ones.
     match /users/{uid}/config/mosque {
+      function valid() {
+        return request.resource.data.keys().size() <= 50
+          && shortText('mosqueName', 300)
+          && (!('announcements' in request.resource.data)
+            || (request.resource.data.announcements is list && request.resource.data.announcements.size() <= 200));
+      }
       allow read, delete: if owns(uid);
-      allow create, update: if owns(uid) && request.resource.data.keys().size() <= 50
-        && shortText('mosqueName', 300)
-        && (!('announcements' in request.resource.data)
-          || (request.resource.data.announcements is list && request.resource.data.announcements.size() <= 200));
+      allow create: if owns(uid) && profileAfter(uid) && valid();
+      allow update: if owns(uid) && valid();
     }
     // One document per month of cached prayer times.
     match /users/{uid}/prayerCache/{month} {
@@ -40,7 +56,7 @@ service cloud.firestore {
     // Pictures saved under other names by earlier versions can still be shown and removed.
     match /users/{uid}/media/{picture} {
       allow read, delete: if owns(uid);
-      allow create, update: if owns(uid) && picture.matches('^picture-[1-5]$')
+      allow create, update: if owns(uid) && hasSettings(uid) && picture.matches('^picture-[1-5]$')
         && request.resource.data.keys().hasOnly(['image', 'caption', 'until', 'createdAt'])
         && request.resource.data.image is string && request.resource.data.image.size() <= 350000
         && shortText('caption', 200) && shortText('until', 10);

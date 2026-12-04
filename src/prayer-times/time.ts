@@ -21,7 +21,16 @@ function partsFormatter(timeZone: string) {
 export function wallClock(instant: Date, timeZone: string): Date {
   const parts = partsFormatter(timeZone).formatToParts(instant)
   const value = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value)
-  return new Date(value('year'), value('month') - 1, value('day'), value('hour'), value('minute'), value('second'), instant.getMilliseconds())
+  const hour = value('hour')
+  const minute = value('minute')
+  const wall = new Date(value('year'), value('month') - 1, value('day'), hour, minute, value('second'), instant.getMilliseconds())
+  // When the device's clocks spring forward, a time they skip may well exist at the mosque.
+  // A Date cannot hold it, so these two readings are given directly.
+  if (wall.getHours() !== hour || wall.getMinutes() !== minute) {
+    wall.getHours = () => hour
+    wall.getMinutes = () => minute
+  }
+  return wall
 }
 
 export function isValidTimeZone(timeZone: unknown): timeZone is string {

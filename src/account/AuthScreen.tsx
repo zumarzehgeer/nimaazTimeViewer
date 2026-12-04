@@ -158,7 +158,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
             {mode === 'signin' ? t('Sign in to your mosque account') : mode === 'signup' ? t('Create your mosque account') : t('Reset your password')}
           </p>
           <button type="button" onClick={() => setLanguage(language === 'ur' ? 'en' : 'ur')} className="block mx-auto mt-3 text-sm text-gray-300 underline underline-offset-4">
-            {language === 'ur' ? LANGUAGE_LABELS.en : `${LANGUAGE_LABELS.ur} (draft)`}
+            {language === 'ur' ? LANGUAGE_LABELS.en : t('{language} (draft)', { language: LANGUAGE_LABELS.ur })}
           </button>
           <a href={DEMO_URL} className="inline-block mt-4 text-sm text-teal-300 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
             {t('Explore the guest demo')}

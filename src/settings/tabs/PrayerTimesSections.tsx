@@ -4,6 +4,7 @@ import { setAdjustment, setManualTime } from '../settings'
 import { prayerLabel, t } from '../../i18n'
 import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
+import { NumberInput } from '../NumberInput'
 
 /** Moving calculated times by minutes, or replacing them. */
 export function PrayerTimesSections({ draft, setDraft, styles }: DraftProps) {
@@ -35,14 +36,13 @@ export function PrayerTimesSections({ draft, setDraft, styles }: DraftProps) {
             <label key={key} className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 border ${rowBg}`}>
               <span className='text-xs font-semibold text-[#11999e]'>{prayerLabel(key)}</span>
               <span className='flex items-center gap-1'>
-                <input
-                  type='number'
+                <NumberInput
                   min={-MAX_ADJUSTMENT_MINUTES}
                   max={MAX_ADJUSTMENT_MINUTES}
                   step={1}
                   aria-label={t('{prayer} adjustment (minutes)', { prayer: prayerLabel(key) })}
                   value={draft.adjustments[key] ?? 0}
-                  onChange={(e) => setDraft((prev) => setAdjustment(prev, key, Number(e.target.value)))}
+                  onValue={(minutes) => setDraft((prev) => setAdjustment(prev, key, minutes))}
                   className={`${inlineInput} w-14 text-right`}
                 />
                 <span className={`text-xs ${mutedText}`}>{t('min')}</span>

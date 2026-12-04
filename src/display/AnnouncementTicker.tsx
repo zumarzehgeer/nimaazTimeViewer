@@ -1,4 +1,5 @@
 import { IconSpeakerphone } from '@tabler/icons-react'
+import { tickerSeconds } from './ticker'
 
 interface AnnouncementTickerProps {
   announcements: string[]
@@ -13,7 +14,7 @@ export function AnnouncementTicker({ announcements, isDark }: AnnouncementTicker
 
   return (
     <div dir="ltr" className={`fixed bottom-0 left-0 right-0 z-40 border-t overflow-hidden transition-colors ${d ? 'bg-[#0a1618] border-[#11999e]/20' : 'bg-[#e4f2f2] border-[#11999e]/20'}`}>
-      <div className="py-[clamp(0.4rem,0.8vw,0.85rem)] flex w-max animate-marquee whitespace-nowrap">
+      <div className="py-[clamp(0.4rem,0.8vw,0.85rem)] flex w-max animate-marquee whitespace-nowrap" style={{ animationDuration: `${tickerSeconds(announcements)}s` }}>
         {items.map((announcement, i) => (
           <span key={i} className="inline-flex items-center">
             <span className={`inline-flex items-center gap-2 border rounded-full px-[clamp(0.6rem,1vw,1rem)] py-[clamp(0.15rem,0.3vw,0.3rem)] mx-[clamp(0.5rem,1.5vw,1.5rem)] transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15' : 'bg-white border-[#11999e]/15'}`}>

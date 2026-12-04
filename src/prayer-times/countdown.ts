@@ -20,11 +20,11 @@ function parseTime(value: string, date: Date, daysLater = 0): number {
   return result.getTime()
 }
 
-function nextAfter(prayers: PrayerEntry[], date: Date, now: Date) {
+function nextAfter(prayers: PrayerEntry[], date: Date, until: (target: Date) => number) {
   // Such a prayer is the night after this date. The one early on the date itself belongs to the
   // night before, whose time is within a few minutes of the one listed.
   return prayers.flatMap((prayer) => (runsPastMidnight(prayer) ? [0, 1] : [0]).map((days) => ({ prayer, at: parseTime(prayer.time, date, days) })))
-    .filter(({ at }) => Number.isFinite(at) && at > now.getTime())
+    .filter(({ at }) => Number.isFinite(at) && until(new Date(at)) > 0)
     .sort((a, b) => a.at - b.at)[0]
 }
 
@@ -37,10 +37,10 @@ export function getCountdown(
   tomorrowPrayers: PrayerEntry[] = [], tomorrowDate?: Date,
   until: (target: Date) => number = (target) => target.getTime() - now.getTime(),
 ): CountdownResult {
-  let next = nextAfter(prayers, date, now)
+  let next = nextAfter(prayers, date, until)
   let isTomorrow = false
   if (!next && tomorrowDate) {
-    next = nextAfter(tomorrowPrayers, tomorrowDate, now)
+    next = nextAfter(tomorrowPrayers, tomorrowDate, until)
     isTomorrow = next != null
   }
   if (!next) return { nextPrayer: null, countdown: '00:00:00', isTomorrow: false }

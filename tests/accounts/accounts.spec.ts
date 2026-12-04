@@ -1,7 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 import { initializeApp, deleteApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, connectAuthEmulator, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth'
-import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDocFromServer, terminate, serverTimestamp, Timestamp } from 'firebase/firestore'
+import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDocFromServer, terminate, serverTimestamp, Timestamp, writeBatch } from 'firebase/firestore'
 import { DEFAULT_SETTINGS } from '../../src/types/index'
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing'
 import { readFile } from 'node:fs/promises'
@@ -9,6 +9,14 @@ import { readFile } from 'node:fs/promises'
 const password = 'synthetic-test-only-123!'
 const clients: { app: FirebaseApp; uid: string; email: string; db: ReturnType<typeof getFirestore> }[] = []
 const initialSettings = { ...DEFAULT_SETTINGS, mosqueName: 'Account A', location: { label: 'Synthetic location', lat: 1, lng: 1 }, hadith: { ...DEFAULT_SETTINGS.hadith, enabled: false } }
+
+/** Writes a mosque's two documents together, as sign-up does; the rules accept neither on its own. */
+async function createDocuments(db: ReturnType<typeof getFirestore>, uid: string, settings: Record<string, unknown>, profile: Record<string, unknown> = {}) {
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'users', uid, 'profile', 'info'), { uid, ...profile })
+  batch.set(doc(db, 'users', uid, 'config', 'mosque'), settings)
+  await batch.commit()
+}
 
 test.beforeAll(async () => {
   if (process.env.GCLOUD_PROJECT !== 'demo-nimaaz' || process.env.FIREBASE_AUTH_EMULATOR_HOST !== '127.0.0.1:9099' || process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8080') throw new Error('Local demo emulators required')
@@ -22,7 +30,7 @@ test.beforeAll(async () => {
     const { user } = await createUserWithEmailAndPassword(auth, email, password)
     clients.push({ app, db, email, uid: user.uid })
   }
-  await setDoc(doc(clients[0].db, 'users', clients[0].uid, 'config', 'mosque'), initialSettings)
+  await createDocuments(clients[0].db, clients[0].uid, initialSettings)
 })
 test.afterAll(async () => {
   for (const { app, db } of clients) { await terminate(db); await deleteApp(app) }
@@ -60,7 +68,7 @@ async function freshAccount(page: Page, context: BrowserContext, tag: string, se
   const email = `${tag}-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
   const config = doc(db, 'users', user.uid, 'config', 'mosque')
-  await setDoc(config, { ...initialSettings, ...settings })
+  await createDocuments(db, user.uid, { ...initialSettings, ...settings })
   await providers(context)
   await prepare?.(db, user.uid)
   await page.goto('/')
@@ -254,10 +262,10 @@ test('a denied signup batch leaves no partial settings and can retry the same em
     projectId: 'demo-nimaaz', firestore: { host: '127.0.0.1', port: 8080, rules: text },
   })
   // Only the local emulator changes rules. Deny one of the two signup documents.
-  const profileWrite = 'allow create, update: if owns(uid) && request.resource.data.uid == uid'
+  const profileWrite = 'allow create: if owns(uid) && settingsAfter(uid) && valid();'
   // Without this, a reworded rule would leave nothing denied.
   expect(rules).toContain(profileWrite)
-  const denied = await loadRules(rules.replace(profileWrite, 'allow create, update: if false && owns(uid) && request.resource.data.uid == uid'))
+  const denied = await loadRules(rules.replace(profileWrite, 'allow create: if false;'))
   const email = `retry-${Date.now()}@example.invalid`
   try {
     await providers(context)
@@ -303,8 +311,7 @@ test('an account can be deleted with its password, removing every document it ow
   const email = `delete-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
   const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12'], ['media', 'picture-1'], ['screens', 'hall']]
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Deleted mosque' })
-  await setDoc(doc(db, 'users', user.uid, 'profile', 'info'), { uid: user.uid, email, mosqueName: 'Deleted mosque', phoneNumber: '', location: null, createdAt: 0 })
+  await createDocuments(db, user.uid, { ...initialSettings, mosqueName: 'Deleted mosque' }, { email, mosqueName: 'Deleted mosque', phoneNumber: '', location: null, createdAt: 0 })
   await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-11'), { days: [] })
   await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-12'), { days: [] })
   await setDoc(doc(db, 'users', user.uid, 'media', 'picture-1'), { image: 'data:image/jpeg;base64,AAAA', caption: '', createdAt: 0 })
@@ -360,7 +367,7 @@ test("on-device calculation shows the mosque's times with the prayer-time servic
   const email = `device-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
   const location = { label: 'Srinagar', lat: 34.08, lng: 74.8 }
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Device mosque', location, methodId: 1, calculationSource: 'device', timeZone: 'Asia/Kolkata' })
+  await createDocuments(db, user.uid, { ...initialSettings, mosqueName: 'Device mosque', location, methodId: 1, calculationSource: 'device', timeZone: 'Asia/Kolkata' })
   await terminate(db)
   await deleteApp(app)
 
@@ -399,7 +406,7 @@ test('an Eid prayer announcement set in Settings is saved and shown on the displ
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const email = `eid-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Eid mosque', timeZone: 'UTC' })
+  await createDocuments(db, user.uid, { ...initialSettings, mosqueName: 'Eid mosque', timeZone: 'UTC' })
 
   const context = await browser.newContext({ timezoneId: 'UTC' })
   await providers(context)
@@ -440,7 +447,7 @@ test('a new version is loaded on the display at a quiet moment, never with Setti
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const email = `update-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Update mosque', timeZone: zone })
+  await createDocuments(db, user.uid, { ...initialSettings, mosqueName: 'Update mosque', timeZone: zone })
   await terminate(db)
   await deleteApp(app)
 
@@ -473,7 +480,7 @@ test('the theme follows prayer times on its own until a fixed theme is chosen fo
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const email = `theme-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Theme mosque', timeZone: nightZone() })
+  await createDocuments(db, user.uid, { ...initialSettings, mosqueName: 'Theme mosque', timeZone: nightZone() })
   await terminate(db)
   await deleteApp(app)
 
@@ -512,7 +519,7 @@ test('an unverified account is prompted, and the prompt clears once the emailed 
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const email = `verify-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Verify mosque' })
+  await createDocuments(db, user.uid, { ...initialSettings, mosqueName: 'Verify mosque' })
   await terminate(db)
   await deleteApp(app)
 
@@ -559,8 +566,7 @@ test('an existing account is shown the updated privacy notice once, and it is re
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const email = `privacy-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Privacy mosque' })
-  await setDoc(doc(db, 'users', user.uid, 'profile', 'info'), { uid: user.uid, email, mosqueName: 'Privacy mosque', phoneNumber: '', location: null, createdAt: 0 })
+  await createDocuments(db, user.uid, { ...initialSettings, mosqueName: 'Privacy mosque' }, { email, mosqueName: 'Privacy mosque', phoneNumber: '', location: null, createdAt: 0 })
 
   const signInHere = async (target: Page) => {
     await target.goto('/')
@@ -598,7 +604,7 @@ test('settings can be downloaded and restored, from a file or a daily copy', asy
   const email = `backup-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
   const config = doc(db, 'users', user.uid, 'config', 'mosque')
-  await setDoc(config, { ...initialSettings, mosqueName: 'Original mosque', announcements: ['Keep me'], hadith: { ...initialSettings.hadith, hadithApiKey: 'synthetic-key' } })
+  await createDocuments(db, user.uid, { ...initialSettings, mosqueName: 'Original mosque', announcements: ['Keep me'], hadith: { ...initialSettings.hadith, hadithApiKey: 'synthetic-key' } })
   const stored = async () => (await getDocFromServer(config)).data()
 
   await providers(context)
@@ -817,3 +823,40 @@ test('saving Settings keeps a change made on another device while it was open', 
   expect((await account.stored())?.announcements).toEqual(['Added on the phone'])
 })
 
+test('a negative adjustment typed in Settings is saved as negative', async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'minus', { mosqueName: 'Minus mosque' })
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Prayers', exact: true }).click()
+  const maghrib = page.getByLabel('Maghrib adjustment (minutes)')
+  await maghrib.selectText()
+  await maghrib.pressSequentially('-5')
+  await expect(maghrib).toHaveValue('-5')
+  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+  await expect.poll(async () => (await account.stored())?.adjustments).toEqual({ Maghrib: -5 })
+})
+
+test('a change made while offline does not undo one made elsewhere meanwhile', async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'merge', { mosqueName: 'Merge mosque' })
+  const { updateDoc } = await import('firebase/firestore')
+  await context.setOffline(true)
+  await updateDoc(doc(account.db, 'users', account.uid, 'config', 'mosque'), { announcements: ['Added on the phone'] })
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByPlaceholder('e.g. Masjid Al-Nur').fill('Renamed offline')
+  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+  await context.setOffline(false)
+  await expect.poll(async () => (await account.stored())?.mosqueName, { timeout: 15000 }).toBe('Renamed offline')
+  expect((await account.stored())?.announcements).toEqual(['Added on the phone'])
+})
+
+test('a screen still signed in cannot bring back settings that were deleted', async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'gone', { mosqueName: 'Gone mosque' })
+  const { deleteDoc } = await import('firebase/firestore')
+  const config = doc(account.db, 'users', account.uid, 'config', 'mosque')
+  await deleteDoc(doc(account.db, 'users', account.uid, 'profile', 'info'))
+  await deleteDoc(config)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByPlaceholder('e.g. Masjid Al-Nur').fill('Back again')
+  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+  await expect(page.getByText('Your last change was not saved', { exact: true })).toBeVisible()
+  expect((await getDocFromServer(config)).exists()).toBe(false)
+})

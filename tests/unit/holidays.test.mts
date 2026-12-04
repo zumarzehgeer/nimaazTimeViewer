@@ -1,15 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { nextHoliday } from '../../src/prayer-times/holidays.ts'
+import { nextHoliday, SPECIAL_DAYS } from '../../src/prayer-times/holidays.ts'
+import { ur } from '../../src/i18n/ur.ts'
 
-// AlAdhan, asked on 4 December 2026, gave "Beginning of the holy months" (1 Rajab) on 10 December.
+// 27 Rajab 1448 in the Umm al-Qura calendar is 5 January 2027.
+const miraj = 'Lailat-ul-Miraj'
+
 test('the next special day is counted from the mosque\'s date', () => {
-  assert.deepEqual(nextHoliday(new Date(2026, 11, 4), 0), { name: 'Beginning of the holy months', daysUntil: 6 })
-  assert.deepEqual(nextHoliday(new Date(2026, 11, 10), 0), { name: 'Beginning of the holy months', daysUntil: 0 })
+  assert.deepEqual(nextHoliday(new Date(2026, 11, 4), 0), { name: miraj, daysUntil: 32 })
+  assert.deepEqual(nextHoliday(new Date(2027, 0, 5), 0), { name: miraj, daysUntil: 0 })
 })
 
 test('a Hijri offset moves the day, which is still shown on the day', () => {
-  assert.deepEqual(nextHoliday(new Date(2026, 11, 11), -1), { name: 'Beginning of the holy months', daysUntil: 0 })
-  assert.deepEqual(nextHoliday(new Date(2026, 11, 9), 1), { name: 'Beginning of the holy months', daysUntil: 0 })
-  assert.deepEqual(nextHoliday(new Date(2026, 11, 10), -1), { name: 'Beginning of the holy months', daysUntil: 1 })
+  assert.deepEqual(nextHoliday(new Date(2027, 0, 6), -1), { name: miraj, daysUntil: 0 })
+  assert.deepEqual(nextHoliday(new Date(2027, 0, 4), 1), { name: miraj, daysUntil: 0 })
+  assert.deepEqual(nextHoliday(new Date(2027, 0, 5), -1), { name: miraj, daysUntil: 1 })
+})
+
+test('only widely marked days are listed, each with an Urdu name', () => {
+  assert.equal(SPECIAL_DAYS.some(([, , name]) => /Urs|Birth of S|Shaykh/.test(name)), false)
+  assert.deepEqual(SPECIAL_DAYS.filter(([, , name]) => !(name in ur)), [])
 })

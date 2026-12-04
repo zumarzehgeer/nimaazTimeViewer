@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { IconX } from '@tabler/icons-react'
-import { cleanNotices, MAX_NOTICE_LENGTH, noticeStatus } from './notices'
+import { cleanNotices, MAX_NOTICE_LENGTH, MAX_NOTICES, noticeStatus } from './notices'
 import { dayKey } from '../prayer-times/prayers'
 import type { ScheduledNotice } from '../types'
 import { formatDay, twelveHour } from '../shared/format'
@@ -38,8 +38,10 @@ export function NoticeSchedule({ notices, onChange, now, inputCls, rowBg, mutedT
     if (until < today) { setError(t('That date has passed.')); return }
     if (start > until) { setError(t('The last day is before the first day.')); return }
     const notice = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, kind, text, from: start, until, time, place }
-    // Making room: expired notices are dropped when a new one is added.
-    onChange(cleanNotices([...notices.filter((n) => noticeStatus(n, now) !== 'expired'), notice]))
+    // Making room: expired notices are dropped when a new one is added. A current one never is.
+    const kept = notices.filter((n) => noticeStatus(n, now) !== 'expired')
+    if (kept.length >= MAX_NOTICES) { setError(t('There is room for {max} notices. Remove one first.', { max: MAX_NOTICES })); return }
+    onChange(cleanNotices([...kept, notice]))
     setError(null)
     setText('')
     setTime('')

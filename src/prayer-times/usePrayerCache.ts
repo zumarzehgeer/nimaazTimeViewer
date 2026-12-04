@@ -38,6 +38,9 @@ export function usePrayerCache(
   const syncTotal = (new Date().getMonth() + 1 >= 11 ? 2 : 1) * 12
 
   useEffect(() => {
+    // Also when nothing is to be downloaded any more, so the progress bar never stays behind.
+    setSyncing(false)
+    setSyncProgress(0)
     if (!uid || !inputs) return
 
     let aborted = false
@@ -49,9 +52,6 @@ export function usePrayerCache(
     // Always sync current year; also pre-fetch next year in November/December
     const years = [currentYear]
     if (currentMonth >= 11) years.push(currentYear + 1)
-
-    setSyncing(false)
-    setSyncProgress(0)
 
     // The current year comes first in the list; download from this month on.
     const allMonths = startingAt(years.flatMap((year) =>

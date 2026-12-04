@@ -2,6 +2,7 @@ import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../..
 import { t } from '../../i18n'
 import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
+import { NumberInput } from '../NumberInput'
 
 /** When Ramadan times show, and sehri and taraweeh. */
 export function RamadanSection({ draft, setDraft, styles }: DraftProps) {
@@ -28,13 +29,12 @@ export function RamadanSection({ draft, setDraft, styles }: DraftProps) {
           <label className="flex flex-col">
             <span className={subLabelCls}>{t('Sehri ends before Fajr')}</span>
             <span className="flex items-center gap-1.5">
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 max={MAX_SEHRI_MARGIN_MINUTES}
                 aria-label={t('Minutes sehri ends before Fajr')}
                 value={draft.ramadan.sehriMarginMinutes}
-                onChange={(e) => setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, sehriMarginMinutes: Math.max(0, Math.min(MAX_SEHRI_MARGIN_MINUTES, parseInt(e.target.value) || 0)) } }))}
+                onValue={(minutes) => setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, sehriMarginMinutes: Math.max(0, Math.min(MAX_SEHRI_MARGIN_MINUTES, minutes)) } }))}
                 className={`${inlineInput} w-16 py-2`}
               />
               <span className={`text-xs ${mutedText}`}>{t('min')}</span>
@@ -71,12 +71,11 @@ export function RamadanSection({ draft, setDraft, styles }: DraftProps) {
           {draft.ramadan.taraweehAfterIsha !== undefined && (
             <label className="flex flex-col col-span-2">
               <span className={subLabelCls}>{t('Minutes after the Isha iqamah')}</span>
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 max={MAX_TARAWEEH_AFTER_ISHA_MINUTES}
                 value={draft.ramadan.taraweehAfterIsha}
-                onChange={(e) => setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, taraweehAfterIsha: Math.max(0, Math.min(MAX_TARAWEEH_AFTER_ISHA_MINUTES, parseInt(e.target.value) || 0)) } }))}
+                onValue={(minutes) => setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, taraweehAfterIsha: Math.max(0, Math.min(MAX_TARAWEEH_AFTER_ISHA_MINUTES, minutes)) } }))}
                 className={`${inlineInput} w-20 py-2`}
               />
             </label>

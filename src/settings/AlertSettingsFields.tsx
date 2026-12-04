@@ -1,6 +1,7 @@
 import { MAX_ADHAN_MINUTES, MAX_SILENCE_MINUTES } from '../display/alerts'
 import type { AlertSettings } from '../types'
 import { t } from '../i18n'
+import { NumberInput } from './NumberInput'
 
 interface AlertSettingsFieldsProps {
   alerts: AlertSettings
@@ -14,12 +15,11 @@ export function AlertSettingsFields({ alerts, onChange, inlineInput, mutedText }
   const minutes = (label: string, key: 'adhanMinutes' | 'silenceMinutes', max: number) => (
     <label className="flex items-center justify-between gap-3 text-xs">
       <span>{label}</span>
-      <input
-        type="number"
+      <NumberInput
         min={0}
         max={max}
         value={alerts[key]}
-        onChange={(e) => onChange({ ...alerts, [key]: Math.max(0, Math.min(max, parseInt(e.target.value) || 0)) })}
+        onValue={(entered) => onChange({ ...alerts, [key]: Math.max(0, Math.min(max, entered)) })}
         className={`${inlineInput} w-16 text-center`}
       />
     </label>
