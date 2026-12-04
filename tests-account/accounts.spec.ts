@@ -50,6 +50,25 @@ function nightZone() {
   return Array.from({ length: 27 }, (_, i) => `Etc/GMT${i - 14 >= 0 ? '+' : ''}${i - 14}`)
     .find((name) => [2, 3].includes(Number(new Intl.DateTimeFormat('en-GB', { timeZone: name, hour: 'numeric', hourCycle: 'h23' }).format(new Date()))))!
 }
+/** A fresh account with the given settings, signed in on this page. Returns a reader of its stored settings. */
+async function freshAccount(page: Page, context: BrowserContext, tag: string, settings: Record<string, unknown>) {
+  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `${tag}-${Date.now()}`)
+  const auth = getAuth(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const email = `${tag}-${Date.now()}@example.invalid`
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+  const config = doc(db, 'users', user.uid, 'config', 'mosque')
+  await setDoc(config, { ...initialSettings, ...settings })
+  await providers(context)
+  await page.goto('/')
+  await page.getByPlaceholder('admin@mosque.com').fill(email)
+  await page.getByPlaceholder('••••••••').fill(password)
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible()
+  return { uid: user.uid, db, stored: async () => (await getDocFromServer(config)).data() }
+}
 async function signIn(page: Page, index: number) {
   await page.getByPlaceholder('admin@mosque.com').fill(clients[index].email)
   await page.getByPlaceholder('••••••••').fill(password)
@@ -557,4 +576,15 @@ test('settings can be downloaded and restored, from a file or a daily copy', asy
   await expect.poll(async () => (await stored())?.mosqueName).toBe('Original mosque')
   await terminate(db)
   await deleteApp(app)
+})
+
+test("further Jumu'ah congregations added in Settings are saved", async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'jumuah', { mosqueName: 'Jumuah mosque' })
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Prayers', exact: true }).click()
+  await page.getByRole('button', { name: "Add another Jumu'ah", exact: true }).click()
+  await page.getByLabel("Additional Jumu'ah 1 adhan").fill('14:30')
+  await page.getByLabel("Additional Jumu'ah 1 iqamah").fill('14:45')
+  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+  await expect.poll(async () => (await account.stored())?.extraJumuah?.map((j: { adhan: string; iqamah: string }) => [j.adhan, j.iqamah])).toEqual([['14:30', '14:45']])
 })

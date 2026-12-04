@@ -200,6 +200,15 @@ export interface EidAnnouncement {
   showFrom: string
 }
 
+/** A further Friday congregation, after (or before) the first Jumu'ah. */
+export interface JumuahJamaat {
+  id: string
+  /** "HH:MM" 24h */
+  adhan: string
+  iqamah: string
+}
+export const MAX_EXTRA_JUMUAH = 3
+
 export interface MosqueSettings {
   mosqueName: string
   location: LocationState | null
@@ -221,6 +230,7 @@ export interface MosqueSettings {
   eidAnnouncements: EidAnnouncement[]
   manualTimes: Record<string, ManualPrayerTime>
   jumuahAdhan: string
+  extraJumuah: JumuahJamaat[]
   announcements: string[]
   methodId: number | null
   hadith: HadithSettings
@@ -302,6 +312,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
   eidAnnouncements: [],
   manualTimes: {},
   jumuahAdhan: '',
+  extraJumuah: [],
   announcements: [],
   methodId: null,
   hadith: {

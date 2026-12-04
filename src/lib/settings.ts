@@ -1,6 +1,6 @@
-import { ADJUSTABLE_PRAYERS, DEFAULT_SETTINGS, MAX_ADJUSTMENT_MINUTES, MAX_HIJRI_OFFSET_DAYS } from '../types/index.ts'
+import { ADJUSTABLE_PRAYERS, DEFAULT_SETTINGS, MAX_ADJUSTMENT_MINUTES, MAX_EXTRA_JUMUAH, MAX_HIJRI_OFFSET_DAYS } from '../types/index.ts'
 import type {
-  AdjustablePrayer, AsrMethod, IqamahChange, CalculationInputs, LocationState, ManualPrayerTime, MosqueSettings, SchoolPreset,
+  AdjustablePrayer, AsrMethod, IqamahChange, CalculationInputs, LocationState, JumuahJamaat, ManualPrayerTime, MosqueSettings, SchoolPreset,
 } from '../types/index.ts'
 import { isValidTimeZone } from './time.ts'
 import { cleanRamadan } from './ramadan.ts'
@@ -72,7 +72,23 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
     iqamahChanges: cleanIqamahChanges(data.iqamahChanges),
     ramadan: cleanRamadan(data.ramadan),
     eidAnnouncements: cleanEidAnnouncements(data.eidAnnouncements),
+    extraJumuah: cleanExtraJumuah(data.extraJumuah),
   }
+}
+
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+/** Further Jumu'ah congregations with both times set, in order, within the limit. */
+export function cleanExtraJumuah(stored: unknown): JumuahJamaat[] {
+  if (!Array.isArray(stored)) return []
+  const result: JumuahJamaat[] = []
+  for (const item of stored) {
+    if (!item || typeof item !== 'object') continue
+    const { id, adhan, iqamah } = item as Record<string, unknown>
+    if (typeof id !== 'string' || typeof adhan !== 'string' || typeof iqamah !== 'string') continue
+    if (CLOCK_TIME.test(adhan) && CLOCK_TIME.test(iqamah)) result.push({ id, adhan, iqamah })
+  }
+  return result.sort((a, b) => a.adhan.localeCompare(b.adhan)).slice(0, MAX_EXTRA_JUMUAH)
 }
 
 const clampAdjustment = (value: unknown) =>
