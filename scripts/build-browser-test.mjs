@@ -18,6 +18,7 @@ const env = {
   VITE_ERROR_REPORTS: '', // tests check that nothing is reported unless turned on
   // Features that need rules the live project does not have are tried against the emulators only.
   VITE_TV_PAIRING: process.argv.includes('--emulators') ? 'true' : '',
+  VITE_MANAGERS: process.argv.includes('--emulators') ? 'true' : '',
   VITE_USE_FIREBASE_EMULATORS: process.argv.includes('--emulators') ? 'true' : 'false',
 }
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc'], { env, stdio: 'inherit' })

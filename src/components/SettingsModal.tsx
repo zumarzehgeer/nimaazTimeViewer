@@ -8,7 +8,7 @@ import { DeleteAccount } from './DeleteAccount'
 import { SettingsBackup } from './SettingsBackup'
 import type { EmailVerification } from '../hooks/useEmailVerification'
 import { SupportButton } from './SupportButton'
-import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
+import { FEEDBACK_URL, MANAGERS_ENABLED, PRIVACY_URL, TERMS_URL } from '../lib/links'
 import { automaticMethod, CALCULATION_METHODS, deviceTimeZone, hijriWithOffset } from '../lib/calculate'
 import { CalculationCompare } from './CalculationCompare'
 import { TimeZoneSetting } from './TimeZoneSetting'
@@ -19,6 +19,7 @@ import { AlertSettingsFields } from './AlertSettingsFields'
 import { NoticeSchedule } from './NoticeSchedule'
 import { PictureManager } from './PictureManager'
 import { ScreenStatus } from './ScreenStatus'
+import { ManagersSettings } from './ManagersSettings'
 import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../lib/ramadan'
 import { wallClock } from '../lib/time'
 import { THEME_MODE_LABELS, type ThemeMode } from '../lib/theme'
@@ -69,6 +70,9 @@ interface SettingsModalProps {
   verification?: EmailVerification | null
   /** Shows the backup tools for this account. */
   accountUid?: string | null
+  /** The signed-in account's own id, which differs from accountUid while managing another mosque. */
+  ownUid?: string | null
+  onStopManaging?: () => void
   isDark?: boolean
   /** This screen's theme; applied at once, not saved to the account. */
   themeMode?: ThemeMode
@@ -77,7 +81,7 @@ interface SettingsModalProps {
 
 type SettingsTab = 'general' | 'prayers' | 'announcements' | 'hadith' | 'account'
 
-export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange, verification, accountUid }: SettingsModalProps) {
+export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange, verification, accountUid, ownUid, onStopManaging }: SettingsModalProps) {
   const d = isDark
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
   const [announcementInput, setAnnouncementInput] = useState('')
@@ -892,6 +896,17 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {/* ── Account ── */}
             {activeTab === 'account' && (
               <>
+              {onStopManaging && (
+                <SectionCard title={t('Managers')} isDark={d}>
+                  <p className={`mb-3 text-xs ${mutedText}`}>{t('You are managing {mosque} for someone else. Your own account is separate.', { mosque: settings.mosqueName })}</p>
+                  <button type="button" onClick={onStopManaging} className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10">{t('Stop managing')}</button>
+                </SectionCard>
+              )}
+              {MANAGERS_ENABLED && !onStopManaging && ownUid && (
+                <SectionCard title={t('Managers')} isDark={d}>
+                  <ManagersSettings uid={ownUid} inputCls={inputCls} rowBg={rowBg} mutedText={mutedText} />
+                </SectionCard>
+              )}
               {accountUid && (
                 <SectionCard title={t('Mosque Screens')} isDark={d}>
                   <ScreenStatus uid={accountUid} inputCls={inputCls} rowBg={rowBg} mutedText={mutedText} />

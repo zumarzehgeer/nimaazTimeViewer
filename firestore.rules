@@ -4,27 +4,43 @@ service cloud.firestore {
     function owns(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
+    // Another verified account that the owner has listed (docs/MANAGERS.md).
+    function manages(uid) {
+      return request.auth != null && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/users/$(uid)/managers/$(request.auth.token.email.lower()));
+    }
     // Proposed account boundary, exercised locally. Not deployed to a live project.
     match /users/{uid}/profile/info {
       allow read, delete: if owns(uid);
       allow create, update: if owns(uid) && request.resource.data.uid == uid;
     }
     match /users/{uid}/config/mosque {
-      allow read, write: if owns(uid);
+      allow read, create, update: if owns(uid) || manages(uid);
+      allow delete: if owns(uid);
     }
     match /users/{uid}/prayerCache/{month} {
-      allow read, write: if owns(uid) && month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+      allow read, write: if (owns(uid) || manages(uid)) && month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
     }
     match /users/{uid}/media/{picture} {
-      allow read, delete: if owns(uid);
-      allow create, update: if owns(uid) && request.resource.data.image is string
+      allow read, delete: if owns(uid) || manages(uid);
+      allow create, update: if (owns(uid) || manages(uid)) && request.resource.data.image is string
         && request.resource.data.image.size() <= 350000;
     }
     match /users/{uid}/screens/{screen} {
-      allow read, delete: if owns(uid);
-      allow create, update: if owns(uid) && request.resource.data.keys().hasOnly(['name', 'lastSeen'])
+      allow read, delete: if owns(uid) || manages(uid);
+      allow create, update: if (owns(uid) || manages(uid)) && request.resource.data.keys().hasOnly(['name', 'lastSeen'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.lastSeen == request.time;
+    }
+    match /users/{uid}/managers/{email} {
+      function isMe() {
+        return request.auth != null && request.auth.token.email.lower() == email;
+      }
+      allow read: if owns(uid);
+      allow get: if isMe();
+      allow create, update: if owns(uid) && email == email.lower() && email.size() <= 254
+        && request.resource.data.keys().hasOnly(['addedAt']);
+      allow delete: if owns(uid) || (isMe() && request.auth.token.email_verified == true);
     }
     // Signing a TV in from a phone (docs/TV-PAIRING.md). The id is 128 random bits and cannot be listed,
     // and the sign-in inside is encrypted to the waiting TV.

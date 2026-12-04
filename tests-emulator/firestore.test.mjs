@@ -118,3 +118,30 @@ test('a pairing is opened by a signed-out TV, answered once by a signed-in phone
   await assertFails(updateDoc(doc(phone, `pairings/${id}`), { data: 'replaced' }))
   await assertSucceeds(deleteDoc(ref))
 })
+
+test('a listed, verified manager can change the mosque but not its profile, its list or the account', async () => {
+  const owner = env.authenticatedContext('owner').firestore()
+  await setDoc(doc(owner, 'users/owner/config/mosque'), { mosqueName: 'Shared' })
+  await setDoc(doc(owner, 'users/owner/profile/info'), { uid: 'owner' })
+  await assertFails(setDoc(doc(owner, 'users/owner/managers/Helper@example.invalid'), { addedAt: serverTimestamp() }))
+  await setDoc(doc(owner, 'users/owner/managers/helper@example.invalid'), { addedAt: serverTimestamp() })
+
+  const unverified = env.authenticatedContext('helper', { email: 'helper@example.invalid', email_verified: false }).firestore()
+  await assertSucceeds(getDoc(doc(unverified, 'users/owner/managers/helper@example.invalid')))
+  await assertFails(getDoc(doc(unverified, 'users/owner/config/mosque')))
+  const stranger = env.authenticatedContext('stranger', { email: 'stranger@example.invalid', email_verified: true }).firestore()
+  await assertFails(getDoc(doc(stranger, 'users/owner/config/mosque')))
+  await assertFails(getDoc(doc(stranger, 'users/owner/managers/helper@example.invalid')))
+
+  // The token keeps the address as typed; the list holds it in lower case.
+  const helper = env.authenticatedContext('helper', { email: 'Helper@example.invalid', email_verified: true }).firestore()
+  await assertSucceeds(updateDoc(doc(helper, 'users/owner/config/mosque'), { mosqueName: 'Renamed' }))
+  await assertSucceeds(setDoc(doc(helper, 'users/owner/media/one'), { image: 'data:image/jpeg;base64,AAAA' }))
+  await assertSucceeds(setDoc(doc(helper, 'users/owner/screens/one'), { name: 'Hall', lastSeen: serverTimestamp() }))
+  await assertFails(deleteDoc(doc(helper, 'users/owner/config/mosque')))
+  await assertFails(getDoc(doc(helper, 'users/owner/profile/info')))
+  await assertFails(getDocs(collection(helper, 'users/owner/managers')))
+  await assertFails(setDoc(doc(helper, 'users/owner/managers/friend@example.invalid'), { addedAt: serverTimestamp() }))
+  await assertSucceeds(deleteDoc(doc(helper, 'users/owner/managers/helper@example.invalid')))
+  await assertFails(getDoc(doc(helper, 'users/owner/config/mosque')))
+})

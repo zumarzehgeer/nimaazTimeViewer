@@ -19,6 +19,8 @@ export const ERROR_REPORTS_ENABLED = import.meta.env.VITE_ERROR_REPORTS === 'tru
 export const APP_CHECK_SITE_KEY: string = import.meta.env.VITE_RECAPTCHA_SITE_KEY?.trim() ?? ''
 /** Signing a TV in from a phone. Needs Firestore rules deployed first; see docs/TV-PAIRING.md. */
 export const TV_PAIRING_ENABLED = import.meta.env.VITE_TV_PAIRING === 'true'
+/** Letting several accounts manage one mosque. Needs Firestore rules deployed first; see docs/MANAGERS.md. */
+export const MANAGERS_ENABLED = import.meta.env.VITE_MANAGERS === 'true'
 /** Whether the build added Cloudflare Web Analytics (see build/cloudflareAnalytics.ts). */
 export const ANALYTICS_ENABLED = Boolean(import.meta.env.VITE_CF_ANALYTICS_TOKEN?.trim())
 
