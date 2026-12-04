@@ -6,7 +6,7 @@ import { ClockWarning } from './display/ClockWarning'
 import { ErrorBoundary } from './shared/ErrorBoundary'
 import { applyDocumentLanguage, t } from './i18n'
 import { watchForErrors } from './shared/errorReporting'
-import { markUpdateReady, UPDATE_CHECK_MS } from './shared/updates'
+import { markUpdateReady, UPDATE_CHECK_MS, watchForNewVersion } from './shared/updates'
 
 // Choose before importing the account application: demo mode never initializes Firebase.
 const isDemo = new URLSearchParams(window.location.search).get('demo') === '1'
@@ -21,10 +21,12 @@ if (!isDemo && !legalPage && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     // A display may stay open for months: ask for a new version every hour. The new worker takes
     // over at once; App reloads the page at a quiet moment so the new code runs.
-    const hadController = Boolean(navigator.serviceWorker.controller)
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) markUpdateReady() })
+    const watch = watchForNewVersion(navigator.serviceWorker, markUpdateReady)
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
-      .then((registration) => setInterval(() => { registration.update().catch(() => { /* offline: next hour */ }) }, UPDATE_CHECK_MS))
+      .then((registration) => {
+        if (registration.active) watch.installed()
+        setInterval(() => { registration.update().catch(() => { /* offline: next hour */ }) }, UPDATE_CHECK_MS)
+      })
       .catch(console.error)
   })
 }

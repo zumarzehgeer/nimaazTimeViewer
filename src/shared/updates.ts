@@ -14,6 +14,19 @@ export function markUpdateReady() {
   window.dispatchEvent(new Event(UPDATE_READY_EVENT))
 }
 
+/**
+ * Calls onUpdate when a newer worker takes over this page. The very first install is not an update:
+ * call installed() if a worker was already active although none controls the page (a hard reload).
+ */
+export function watchForNewVersion(workers: Pick<ServiceWorkerContainer, 'controller' | 'addEventListener'>, onUpdate: () => void) {
+  let hasWorker = Boolean(workers.controller)
+  workers.addEventListener('controllerchange', () => {
+    if (hasWorker) onUpdate()
+    hasWorker = true
+  })
+  return { installed: () => { hasWorker = true } }
+}
+
 export function isUpdateReady() {
   return flag().nimaazUpdateReady === true
 }

@@ -1,4 +1,4 @@
-import type { CalculationInputs, MonthCache } from '../types/index.ts'
+import type { CalculationInputs, DayCache, MonthCache } from '../types/index.ts'
 import { t } from '../i18n/index.ts'
 
 /** A cached month is only usable, even as a stale fallback, for the inputs that produced it. */
@@ -6,6 +6,18 @@ export function matchesInputs(month: MonthCache, inputs: CalculationInputs): boo
   return month.lat === inputs.lat && month.lng === inputs.lng && month.methodId === inputs.methodId
     && (month.asrMethod ?? 'standard') === inputs.asrMethod
 }
+
+/** The days already stored for these inputs, however old: shown at once, then refreshed. */
+export function storedDays(months: (MonthCache | null)[], inputs: CalculationInputs): Record<string, DayCache> {
+  const days: Record<string, DayCache> = {}
+  for (const month of months) {
+    if (month && matchesInputs(month, inputs)) for (const day of month.days ?? []) days[day.date] = day
+  }
+  return days
+}
+
+/** The list rotated to start at an index, so the current month is downloaded first. */
+export const startingAt = <T>(list: T[], index: number) => [...list.slice(index), ...list.slice(0, index)]
 
 /**
  * Approximates a missing month from the year before. Prayer times move by only a few minutes,

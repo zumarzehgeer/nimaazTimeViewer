@@ -1,5 +1,6 @@
 import { format, parse } from 'date-fns'
 import type { AladhanResponse, PrayerTimesData, HijriDate, DayCache, CalculationInputs } from '../types'
+import { fetchJson } from '../shared/fetchJson.ts'
 
 const BASE_URL = 'https://api.aladhan.com/v1'
 
@@ -19,13 +20,7 @@ export function calculationQuery({ lat, lng, methodId, asrMethod }: CalculationI
 export async function fetchPrayerTimes(date: Date, inputs: CalculationInputs): Promise<PrayerTimesResult> {
   const url = `${BASE_URL}/timings/${format(date, 'dd-MM-yyyy')}?${calculationQuery(inputs)}`
 
-  const res = await fetch(url)
-
-  if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`)
-  }
-
-  const json: AladhanResponse = await res.json()
+  const json: AladhanResponse = await fetchJson(url)
 
   if (json.code !== 200) {
     throw new Error('Unexpected API response')
@@ -41,9 +36,7 @@ export async function fetchPrayerTimes(date: Date, inputs: CalculationInputs): P
 export async function fetchMonthCalendar(year: number, month: number, inputs: CalculationInputs): Promise<DayCache[]> {
   const url = `${BASE_URL}/calendar/${year}/${month}?${calculationQuery(inputs)}`
 
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`Request failed with status ${res.status}`)
-  const json = await res.json()
+  const json = await fetchJson(url)
   if (json.code !== 200) throw new Error('Unexpected API response')
 
   return (json.data as AladhanResponse['data'][]).map((day) => ({
@@ -57,18 +50,14 @@ export async function fetchMonthCalendar(year: number, month: number, inputs: Ca
 /** The IANA time zone AlAdhan finds for a place, such as Asia/Kolkata. */
 export async function fetchTimeZone(lat: number, lng: number): Promise<string> {
   const params = new URLSearchParams({ latitude: String(lat), longitude: String(lng) })
-  const res = await fetch(`${BASE_URL}/timings/${format(new Date(), 'dd-MM-yyyy')}?${params}`)
-  if (!res.ok) throw new Error(`Request failed with status ${res.status}`)
-  const json = await res.json()
+  const json = await fetchJson(`${BASE_URL}/timings/${format(new Date(), 'dd-MM-yyyy')}?${params}`)
   const timeZone = json?.data?.meta?.timezone
   if (typeof timeZone !== 'string' || !timeZone) throw new Error('No time zone in the response')
   return timeZone
 }
 
 export async function fetchNextHijriHoliday(): Promise<{ name: string; date: Date }> {
-  const res = await fetch(`${BASE_URL}/nextHijriHoliday`)
-  if (!res.ok) throw new Error(`Request failed with status ${res.status}`)
-  const json = await res.json()
+  const json = await fetchJson(`${BASE_URL}/nextHijriHoliday`)
   const { hijri, gregorian } = json.data
   const name: string = hijri.holidays?.[0] ?? 'Islamic Holiday'
   return { name, date: parse(gregorian.date, 'dd-MM-yyyy', new Date()) }

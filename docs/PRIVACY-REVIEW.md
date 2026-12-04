@@ -17,8 +17,8 @@ official gazette text before that date.
 | Nomination (s.14) | By request to the contact | Needs the private contact |
 | Complaint to the Data Protection Board (Rule 3) | Described in the notice | Add the Board's complaint link once published |
 | Children (s.9) | Sign-up requires confirming 18 or older | |
-| Security safeguards and breach intimation (s.8, Rules 6 and 7) | Owner-only database rules proposed, encrypted transport | Deploy the stricter rules; write a breach response procedure |
-| Languages (s.5(3)) | English | Offer Urdu or another Eighth Schedule language (plan Phase 5) |
+| Security safeguards and breach intimation (s.8, Rules 6 and 7) | Strict owner-only database rules (published 4 December 2026), encrypted transport | Write a breach response procedure |
+| Languages (s.5(3)) | English | Offer Urdu or another Eighth Schedule language |
 | Retention (s.8(7)) | Kept until the account is deleted | Decide whether to remove long-inactive accounts |
 | Processors and transfer outside India | Services listed in the notice | Review Google and Cloudflare data processing terms |
 

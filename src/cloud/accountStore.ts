@@ -7,6 +7,7 @@ import { PRIVACY_VERSION, privacySeenKey } from '../account/privacyVersion'
 import { backupsKey } from '../settings/backup'
 import { cleanPicture, type Picture } from '../announcements/pictures'
 import { cleanScreen, thisScreenKey, type Screen, type ThisScreen } from '../screens/screens'
+import { monthRef } from './monthStore'
 
 // The only module that knows where an account's settings live.
 const configRef = (uid: string) => doc(db, 'users', uid, 'config', 'mosque')
@@ -60,13 +61,9 @@ export async function dropOfflineCopy() {
   }
 }
 
-/** Queues the save; offline saves are sent when the connection returns. */
-export function saveSettings(uid: string, settings: MosqueSettings) {
-  try {
-    setDoc(configRef(uid), withoutUndefined(settings)).catch((err) => console.error('Could not save settings', err))
-  } catch (err) {
-    console.error('Could not save settings', err)
-  }
+/** Queues the save; offline saves are sent when the connection returns. Rejects if it is refused. */
+export async function saveSettings(uid: string, settings: MosqueSettings) {
+  await setDoc(configRef(uid), withoutUndefined(settings))
 }
 
 /** Writes both new-account documents, or neither. */
@@ -96,7 +93,7 @@ export async function deleteAccountData(uid: string) {
   const [pictures, screens] = await Promise.all([getDocsFromServer(picturesRef(uid)), getDocsFromServer(screensRef(uid))])
   const batch = writeBatch(db)
   for (const stored of [...pictures.docs, ...screens.docs]) batch.delete(stored.ref)
-  for (const key of cachedMonthKeys()) batch.delete(doc(db, 'users', uid, 'prayerCache', key))
+  for (const key of cachedMonthKeys()) batch.delete(monthRef(uid, key))
   batch.delete(configRef(uid))
   batch.delete(profileRef(uid))
   await batch.commit()

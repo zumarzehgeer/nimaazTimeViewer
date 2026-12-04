@@ -21,6 +21,14 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Fixed after the review of 4 December 2026
+- Sehri could end too late where a mosque had typed a Fajr adhan time after dawn.
+- A newly set up screen could ignore later versions until reloaded by hand.
+- A stalled connection could keep saved prayer times off the screen.
+- A refused save went unnoticed, and saving Settings could undo a change made on another device meanwhile.
+- Iqamah minutes had different limits in different places; some stored settings were used unchecked; the holiday countdown and Hijri preview followed the device's clock; some text had no Urdu; a settings load error did not retry.
+- A screen still signed in could add documents to a deleted account (needs the current database rules).
+
 ### Optional, off unless configured
 - A support dialog, web analytics, error reports and Firebase App Check.
 

@@ -3,7 +3,7 @@ import { db } from './firebase'
 import type { MonthCache } from '../types'
 
 /** An account's cached months of prayer times, one document each, keyed "yyyy-MM". */
-const monthRef = (uid: string, key: string) => doc(db, 'users', uid, 'prayerCache', key)
+export const monthRef = (uid: string, key: string) => doc(db, 'users', uid, 'prayerCache', key)
 
 /** The stored month, or null if there is none or it cannot be read. */
 export async function readMonth(uid: string, key: string): Promise<MonthCache | null> {

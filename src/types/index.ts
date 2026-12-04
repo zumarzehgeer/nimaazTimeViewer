@@ -56,6 +56,8 @@ export interface PrayerEntry {
   key: string
   time: string
   iqamahTime: string | null
+  /** The calculated time, with adjustments, when a typed adhan time replaces it. */
+  calculatedTime?: string
 }
 
 export interface IqamahOffsets {
@@ -230,6 +232,11 @@ export interface AlertSettings {
   /** How long "silence your phone" stays from the iqamah */
   silenceMinutes: number
 }
+
+/** The database rules accept this many announcements (firestore.rules). */
+export const MAX_ANNOUNCEMENTS = 200
+export const MAX_ANNOUNCEMENT_LENGTH = 300
+export const MAX_MOSQUE_NAME_LENGTH = 300
 
 export interface MosqueSettings {
   mosqueName: string

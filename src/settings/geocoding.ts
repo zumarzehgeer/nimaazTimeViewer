@@ -1,4 +1,5 @@
 import type { NominatimResult } from '../types/index.ts'
+import { t } from '../i18n/index.ts'
 
 // Nominatim's public server allows at most one request per second, requires caching,
 // and forbids search-as-you-type: https://operations.osmfoundation.org/policies/nominatim/
@@ -46,7 +47,7 @@ export function searchPlaces(query: string): Promise<NominatimResult[]> {
 export function reverseGeocode(lat: number, lng: number): Promise<string> {
   return cached(reverses, `${lat.toFixed(4)},${lng.toFixed(4)}`, async () => {
     const data = await getJson(`${NOMINATIM}/reverse?lat=${lat}&lon=${lng}&format=json`)
-    const city = data.address?.city ?? data.address?.town ?? data.address?.village ?? data.address?.county ?? 'Unknown location'
+    const city = data.address?.city ?? data.address?.town ?? data.address?.village ?? data.address?.county ?? t('Unknown location')
     const country = data.address?.country ?? ''
     return country ? `${city}, ${country}` : city
   })

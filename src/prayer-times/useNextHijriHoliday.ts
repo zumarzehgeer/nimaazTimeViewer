@@ -3,10 +3,10 @@ import { differenceInCalendarDays, format } from 'date-fns'
 import { fetchNextHijriHoliday } from './aladhan'
 import type { NextHijriHoliday } from '../types'
 
-export function useNextHijriHoliday(): NextHijriHoliday | null {
+/** `date` is today on the mosque's clock; the countdown is counted from it. */
+export function useNextHijriHoliday(date: Date): NextHijriHoliday | null {
   const [holiday, setHoliday] = useState<{ name: string; date: Date } | null>(null)
-  // The app re-renders with the clock, so this changes at midnight on an open screen.
-  const today = format(new Date(), 'yyyy-MM-dd')
+  const today = format(date, 'yyyy-MM-dd')
 
   useEffect(() => {
     let cancelled = false
@@ -16,5 +16,5 @@ export function useNextHijriHoliday(): NextHijriHoliday | null {
     return () => { cancelled = true }
   }, [today])
 
-  return holiday && { name: holiday.name, daysUntil: differenceInCalendarDays(holiday.date, new Date()) }
+  return holiday && { name: holiday.name, daysUntil: differenceInCalendarDays(holiday.date, date) }
 }

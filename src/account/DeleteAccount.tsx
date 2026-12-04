@@ -51,7 +51,7 @@ export function DeleteAccount({ onDelete, inputCls, mutedText }: DeleteAccountPr
     <form onSubmit={submit} className="mt-2 rounded-xl border border-red-300/60 p-4" noValidate>
       <p className="text-sm font-semibold text-red-600">{t('Delete this account permanently?')}</p>
       <p className={`text-xs mt-1 mb-3 ${mutedText}`}>
-        {t('This deletes the sign-in, the mosque settings, the profile and the cached prayer times. It cannot be undone.')}
+        {t('This deletes the sign-in, the mosque settings, the profile, the cached prayer times, the pictures and the list of screens. It cannot be undone.')}
       </p>
       <label htmlFor="delete-password" className={`text-xs font-semibold block mb-1.5 ${mutedText}`}>{t('Password')}</label>
       <input

@@ -2,12 +2,14 @@ import { ExtraJumuah } from '../ExtraJumuah'
 import { prayerLabel, t } from '../../i18n'
 import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
+import { MAX_IQAMAH_OFFSET_MINUTES } from '../settings'
 
 /** Iqamah after each adhan, and the Friday congregations. */
 export function IqamahSections({ draft, setDraft, styles }: DraftProps) {
   const { d, mutedText, rowBg, inlineInput } = styles
   const updateIqamah = (key: string, minutes: number) => {
-    setDraft((prev) => ({ ...prev, iqamahOffsets: { ...prev.iqamahOffsets, [key]: minutes } }))
+    const within = Math.max(0, Math.min(MAX_IQAMAH_OFFSET_MINUTES, minutes))
+    setDraft((prev) => ({ ...prev, iqamahOffsets: { ...prev.iqamahOffsets, [key]: within } }))
   }
 
   return (
@@ -21,7 +23,7 @@ export function IqamahSections({ draft, setDraft, styles }: DraftProps) {
               <input
                 type="number"
                 min={0}
-                max={60}
+                max={MAX_IQAMAH_OFFSET_MINUTES}
                 value={draft.iqamahOffsets[key]}
                 onChange={(e) => updateIqamah(key, parseInt(e.target.value) || 0)}
                 className={`w-14 text-center ${inlineInput}`}
@@ -49,7 +51,7 @@ export function IqamahSections({ draft, setDraft, styles }: DraftProps) {
             <input
               type="number"
               min={0}
-              max={60}
+              max={MAX_IQAMAH_OFFSET_MINUTES}
               value={draft.iqamahOffsets.Jumuah}
               onChange={(e) => updateIqamah('Jumuah', parseInt(e.target.value) || 0)}
               className={`w-16 text-center ${inlineInput}`}

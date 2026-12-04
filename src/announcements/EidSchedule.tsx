@@ -22,7 +22,7 @@ function addDays(key: string, days: number) {
   return dayKey(new Date(y, m - 1, d + days))
 }
 
-/** Settings → Announcements: Eid prayer times, shown on the display in the days before Eid. */
+/** Settings → Notices: Eid prayer times, shown on the display in the days before Eid. */
 export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, mutedText, subLabelCls }: EidScheduleProps) {
   const todayKey = dayKey(today)
   const [name, setName] = useState<string>(EID_NAMES[0])

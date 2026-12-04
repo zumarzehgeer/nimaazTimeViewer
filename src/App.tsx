@@ -36,6 +36,7 @@ import { usePrayerSchedule } from './prayer-times/usePrayerSchedule';
 import { useScreenTheme } from './display/useScreenTheme';
 import { useQuietReload } from './shared/useQuietReload';
 import { LocationSetupScreen, SettingsStatusScreen, StartingScreen, TimesErrorScreen, TimesLoadingScreen } from './StatusScreens';
+import { SaveFailedPrompt } from './settings/SaveFailedPrompt';
 
 export default function App() {
   const instant = useClock();
@@ -46,7 +47,7 @@ export default function App() {
   const privacyNotice = usePrivacyNotice(accountUid);
   const pictures = usePictures(accountUid);
   useScreenHeartbeat(accountUid);
-  const { settings, status: settingsStatus, setSettings, flush: flushSettings } = useSettings(accountUid);
+  const { settings, status: settingsStatus, setSettings, flush: flushSettings, saveFailed, dismissSaveError } = useSettings(accountUid);
   // Everything below reads the mosque's clock, even on a screen set to another time zone.
   const timeZone = settings.timeZone ?? deviceTimeZone();
   const now = wallClock(instant, timeZone);
@@ -57,7 +58,7 @@ export default function App() {
   const dayKey = now.toDateString();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const date = useMemo(() => new Date(now.getFullYear(), now.getMonth(), now.getDate()), [dayKey]);
-  const nextHoliday = useNextHijriHoliday();
+  const nextHoliday = useNextHijriHoliday(date);
   const { hadith, loading: hadithLoading, isTransitioning: hadithTransitioning } = useHadith({
     enabled: settings.hadith.enabled,
     rotationIntervalMinutes: settings.hadith.rotationIntervalMinutes,
@@ -150,6 +151,7 @@ export default function App() {
       )}
       {!showSettings && settings.setupDone && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
       <AccountNotices>
+        {saveFailed && <SaveFailedPrompt onDismiss={dismissSaveError} />}
         {privacyNotice.due && <PrivacyNoticePrompt onAcknowledge={privacyNotice.acknowledge} />}
         {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
       </AccountNotices>

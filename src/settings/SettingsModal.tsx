@@ -10,6 +10,7 @@ import { PrayersTab } from './tabs/PrayersTab'
 import { NoticesTab } from './tabs/NoticesTab'
 import { HadithTab } from './tabs/HadithTab'
 import { AccountTab } from './tabs/AccountTab'
+import { mergeEdits } from './mergeEdits'
 
 interface SettingsModalProps {
   settings: MosqueSettings
@@ -31,6 +32,10 @@ type SettingsTab = 'general' | 'prayers' | 'announcements' | 'hadith' | 'account
 export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange, verification, accountUid }: SettingsModalProps) {
   const d = isDark
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
+  /** What the form started from, to tell its edits from changes made elsewhere since. */
+  const [base, setBase] = useState(settings)
+  const edited = () => mergeEdits(base, draft, settings)
+  const restore = (restored: MosqueSettings) => { setBase(settings); setDraft(restored) }
   const [announcementInput, setAnnouncementInput] = useState('')
   const [activeTab, setActiveTab] = useState<SettingsTab>('general')
 
@@ -121,7 +126,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
           <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 md:pt-4 pt-[4.5rem] min-h-0 flex flex-col gap-4">
 
             {activeTab === 'general' && (
-              <GeneralTab {...tab} onRunSetup={() => { onSave({ ...draft, setupDone: false }); onClose() }} themeMode={themeMode} onThemeModeChange={onThemeModeChange} />
+              <GeneralTab {...tab} onRunSetup={() => { onSave({ ...edited(), setupDone: false }); onClose() }} themeMode={themeMode} onThemeModeChange={onThemeModeChange} />
             )}
             {activeTab === 'prayers' && <PrayersTab {...tab} />}
             {activeTab === 'announcements' && (
@@ -129,7 +134,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             )}
             {activeTab === 'hadith' && <HadithTab {...tab} />}
             {activeTab === 'account' && (
-              <AccountTab settings={settings} onRestore={setDraft} styles={styles} accountUid={accountUid} verification={verification} onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />
+              <AccountTab settings={settings} onRestore={restore} styles={styles} accountUid={accountUid} verification={verification} onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />
             )}
 
           </div>
@@ -146,7 +151,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {t('Cancel')}
           </button>
           <button
-            onClick={() => { onSave(draft); onClose() }}
+            onClick={() => { onSave(edited()); onClose() }}
             className="flex-1 px-4 py-2.5 bg-[#11999e] hover:bg-[#0d7a7f] text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
           >
             {t('Save Settings')}
