@@ -60,6 +60,7 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
     hadith: { ...DEFAULT_SETTINGS.hadith, ...data.hadith },
     school: isSchool(data.school) ? data.school : null,
     asrMethod: data.asrMethod === 'hanafi' ? 'hanafi' : 'standard',
+    calculationSource: data.calculationSource === 'device' ? 'device' : 'online',
   }
 }
 

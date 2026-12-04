@@ -1,5 +1,5 @@
 import { format, parse } from 'date-fns'
-import type { AladhanResponse, PrayerTimesData, HijriDate, CalculationMethod, DayCache, CalculationInputs } from '../types'
+import type { AladhanResponse, PrayerTimesData, HijriDate, DayCache, CalculationInputs } from '../types'
 
 const BASE_URL = 'https://api.aladhan.com/v1'
 
@@ -52,17 +52,6 @@ export async function fetchMonthCalendar(year: number, month: number, inputs: Ca
     hijri: day.date.hijri,
     method: day.meta.method.name,
   }))
-}
-
-export async function fetchMethods(): Promise<CalculationMethod[]> {
-  const res = await fetch(`${BASE_URL}/methods`)
-  if (!res.ok) throw new Error(`Request failed with status ${res.status}`)
-  const json = await res.json()
-  // json.data is an object keyed by method id
-  return Object.values(json.data as Record<string, { id: number; name: string }>)
-    .filter(({ id }) => id !== 99)
-    .map(({ id, name }) => ({ id, name }))
-    .sort((a, b) => a.id - b.id)
 }
 
 export async function fetchNextHijriHoliday(): Promise<{ name: string; date: Date }> {

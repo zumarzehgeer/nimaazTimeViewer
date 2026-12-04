@@ -19,6 +19,7 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 ## Features in the implementation
 
 - Location search and Aladhan prayer-time calculation methods.
+- Optional on-device calculation (Settings → General → Calculation Method) with the `adhan` library: works offline for any date and matches AlAdhan to within a minute (see below). A button compares today's times from both.
 - Configurable iqamah offsets, manual time overrides and a separate Friday Jumu'ah entry.
 - Countdown to the next congregational prayer, including tomorrow's schedule.
 - Mosque name, announcements, Hijri date/holiday information and optional rotating hadith content.
@@ -136,7 +137,8 @@ The new address is a separate browser origin: users sign in again, and installed
 | `src/lib/accountStore.ts`, `src/hooks/useSettings.ts` | Where settings are stored, loading state and debounced cloud saves |
 | `src/components/LocationPicker.tsx` | Location search on request and device location |
 | `src/hooks/usePrayerCache.ts` | Monthly calendar caching and refresh/fallback behavior |
-| `src/services/aladhan.ts` | Prayer calendars, methods and Hijri-related requests |
+| `src/services/aladhan.ts` | Prayer calendars and Hijri-related requests |
+| `src/lib/calculate.ts` | On-device prayer times and Umm al-Qura Hijri dates, set up to match AlAdhan |
 | `src/services/geocoding.ts` | Nominatim lookups, cached and limited to one request per second |
 | `src/services/hadith.ts` | Hadith selection and proxy requests |
 | `src/firebase.ts` | Firebase initialization and persistent multi-tab cache |
@@ -168,6 +170,19 @@ npm run preview
 ```
 
 The build performs TypeScript checking and creates `dist/`. Preview serves the static build without an API; `npm run preview:worker` includes the Cloudflare Worker. Node's test runner covers schedule boundaries and overrides. The browser-test command first creates a test-only build with synthetic Firebase configuration, then runs six desktop/mobile Chromium cases: isolated guest behavior, controls/focus, and configured sign-in-shell caching with offline navigation into guest mode. Firebase/provider requests are blocked in the account-shell test; no credentials are entered. CI separately builds without Firebase configuration before these browser checks. The separate [local account suite](docs/ACCOUNT-VALIDATION.md) uses official Auth/Firestore emulators for owner-only rules and account behavior, with synthetic/blocked providers. See the dated [validation and dependency record](docs/VALIDATION.md).
+
+## On-device calculation and AlAdhan
+
+`tests-unit/calculate.test.mts` compares the on-device times with AlAdhan's published calendars in `tests-unit/fixtures/aladhan-reference.json`: a full 2027 year for Srinagar (Karachi method, standard and Hanafi Asr) and one or two months each for MWL, ISNA, Umm al-Qura (including Ramadan), Egyptian, Tehran, Lisbon, Jordan and Moonsighting. Every time is within one minute of AlAdhan, and the Hijri dates are identical. Refresh the reference with `node scripts/fetch-aladhan-reference.mjs`.
+
+To match AlAdhan rather than adhan's own defaults, `src/lib/calculate.ts`:
+
+- uses AlAdhan's method angles, without adhan's extra minutes (adhan adds one to Dhuhr for Karachi, for example), and AlAdhan's Lisbon and Jordan Maghrib offsets;
+- chooses the automatic method the way AlAdhan does, by the nearest method reference location;
+- measures midnight and the night thirds from sunset to sunrise, for every method (AlAdhan's default);
+- computes Asr from a model fitted to AlAdhan's output, because adhan's Asr differs from it by up to two minutes in a seasonal pattern.
+
+Remaining one-minute differences come from rounding and the two libraries' astronomical formulas. Compare with your local printed timetable before relying on either source.
 
 ## Current limitations
 
