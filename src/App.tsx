@@ -25,6 +25,8 @@ import { RamadanPanel } from './components/RamadanPanel';
 import { EidBanner } from './components/EidBanner';
 import { JanazahBanner } from './components/JanazahBanner';
 import { activeNotices } from './lib/notices';
+import { prayerAlert } from './lib/alerts';
+import { PrayerAlertScreen } from './components/PrayerAlertScreen';
 import { activeEidAnnouncements } from './lib/eid';
 import { calculationInputs } from './lib/settings';
 import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
@@ -260,6 +262,7 @@ export default function App() {
         isDark={isDark}
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />
+      {!showSettings && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
       <AccountNotices>
         {privacyNotice.due && <PrivacyNoticePrompt onAcknowledge={privacyNotice.acknowledge} />}
         {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}

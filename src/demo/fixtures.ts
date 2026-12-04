@@ -13,6 +13,7 @@ export function createDemoSettings(): MosqueSettings {
     jumuahAdhan: '13:00',
     extraJumuah: [],
     scheduledNotices: [],
+    alerts: { enabled: false, adhanMinutes: 2, silenceMinutes: 10 },
     announcements: ['Guest demonstration: all prayer times are synthetic.', 'Try Friday, the overnight countdown, or display settings.'],
     hadith: { ...DEFAULT_SETTINGS.hadith, enabled: false, enabledCollections: [] },
     ramadan: { mode: 'auto', sehriMarginMinutes: 10, taraweehAfterIsha: 15 },
@@ -34,6 +35,7 @@ export const scenarios = {
   overnight: { label: 'After Isha', at: new Date(2026, 10, 16, 23, 30) },
   ramadan: { label: 'Ramadan afternoon', at: new Date(2026, 10, 16, 16, 0) },
   eidEve: { label: 'Day before Eid', at: new Date(2026, 10, 19, 18, 0) },
+  adhan: { label: 'At the Dhuhr adhan', at: new Date(2026, 10, 16, 12, 29, 55) },
 }
 
 /** The sample Hijri date in the Ramadan scenario. */

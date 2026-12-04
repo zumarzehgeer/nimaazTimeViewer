@@ -614,3 +614,13 @@ test('a janazah notice and a dated announcement show on the display; an expired 
   await expect(page.getByText('Quran class this week').first()).toBeVisible()
   await expect.poll(async () => (await account.stored())?.scheduledNotices?.map((n: { text: string }) => n.text).sort()).toEqual(['Quran class this week', 'Synthetic name'])
 })
+
+test('full-screen prayer messages are off until turned on in Settings', async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'alerts', { mosqueName: 'Alert mosque' })
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Prayers', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Show full-screen messages around each prayer' }).check()
+  await page.getByLabel('Minutes the silence message stays').fill('7')
+  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+  await expect.poll(async () => (await account.stored())?.alerts).toEqual({ enabled: true, adhanMinutes: 2, silenceMinutes: 7 })
+})

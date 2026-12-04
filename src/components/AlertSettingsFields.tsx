@@ -1,0 +1,44 @@
+import { MAX_ADHAN_MINUTES, MAX_SILENCE_MINUTES } from '../lib/alerts'
+import type { AlertSettings } from '../types'
+
+interface AlertSettingsFieldsProps {
+  alerts: AlertSettings
+  onChange: (alerts: AlertSettings) => void
+  inlineInput: string
+  mutedText: string
+}
+
+/** Settings → Prayers: the full-screen adhan, iqamah countdown and silence messages. */
+export function AlertSettingsFields({ alerts, onChange, inlineInput, mutedText }: AlertSettingsFieldsProps) {
+  const minutes = (label: string, key: 'adhanMinutes' | 'silenceMinutes', max: number) => (
+    <label className="flex items-center justify-between gap-3 text-xs">
+      <span>{label}</span>
+      <input
+        type="number"
+        min={0}
+        max={max}
+        value={alerts[key]}
+        onChange={(e) => onChange({ ...alerts, [key]: Math.max(0, Math.min(max, parseInt(e.target.value) || 0)) })}
+        className={`${inlineInput} w-16 text-center`}
+      />
+    </label>
+  )
+  return (
+    <div className="flex flex-col gap-3">
+      <p className={`text-xs -mt-1 ${mutedText}`}>
+        At each adhan the screen shows the prayer's name, then counts down to the iqamah, then asks people to silence their
+        phones. A button puts it away until the next prayer.
+      </p>
+      <label className="flex items-center gap-2 text-xs font-semibold">
+        <input type="checkbox" checked={alerts.enabled} onChange={(e) => onChange({ ...alerts, enabled: e.target.checked })} className="h-4 w-4 accent-[#11999e]" />
+        Show full-screen messages around each prayer
+      </label>
+      {alerts.enabled && (
+        <>
+          {minutes('Minutes the adhan message stays', 'adhanMinutes', MAX_ADHAN_MINUTES)}
+          {minutes('Minutes the silence message stays', 'silenceMinutes', MAX_SILENCE_MINUTES)}
+        </>
+      )}
+    </div>
+  )
+}
