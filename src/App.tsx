@@ -39,7 +39,7 @@ import { PrayerAlertScreen } from './components/PrayerAlertScreen';
 import { activeEidAnnouncements } from './lib/eid';
 import { calculationInputs } from './lib/settings';
 import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
-import { wallClock } from './lib/time';
+import { millisecondsUntil, wallClock } from './lib/time';
 import { isQuietMoment } from './lib/updates';
 import { useUpdateReady } from './hooks/useUpdateReady';
 import { isNightTime, LAST_THEME_KEY, readThemeMode, saveThemeMode, type ThemeMode } from './lib/theme';
@@ -62,6 +62,8 @@ export default function App() {
   // Everything below reads the mosque's clock, even on a screen set to another time zone.
   const timeZone = settings.timeZone ?? deviceTimeZone();
   const now = wallClock(instant, timeZone);
+  // Countdowns count real time, also across a clock change.
+  const until = (target: Date) => millisecondsUntil(target, instant, timeZone);
   const [showSettings, setShowSettings] = useState(false);
   // Theme is a choice for this screen, not the account: automatic, or always light or dark.
   const [themeMode, setThemeMode] = useState<ThemeMode>(readThemeMode);
@@ -118,7 +120,7 @@ export default function App() {
   const tomorrowPrayers = tomorrowData ? buildPrayerList(tomorrowData, settings, tomorrow) : [];
   const tomorrowCongregationalPrayers = filterCongregational(tomorrowPrayers, tomorrowIsFriday);
 
-  const { nextPrayer, countdown, isTomorrow } = useCountdown(congregationalPrayers, date, now, tomorrowCongregationalPrayers, tomorrow);
+  const { nextPrayer, countdown, isTomorrow } = useCountdown(congregationalPrayers, date, now, tomorrowCongregationalPrayers, tomorrow, until);
 
   // Keep a daily copy of changed settings on this screen, for Settings > Account > Backup.
   useEffect(() => {
@@ -263,7 +265,7 @@ export default function App() {
         highlights={(ramadan || eids.length > 0 || scheduled.janazah.length > 0) && (
           <>
             <JanazahBanner notices={scheduled.janazah} now={now} isDark={isDark} />
-            {ramadan && <RamadanPanel ramadan={ramadan} now={now} isDark={isDark} />}
+            {ramadan && <RamadanPanel ramadan={ramadan} now={now} isDark={isDark} until={until} />}
             <EidBanner announcements={eids} now={now} isDark={isDark} />
           </>
         )}

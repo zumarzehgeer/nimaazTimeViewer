@@ -39,3 +39,14 @@ export function timeZoneNames(): string[] {
   const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf
   return supported ? supported('timeZone') : []
 }
+
+/**
+ * Real time from an instant until a moment on the mosque's clock (a wallClock-style Date).
+ * Subtracting two wall-clock dates is an hour out when the clocks change in between.
+ */
+export function millisecondsUntil(wall: Date, instant: Date, timeZone: string): number {
+  const asUtc = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds())
+  const target = asUtc(wall)
+  const offsetAt = (ms: number) => asUtc(wallClock(new Date(ms), timeZone)) - ms
+  return target - offsetAt(target - offsetAt(target)) - instant.getTime()
+}

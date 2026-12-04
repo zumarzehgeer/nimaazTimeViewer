@@ -30,5 +30,6 @@ export function isNightTime(now: Date, fajr: string | undefined, maghrib: string
   const start = minutes(fajr), end = minutes(maghrib)
   if (start === null || end === null) return null
   const current = now.getHours() * 60 + now.getMinutes()
-  return current < start || current >= end
+  // Far north in summer, Maghrib can fall after midnight.
+  return end < start ? current >= end && current < start : current < start || current >= end
 }
