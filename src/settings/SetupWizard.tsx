@@ -73,7 +73,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
             <>
               <label className="flex flex-col">
                 <span className={subLabelCls}>{t('Mosque Name')}</span>
-                <input value={draft.mosqueName} onChange={(e) => setDraft((prev) => ({ ...prev, mosqueName: e.target.value }))} className={inputCls} />
+                <input maxLength={200} value={draft.mosqueName} onChange={(e) => setDraft((prev) => ({ ...prev, mosqueName: e.target.value }))} className={inputCls} />
               </label>
               <label className="flex flex-col">
                 <span className={subLabelCls}>{t('School of practice')}</span>

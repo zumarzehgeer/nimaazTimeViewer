@@ -24,6 +24,7 @@ export function MosqueSignUpFields({ mosqueName, onMosqueName, school, onSchool,
           type="text"
           value={mosqueName}
           onChange={(e) => onMosqueName(e.target.value)}
+          maxLength={200}
           placeholder={t('e.g. Masjid Al-Nur')}
           required
           className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"

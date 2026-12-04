@@ -1,31 +1,53 @@
 rules_version = '2';
+// The app's database rules. An account reads and writes only its own documents, only at the paths
+// the app uses, and only in the shapes it writes. Publishing them: docs/SECURITY-SETUP.md.
 service cloud.firestore {
   match /databases/{database}/documents {
     function owns(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
-    // Proposed account boundary, exercised locally. Not deployed to a live project.
+    // The field, when present, is text no longer than the limit.
+    function shortText(field, limit) {
+      return !(field in request.resource.data)
+        || (request.resource.data[field] is string && request.resource.data[field].size() <= limit);
+    }
     match /users/{uid}/profile/info {
       allow read, delete: if owns(uid);
-      allow create, update: if owns(uid) && request.resource.data.uid == uid;
+      allow create, update: if owns(uid) && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'mosqueName', 'phoneNumber', 'location', 'createdAt', 'privacy'])
+        && shortText('email', 320) && shortText('mosqueName', 300) && shortText('phoneNumber', 100);
     }
+    // Settings keep growing, so their fields are counted rather than named; older accounts may hold retired ones.
     match /users/{uid}/config/mosque {
-      allow read, write: if owns(uid);
+      allow read, delete: if owns(uid);
+      allow create, update: if owns(uid) && request.resource.data.keys().size() <= 50
+        && shortText('mosqueName', 300)
+        && (!('announcements' in request.resource.data)
+          || (request.resource.data.announcements is list && request.resource.data.announcements.size() <= 200));
     }
+    // One document per month of cached prayer times.
     match /users/{uid}/prayerCache/{month} {
-      allow read, write: if owns(uid) && month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+      allow read, delete: if owns(uid) && month.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])$');
+      allow create, update: if owns(uid) && month.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])$')
+        && request.resource.data.keys().hasOnly(['days', 'fetchedAt', 'lat', 'lng', 'methodId', 'asrMethod'])
+        && request.resource.data.days is list && request.resource.data.days.size() <= 31;
     }
+    // Five numbered places, so one account cannot hold more than a few pictures.
+    // Pictures saved under other names by earlier versions can still be shown and removed.
     match /users/{uid}/media/{picture} {
       allow read, delete: if owns(uid);
-      allow create, update: if owns(uid) && request.resource.data.image is string
-        && request.resource.data.image.size() <= 350000;
+      allow create, update: if owns(uid) && picture.matches('^picture-[1-5]$')
+        && request.resource.data.keys().hasOnly(['image', 'caption', 'until', 'createdAt'])
+        && request.resource.data.image is string && request.resource.data.image.size() <= 350000
+        && shortText('caption', 200) && shortText('until', 10);
     }
     match /users/{uid}/screens/{screen} {
       allow read, delete: if owns(uid);
-      allow create, update: if owns(uid) && request.resource.data.keys().hasOnly(['name', 'lastSeen'])
+      allow create, update: if owns(uid) && screen.matches('^[A-Za-z0-9-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['name', 'lastSeen'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.lastSeen == request.time;
     }
-    // All other paths are denied, including sibling configuration documents.
+    // All other paths are denied.
   }
 }

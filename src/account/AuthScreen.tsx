@@ -13,6 +13,9 @@ import { tRich } from '../i18n/rich'
 
 type Mode = 'signin' | 'signup' | 'reset'
 
+/** For new accounts. Firebase's own password policy should require the same (docs/SECURITY-SETUP.md). */
+const MIN_PASSWORD_LENGTH = 8
+
 export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (pending: boolean) => void }) {
   const [mode, setMode] = useState<Mode>('signin')
 
@@ -95,6 +98,10 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
     e.preventDefault()
     setError(null)
 
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(t('Use a password of at least {count} characters.', { count: MIN_PASSWORD_LENGTH }))
+      return
+    }
     if (!mosqueName.trim()) {
       setError(t('Please enter your mosque name.'))
       return
@@ -184,7 +191,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === 'signup' ? t('At least 6 characters') : '••••••••'}
+                  placeholder={mode === 'signup' ? t('At least {count} characters', { count: MIN_PASSWORD_LENGTH }) : '••••••••'}
                   required
                   autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                   className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
@@ -216,6 +223,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
                 </label>
                 <input
                   type="tel"
+                  maxLength={40}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+1 555 000 0000"

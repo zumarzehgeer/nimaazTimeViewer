@@ -27,6 +27,7 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
           type="text"
           value={draft.mosqueName}
           onChange={(e) => setDraft((prev) => ({ ...prev, mosqueName: e.target.value }))}
+          maxLength={200}
           placeholder={t('e.g. Masjid Al-Nur')}
           className={inputCls}
         />

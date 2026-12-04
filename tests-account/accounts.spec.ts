@@ -153,7 +153,7 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   await page.getByText('Synthetic City, Example', { exact: true }).click()
   const email = `signup-${Date.now()}@example.invalid`
   await page.getByPlaceholder('admin@mosque.com').fill(email)
-  await page.getByPlaceholder('At least 6 characters').fill(password)
+  await page.getByPlaceholder('At least 8 characters').fill(password)
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
   await page.getByRole('button', { name: 'Create Account', exact: true }).click()
   await expect(page.getByText('Synthetic signup mosque', { exact: true })).toBeVisible()
@@ -237,7 +237,7 @@ test('a denied signup batch leaves no partial settings and can retry the same em
     await page.getByRole('button', { name: 'Search', exact: true }).click()
     await page.getByText('Synthetic City, Example', { exact: true }).click()
     await page.getByPlaceholder('admin@mosque.com').fill(email)
-    await page.getByPlaceholder('At least 6 characters').fill(password)
+    await page.getByPlaceholder('At least 8 characters').fill(password)
     await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
     await page.getByRole('button', { name: 'Create Account', exact: true }).click()
     await expect(page.getByText('Setup could not be saved. No account was kept; please try again.', { exact: true })).toBeVisible()
@@ -270,12 +270,12 @@ test('an account can be deleted with its password, removing every document it ow
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const email = `delete-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12'], ['media', 'poster'], ['screens', 'hall']]
+  const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12'], ['media', 'picture-1'], ['screens', 'hall']]
   await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Deleted mosque' })
   await setDoc(doc(db, 'users', user.uid, 'profile', 'info'), { uid: user.uid, email, mosqueName: 'Deleted mosque', phoneNumber: '', location: null, createdAt: 0 })
-  await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-11'), { days: {} })
-  await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-12'), { days: {} })
-  await setDoc(doc(db, 'users', user.uid, 'media', 'poster'), { image: 'data:image/jpeg;base64,AAAA', caption: '', createdAt: 0 })
+  await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-11'), { days: [] })
+  await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-12'), { days: [] })
+  await setDoc(doc(db, 'users', user.uid, 'media', 'picture-1'), { image: 'data:image/jpeg;base64,AAAA', caption: '', createdAt: 0 })
   await setDoc(doc(db, 'users', user.uid, 'screens', 'hall'), { name: 'Hall', lastSeen: serverTimestamp() })
   await terminate(db)
   await deleteApp(app)
