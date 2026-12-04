@@ -53,7 +53,8 @@ function Privacy() {
         </ul>
         <p>
           These are stored in Google Cloud Firestore, linked to your account. Google's servers may be outside your country.
-          A copy is also kept in this browser (local storage and IndexedDB) so the display works offline.
+          A copy is also kept in this browser (local storage and IndexedDB) so the display works offline, with up to five
+          earlier versions of your settings so they can be restored.
         </p>
       </Section>
 

@@ -5,6 +5,7 @@ import {
 } from '@tabler/icons-react'
 import { LocationPicker } from './LocationPicker'
 import { DeleteAccount } from './DeleteAccount'
+import { SettingsBackup } from './SettingsBackup'
 import type { EmailVerification } from '../hooks/useEmailVerification'
 import { SupportButton } from './SupportButton'
 import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
@@ -59,6 +60,8 @@ interface SettingsModalProps {
   onSignOut?: () => void
   onDeleteAccount?: (password: string) => Promise<void>
   verification?: EmailVerification | null
+  /** Shows the backup tools for this account. */
+  accountUid?: string | null
   isDark?: boolean
   /** This screen's theme; applied at once, not saved to the account. */
   themeMode?: ThemeMode
@@ -67,7 +70,7 @@ interface SettingsModalProps {
 
 type SettingsTab = 'general' | 'prayers' | 'announcements' | 'hadith' | 'account'
 
-export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange, verification }: SettingsModalProps) {
+export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange, verification, accountUid }: SettingsModalProps) {
   const d = isDark
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
   const [announcementInput, setAnnouncementInput] = useState('')
@@ -826,6 +829,12 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
 
             {/* ── Account ── */}
             {activeTab === 'account' && (
+              <>
+              {accountUid && (
+                <SectionCard title="Backup" isDark={d}>
+                  <SettingsBackup uid={accountUid} settings={settings} onRestore={setDraft} mutedText={mutedText} rowBg={rowBg} />
+                </SectionCard>
+              )}
               <SectionCard title="Account" isDark={d}>
                 <p className={`text-xs mb-4 -mt-1 ${mutedText}`}>Manage your mosque account</p>
                 {verification && (
@@ -861,6 +870,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   <SupportButton className="font-semibold text-[#11999e] underline underline-offset-2" />
                 </p>
               </SectionCard>
+              </>
             )}
 
           </div>
