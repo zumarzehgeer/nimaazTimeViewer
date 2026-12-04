@@ -120,6 +120,29 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 }, school: 'hanafi', asrMethod: 'hanafi', hadith: { enabled: false } })
 })
 
+test('a forgotten password sends a reset link without revealing whether an account exists', async ({ page, context }) => {
+  await providers(context)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Forgot password?', exact: true }).click()
+  await page.getByPlaceholder('admin@mosque.com').fill(clients[1].email)
+  await page.getByRole('button', { name: 'Send reset link', exact: true }).click()
+  const sent = page.getByText(/a password reset link is on its way/)
+  await expect(sent).toBeVisible()
+  // The Auth emulator records outgoing emails instead of sending them.
+  await expect.poll(async () => {
+    const res = await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-nimaaz/oobCodes')
+    const { oobCodes = [] } = await res.json() as { oobCodes?: { email: string; requestType: string }[] }
+    return oobCodes.some((code) => code.email === clients[1].email && code.requestType === 'PASSWORD_RESET')
+  }).toBe(true)
+
+  await page.getByPlaceholder('admin@mosque.com').fill(`unknown-${Date.now()}@example.invalid`)
+  await page.getByRole('button', { name: 'Send reset link', exact: true }).click()
+  await expect(sent).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Back to sign in', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Sign In', exact: true })).toBeVisible()
+})
+
 test('a denied signup batch leaves no partial settings and can retry the same email', async ({ page, context }) => {
   const rules = await readFile('firestore.rules', 'utf8')
   const loadRules = (text: string) => initializeTestEnvironment({

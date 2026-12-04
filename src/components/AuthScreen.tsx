@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   createUserWithEmailAndPassword,
   deleteUser,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth'
@@ -12,7 +13,10 @@ import type { LocationState, SchoolPreset, UserProfile } from '../types'
 import { newAccountSettings, SCHOOL_PRESETS } from '../lib/settings'
 import { clearLocalSettings, createAccountDocuments, writeLocalSettings } from '../lib/accountStore'
 
-type Mode = 'signin' | 'signup'
+type Mode = 'signin' | 'signup' | 'reset'
+
+// The same message whether or not the email has an account, so the form cannot be used to discover accounts.
+const RESET_SENT = 'If an account uses this email, a password reset link is on its way. Check your inbox and spam folder, and use the newest link if you asked more than once.'
 
 const AUTH_ERRORS: Record<string, string> = {
   'auth/email-already-in-use': 'An account with this email already exists.',
@@ -47,6 +51,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
   const reset = () => {
     setError(null)
@@ -59,9 +64,35 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
     setShowPassword(false)
   }
 
-  const handleToggleMode = () => {
+  const goTo = (next: Mode) => {
+    const typedEmail = email
     reset()
-    setMode((m) => (m === 'signin' ? 'signup' : 'signin'))
+    setNotice(null)
+    // Moving between sign-in and reset keeps the email already typed.
+    if (next === 'reset' || mode === 'reset') setEmail(typedEmail)
+    setMode(next)
+  }
+
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setNotice(null)
+    const address = email.trim()
+    if (!address) {
+      setError('Please enter the email for your mosque account.')
+      return
+    }
+    setLoading(true)
+    try {
+      await sendPasswordResetEmail(auth, address)
+      setNotice(RESET_SENT)
+    } catch (err: unknown) {
+      const code = (err as { code?: string }).code ?? ''
+      if (code === 'auth/user-not-found') setNotice(RESET_SENT)
+      else setError(getErrorMessage(code))
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -149,7 +180,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
           <div className="text-5xl mb-3">🕌</div>
           <h1 className="text-2xl font-bold text-white">Nimaaz Time Viewer</h1>
           <p className="text-sm text-gray-400 mt-1">
-            {mode === 'signin' ? 'Sign in to your mosque account' : 'Create your mosque account'}
+            {mode === 'signin' ? 'Sign in to your mosque account' : mode === 'signup' ? 'Create your mosque account' : 'Reset your password'}
           </p>
           <a href="?demo=1" className="inline-block mt-4 text-sm text-teal-300 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
             Explore the guest demo
@@ -158,7 +189,12 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
 
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8">
-          <form onSubmit={mode === 'signin' ? handleSignIn : handleSignUp} noValidate>
+          <form onSubmit={mode === 'signin' ? handleSignIn : mode === 'signup' ? handleSignUp : handleReset} noValidate>
+            {mode === 'reset' && (
+              <p className="mb-4 text-sm text-gray-500">
+                Enter the email you use to sign in. We'll send a link to choose a new password.
+              </p>
+            )}
             {/* Sign-up only fields */}
             {mode === 'signup' && (
               <>
@@ -220,6 +256,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
             </div>
 
             {/* Password */}
+            {mode !== 'reset' && (
             <div className="mb-4">
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
                 Password
@@ -243,7 +280,15 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
                   {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
                 </button>
               </div>
+              {mode === 'signin' && (
+                <div className="mt-1.5 text-right">
+                  <button type="button" disabled={loading} onClick={() => goTo('reset')} className="text-xs text-indigo-600 font-semibold hover:underline">
+                    Forgot password?
+                  </button>
+                </div>
+              )}
             </div>
+            )}
 
             {/* Phone — sign-up only, optional */}
             {mode === 'signup' && (
@@ -263,8 +308,13 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
 
             {/* Error */}
             {error && (
-              <div className="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-600">
+              <div role="alert" className="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-600">
                 {error}
+              </div>
+            )}
+            {notice && (
+              <div role="status" className="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+                {notice}
               </div>
             )}
 
@@ -275,27 +325,33 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
               className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold text-sm transition-colors"
             >
               {loading
-                ? mode === 'signin' ? 'Signing in…' : 'Creating account…'
-                : mode === 'signin' ? 'Sign In' : 'Create Account'}
+                ? { signin: 'Signing in…', signup: 'Creating account…', reset: 'Sending…' }[mode]
+                : { signin: 'Sign In', signup: 'Create Account', reset: 'Send reset link' }[mode]}
             </button>
           </form>
 
           {/* Toggle */}
           <p className="mt-5 text-center text-sm text-gray-500">
-            {mode === 'signin' ? (
+            {mode === 'signin' && (
               <>
                 New mosque?{' '}
-                <button disabled={loading} onClick={handleToggleMode} className="text-indigo-600 font-semibold hover:underline">
+                <button type="button" disabled={loading} onClick={() => goTo('signup')} className="text-indigo-600 font-semibold hover:underline">
                   Create account
                 </button>
               </>
-            ) : (
+            )}
+            {mode === 'signup' && (
               <>
                 Already have an account?{' '}
-                <button disabled={loading} onClick={handleToggleMode} className="text-indigo-600 font-semibold hover:underline">
+                <button type="button" disabled={loading} onClick={() => goTo('signin')} className="text-indigo-600 font-semibold hover:underline">
                   Sign in
                 </button>
               </>
+            )}
+            {mode === 'reset' && (
+              <button type="button" disabled={loading} onClick={() => goTo('signin')} className="text-indigo-600 font-semibold hover:underline">
+                Back to sign in
+              </button>
             )}
           </p>
         </div>
