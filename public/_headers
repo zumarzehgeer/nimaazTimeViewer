@@ -1,4 +1,4 @@
-# Security headers for every page and file (Cloudflare). vercel.json repeats them; a unit test keeps the two equal.
+# Security headers for every page and file (Cloudflare).
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://fonts.gstatic.com https://api.aladhan.com https://nominatim.openstreetmap.org https://cloudflareinsights.com https://static.cloudflareinsights.com https://www.google.com; frame-src https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
