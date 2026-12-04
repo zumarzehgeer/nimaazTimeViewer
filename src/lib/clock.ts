@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts'
 /** A screen's clock may drift this far before the display warns. */
 export const CLOCK_TOLERANCE_MS = 2 * 60_000
 /** Without a connection, a date before this year means the clock was never set. */
@@ -23,14 +24,14 @@ export function clockProblem(offsetMs: number | null, deviceNow: Date): ClockPro
 
 function amount(minutes: number) {
   const m = Math.abs(minutes)
-  if (m < 90) return `${m} minute${m === 1 ? '' : 's'}`
+  if (m < 90) return t(m === 1 ? '1 minute' : '{count} minutes', { count: m })
   const hours = Math.round(m / 60)
-  if (hours < 48) return `${hours} hours`
-  return `${Math.round(hours / 24)} days`
+  if (hours < 48) return t('{count} hours', { count: hours })
+  return t('{count} days', { count: Math.round(hours / 24) })
 }
 
 /** The warning shown on screen: a positive offset in minutes means the device is fast. */
 export function describeClockProblem(problem: NonNullable<ClockProblem>) {
-  if (problem.kind === 'unset') return `This screen's date is set to ${problem.year}.`
-  return `This screen's clock is ${amount(problem.minutes)} ${problem.minutes > 0 ? 'fast' : 'slow'}.`
+  if (problem.kind === 'unset') return t("This screen's date is set to {year}.", { year: problem.year })
+  return t(problem.minutes > 0 ? "This screen's clock is {amount} fast." : "This screen's clock is {amount} slow.", { amount: amount(problem.minutes) })
 }

@@ -1,10 +1,11 @@
 import { dayKey } from '../lib/prayers'
 import type { ScheduledNotice } from '../types'
 import { formatEidDay as formatDay, twelveHour } from './EidSchedule'
+import { t } from '../i18n'
 
 function dayLabel(key: string, now: Date) {
-  if (key === dayKey(now)) return 'Today'
-  if (key === dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))) return 'Tomorrow'
+  if (key === dayKey(now)) return t('Today')
+  if (key === dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))) return t('Tomorrow')
   return formatDay(key)
 }
 
@@ -16,11 +17,11 @@ export function JanazahBanner({ notices, now, isDark }: { notices: ScheduledNoti
       {notices.map((notice) => (
         <section
           key={notice.id}
-          aria-label="Janazah prayer"
+          aria-label={t('Janazah prayer')}
           className={`w-full mt-[clamp(0.75rem,1.5vw,1.5rem)] rounded-2xl border-2 px-[clamp(1rem,1.5vw,1.75rem)] py-[clamp(0.75rem,1.2vw,1.25rem)] ${d ? 'bg-[#132628] border-[#7ba8ac]/50' : 'bg-white border-[#5a8a8e]/50'}`}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className={`text-[clamp(0.9rem,1.2vw,1.4rem)] font-bold ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}>Janazah prayer</p>
+            <p className={`text-[clamp(0.9rem,1.2vw,1.4rem)] font-bold ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}>{t('Janazah prayer')}</p>
             <p className={`text-[clamp(0.9rem,1.3vw,1.5rem)] font-bold tabular-nums ${d ? 'text-[#6decb9]' : 'text-[#0a7a6e]'}`}>
               {dayLabel(notice.until, now)}{notice.time ? ` · ${twelveHour(notice.time)}` : ''}
             </p>

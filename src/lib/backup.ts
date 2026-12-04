@@ -1,5 +1,6 @@
 import type { MosqueSettings } from '../types/index.ts'
 import { upgradeSettings } from './settings.ts'
+import { t } from '../i18n/index.ts'
 
 const APP = 'nimaaz-time-viewer'
 export const MAX_BACKUP_BYTES = 1_000_000
@@ -42,9 +43,9 @@ function looksLikeSettings(value: unknown) {
 /** Settings from a backup file, keeping the current hadith key if the file has none. Throws with a message to show. */
 export function parseBackup(text: string, current: MosqueSettings): MosqueSettings {
   let data: unknown
-  try { data = JSON.parse(text) } catch { throw new Error('This file is not a settings backup.') }
+  try { data = JSON.parse(text) } catch { throw new Error(t('This file is not a settings backup.')) }
   if (!isObject(data) || data.app !== APP || data.format !== 1 || !looksLikeSettings(data.settings)) {
-    throw new Error('This file is not a settings backup.')
+    throw new Error(t('This file is not a settings backup.'))
   }
   const settings = upgradeSettings(data.settings)
   return { ...settings, hadith: { ...settings.hadith, hadithApiKey: settings.hadith.hadithApiKey || current.hadith.hadithApiKey } }

@@ -12,6 +12,7 @@ import {
 } from '@tabler/icons-react';
 import type { PrayerEntry } from '../types';
 import { prayerKind } from '../lib/prayers';
+import { ltr, prayerLabel, t } from '../i18n';
 
 const NO_ADHAN_KEYS = new Set(['Sunrise', 'Midnight', 'Lastthird']);
 
@@ -38,7 +39,7 @@ function to12Hour(timeStr: string): string {
   const [h, m] = clean.split(':').map(Number);
   const period = h >= 12 ? 'PM' : 'AM';
   const hour = h % 12 || 12;
-  return `${hour}:${String(m).padStart(2, '0')} ${period}`;
+  return ltr(`${hour}:${String(m).padStart(2, '0')} ${period}`);
 }
 
 export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
@@ -82,25 +83,25 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
 
       {/* Prayer name */}
       <p
-        className={`text-[clamp(0.7rem,0.95vw,1.15rem)] font-bold uppercase tracking-widest w-[clamp(4rem,6vw,7rem)] flex-shrink-0 ${
+        className={`script-label text-[clamp(0.7rem,0.95vw,1.15rem)] font-bold uppercase tracking-widest w-[clamp(4rem,6vw,7rem)] flex-shrink-0 ${
           isNext
             ? (d ? 'text-[#f0ebe0]' : 'text-white')
             : (d ? 'text-[#f0ebe0]/70' : 'text-[#1a3035]/70')
         }`}
         style={{ fontFamily: "'Nunito Sans', sans-serif" }}
       >
-        {prayer.name}
+        {prayerLabel(prayer.name)}
       </p>
 
       {/* Adhan time */}
       <div className='flex-1 text-center'>
         {!NO_ADHAN_KEYS.has(prayer.key) && (
-          <p className={`text-[clamp(9px,0.6vw,0.7rem)] uppercase tracking-wider ${
+          <p className={`script-label text-[clamp(9px,0.6vw,0.7rem)] uppercase tracking-wider ${
             isNext
               ? (d ? 'text-[#7ba8ac]' : 'text-white/70')
               : (d ? 'text-[#7ba8ac]' : 'text-[#5a8a8e]')
           }`}>
-            Adhan
+            {t('Adhan')}
           </p>
         )}
         <p
@@ -119,12 +120,12 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
       <div className='flex-1 text-center'>
         {prayer.iqamahTime ? (
           <>
-            <p className={`text-[clamp(9px,0.6vw,0.7rem)] uppercase tracking-wider ${
+            <p className={`script-label text-[clamp(9px,0.6vw,0.7rem)] uppercase tracking-wider ${
               isNext
                 ? (d ? 'text-[#7ba8ac]' : 'text-white/70')
                 : (d ? 'text-[#7ba8ac]' : 'text-[#5a8a8e]')
             }`}>
-              Iqamah
+              {t('Iqamah')}
             </p>
             <p
               className={`text-[clamp(1rem,1.8vw,2rem)] font-semibold tabular-nums ${
@@ -139,8 +140,8 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
           </>
         ) : (
           <div className='invisible'>
-            <p className='text-[clamp(9px,0.6vw,0.7rem)]'>Iqamah</p>
-            <p className='text-[clamp(1rem,1.8vw,2rem)]'>00:00 AM</p>
+            <p className='text-[clamp(9px,0.6vw,0.7rem)]'>{t('Iqamah')}</p>
+            <p className='text-[clamp(1rem,1.8vw,2rem)]'>{t('00:00 AM')}</p>
           </div>
         )}
       </div>
@@ -148,15 +149,15 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
       {/* Next badge */}
       <div className='w-[clamp(3rem,4vw,5rem)] flex-shrink-0 text-center'>
         {isNext ? (
-          <span className={`text-[clamp(9px,0.65vw,0.75rem)] font-bold uppercase tracking-widest px-3 py-0.5 rounded-full border ${
+          <span className={`script-label text-[clamp(9px,0.65vw,0.75rem)] font-bold uppercase tracking-widest px-3 py-0.5 rounded-full border ${
             d
               ? 'bg-[#e8c97e]/15 text-[#e8c97e] border-[#e8c97e]/30'
               : 'bg-white/25 text-white border-white/40'
           }`}>
-            Next
+            {t('Next')}
           </span>
         ) : (
-          <span className='text-[clamp(9px,0.65vw,0.75rem)] invisible px-3 py-0.5'>Next</span>
+          <span className='text-[clamp(9px,0.65vw,0.75rem)] invisible px-3 py-0.5'>{t('Next')}</span>
         )}
       </div>
     </div>

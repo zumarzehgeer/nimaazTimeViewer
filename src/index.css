@@ -56,3 +56,19 @@ body {
   50%       { box-shadow: 0 0 20px 5px rgba(17, 153, 158, 0.3); }
 }
 .pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+
+/* Urdu: Latin text keeps its typeface and Urdu letters use Nastaliq. Letter spacing would break joined script. */
+html[lang='ur'] * {
+  font-family: 'Nunito Sans', 'Noto Nastaliq Urdu', serif !important;
+  letter-spacing: normal !important;
+}
+
+/* Nastaliq is much smaller than Latin at the same size, and its tall words need more room. */
+html[lang='ur'] .script-label {
+  zoom: 1.3;
+}
+
+html[lang='ur'] .script-hero {
+  font-size: clamp(2.5rem, 9vw, 9rem);
+  line-height: 2;
+}

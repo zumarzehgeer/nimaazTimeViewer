@@ -1,4 +1,5 @@
 import type { PrayerEntry } from "../types";
+import { prayerLabel, t } from "../i18n";
 
 interface CountdownProps {
   nextPrayer: PrayerEntry | null;
@@ -15,7 +16,7 @@ export function Countdown({ nextPrayer, countdown, isTomorrow, isDark }: Countdo
     return (
       <div className={card}>
         <p className="text-[clamp(0.875rem,1vw,1.125rem)] text-[#11999e]">
-          All prayers completed for today
+          {t('All prayers completed for today')}
         </p>
       </div>
     );
@@ -23,14 +24,14 @@ export function Countdown({ nextPrayer, countdown, isTomorrow, isDark }: Countdo
 
   return (
     <div className={`flex flex-col items-center justify-between ${card}`}>
-      <p className={`text-[clamp(0.6rem,0.8vw,0.85rem)] font-medium uppercase tracking-widest transition-colors ${d ? 'text-[#7ba8ac]' : 'text-[#5a8a8e]'}`}>
-        Next Prayer{isTomorrow ? " · Tomorrow" : ""}
+      <p className={`script-label text-[clamp(0.6rem,0.8vw,0.85rem)] font-medium uppercase tracking-widest transition-colors ${d ? 'text-[#7ba8ac]' : 'text-[#5a8a8e]'}`}>
+        {isTomorrow ? t("Next Prayer · Tomorrow") : t("Next Prayer")}
       </p>
       <p
-        className={`text-[clamp(0.85rem,1.2vw,1.4rem)] font-bold uppercase tracking-wider mt-0.5 transition-colors ${d ? 'text-[#e8c97e]' : 'text-[#9b6f1a]'}`}
+        className={`script-label text-[clamp(0.85rem,1.2vw,1.4rem)] font-bold uppercase tracking-wider mt-0.5 transition-colors ${d ? 'text-[#e8c97e]' : 'text-[#9b6f1a]'}`}
         style={{ fontFamily: "'Nunito Sans', sans-serif" }}
       >
-        {nextPrayer.name}
+        {prayerLabel(nextPrayer.name)}
       </p>
       <p
         className={`text-[clamp(1rem,2vw,3rem)] font-bold tracking-tight leading-tight mt-1 tabular-nums transition-colors ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}

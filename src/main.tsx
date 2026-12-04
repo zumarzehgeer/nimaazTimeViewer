@@ -4,6 +4,7 @@ import './index.css'
 import { legalPageFor } from './lib/links'
 import { ClockWarning } from './components/ClockWarning'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { applyDocumentLanguage, t } from './i18n'
 import { watchForErrors } from './errorReporting'
 import { markUpdateReady, UPDATE_CHECK_MS } from './lib/updates'
 // Set only on a retired host (see README): send visitors to the new address.
@@ -33,11 +34,12 @@ if (!movedTo && !isDemo && !legalPage && 'serviceWorker' in navigator) {
 }
 
 if (!movedTo) {
+  applyDocumentLanguage()
   watchForErrors()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <ErrorBoundary>
-        <Suspense fallback={<p className="p-6" role="status">Loading Nimaaz…</p>}>
+        <Suspense fallback={<p className="p-6" role="status">{t('Loading Nimaaz…')}</p>}>
           {legalPage ? <LegalPage page={legalPage} /> : <App />}
           {/* The demo runs on a sample clock, so only the real display checks the device's. */}
           {!legalPage && !isDemo && <ClockWarning />}

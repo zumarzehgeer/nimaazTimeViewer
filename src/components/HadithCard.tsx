@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react'
 import type { DisplayHadith } from '../types'
+import { t } from '../i18n'
 
 interface HadithCardProps {
   hadith: DisplayHadith | null
@@ -106,11 +107,11 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
     >
       <div className='flex-shrink-0 mb-2'>
         <p className='text-[clamp(0.65rem,0.85vw,0.95rem)] text-[#11999e] font-semibold uppercase tracking-widest'>
-          Hadith
+          {t('Hadith')}
         </p>
         <p className={`text-[clamp(0.7rem,0.85vw,0.95rem)] font-medium transition-colors ${d ? 'text-[#e8c97e]' : 'text-[#9b6f1a]'}`}>
           {hadith.source} · #{hadith.number}
-          {hadith.chapter ? ` · Book of ${hadith.chapter}` : ''}
+          {hadith.chapter ? ` · ${t('Book of {chapter}', { chapter: hadith.chapter })}` : ''}
         </p>
       </div>
 
@@ -124,7 +125,7 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
             {hadith.arabic}
           </p>
         )}
-        <p className={`text-[clamp(0.8rem,1vw,1.15rem)] leading-relaxed text-justify transition-colors ${d ? 'text-[#f0ebe0]/80' : 'text-[#1a3035]/80'}`}>
+        <p dir='ltr' className={`text-[clamp(0.8rem,1vw,1.15rem)] leading-relaxed text-justify transition-colors ${d ? 'text-[#f0ebe0]/80' : 'text-[#1a3035]/80'}`}>
           {hadith.english}
         </p>
       </div>
