@@ -59,7 +59,6 @@ export function useHadith(options: UseHadithOptions): UseHadithReturn {
         setLoading(false)
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [apiKey, apply],
   )
 

@@ -7,7 +7,7 @@
 | `upgrade/` | A screen running an older version moves to the new one | `npm run test:upgrade` | `npx playwright install chromium` |
 | `rules/`, `accounts/` | The database rules, and sign-up, sign-in, sync and deletion against local Firebase emulators | `npm run test:emulators` | Java 21 |
 
-All of them run on every push (`.github/workflows/build.yml`).
+All of them run on every push (`.github/workflows/build.yml`). `npm test` runs `npm run lint` first (ESLint, for mistakes the type check does not look for).
 
 - `build-test-app.mjs` builds the app with made-up Firebase settings for the browser, upgrade and account tests.
 - Set `PLAYWRIGHT_CHANNEL=chrome` to run the browser tests in an installed Chrome.

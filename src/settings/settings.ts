@@ -7,6 +7,7 @@ import { cleanRamadan } from '../announcements/ramadan.ts'
 import { cleanEidAnnouncements } from '../announcements/eid.ts'
 import { cleanNotices } from '../announcements/notices.ts'
 import { cleanAlerts } from '../display/alerts.ts'
+import { CLOCK_TIME, DAY_KEY } from '../shared/clock.ts'
 
 export const SCHOOL_PRESETS: Record<SchoolPreset, { label: string; asrMethod: AsrMethod | null }> = {
   hanafi: { label: 'Hanafi', asrMethod: 'hanafi' },
@@ -91,7 +92,6 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
   }
 }
 
-const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 const isClockTime = (value: unknown): value is string => typeof value === 'string' && CLOCK_TIME.test(value)
 const fields = (value: unknown) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as Record<string, unknown>
 
@@ -181,9 +181,9 @@ export function cleanIqamahChanges(stored: unknown): IqamahChange[] {
     if (!item || typeof item !== 'object') continue
     const { id, prayer, from, time, offset } = item as Record<string, unknown>
     if (typeof id !== 'string' || typeof prayer !== 'string' || !IQAMAH_PRAYERS.includes(prayer)) continue
-    if (typeof from !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(from)) continue
+    if (typeof from !== 'string' || !DAY_KEY.test(from)) continue
     const change = { id, prayer: prayer as IqamahChange['prayer'], from }
-    if (typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time)) result.push({ ...change, time })
+    if (typeof time === 'string' && CLOCK_TIME.test(time)) result.push({ ...change, time })
     else if (typeof offset === 'number' && Number.isInteger(offset) && offset >= 0 && offset <= MAX_IQAMAH_OFFSET_MINUTES) result.push({ ...change, offset })
   }
   return result.sort((a, b) => a.from.localeCompare(b.from))

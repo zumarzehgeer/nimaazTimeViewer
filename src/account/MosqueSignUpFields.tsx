@@ -1,5 +1,5 @@
 import { LocationPicker } from '../settings/LocationPicker'
-import { SCHOOL_PRESETS } from '../settings/settings'
+import { SchoolOptions } from '../settings/options'
 import type { LocationState, SchoolPreset } from '../types'
 import { t } from '../i18n'
 
@@ -42,9 +42,7 @@ export function MosqueSignUpFields({ mosqueName, onMosqueName, school, onSchool,
           className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
         >
           <option value="">{t('Choose…')}</option>
-          {(Object.entries(SCHOOL_PRESETS) as [SchoolPreset, { label: string }][]).map(([key, preset]) => (
-            <option key={key} value={key}>{t(preset.label)}</option>
-          ))}
+          <SchoolOptions />
         </select>
         <p className="text-xs text-gray-400 mt-1 ml-1">{t('Sets the Asr calculation. Every setting can be changed later.')}</p>
       </div>

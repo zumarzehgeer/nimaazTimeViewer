@@ -1,10 +1,9 @@
 import type { EidAnnouncement } from '../types/index.ts'
 import { dayKey } from '../prayer-times/prayers.ts'
+import { CLOCK_TIME as TIME, DAY_KEY as DAY } from '../shared/clock.ts'
 
 export const EID_NAMES = ['Eid al-Fitr', 'Eid al-Adha'] as const
 export const MAX_EID_TIMES = 6
-const DAY = /^\d{4}-\d{2}-\d{2}$/
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
 /** Valid announcements only: a name, an Eid date, 1–6 jamaat times in order, a start no later than Eid. */
 export function cleanEidAnnouncements(stored: unknown): EidAnnouncement[] {

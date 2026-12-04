@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { ADJUSTABLE_PRAYERS, MAX_ADJUSTMENT_MINUTES } from '../types'
 import type { IqamahOffsets, MosqueSettings, SchoolPreset } from '../types'
-import { applySchool, calculationInputs, MAX_IQAMAH_OFFSET_MINUTES, SCHOOL_PRESETS, setAdjustment } from './settings'
-import { automaticMethod, calculateDay, CALCULATION_METHODS, deviceTimeZone } from '../prayer-times/calculate'
+import { applySchool, calculationInputs, MAX_IQAMAH_OFFSET_MINUTES, setAdjustment } from './settings'
+import { MethodOptions, SchoolOptions } from './options'
+import { calculateDay, deviceTimeZone } from '../prayer-times/calculate'
 import { buildPrayerList } from '../prayer-times/prayers'
 import { wallClock } from '../prayer-times/time'
 import { THEME_MODE_LABELS, type ThemeMode } from '../display/theme'
@@ -85,9 +86,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
                 <span className={subLabelCls}>{t('School of practice')}</span>
                 <select value={draft.school ?? ''} onChange={(e) => setDraft((prev) => applySchool(prev, e.target.value as SchoolPreset))} className={inputCls}>
                   {draft.school === null && <option value="" disabled>{t('Not chosen')}</option>}
-                  {(Object.entries(SCHOOL_PRESETS) as [SchoolPreset, { label: string }][]).map(([key, preset]) => (
-                    <option key={key} value={key}>{t(preset.label)}</option>
-                  ))}
+                  <SchoolOptions />
                 </select>
               </label>
               <div>
@@ -104,8 +103,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
               <label className="flex flex-col">
                 <span className={subLabelCls}>{t('Calculation method')}</span>
                 <select value={draft.methodId ?? ''} onChange={(e) => setDraft((prev) => ({ ...prev, methodId: e.target.value === '' ? null : Number(e.target.value) }))} className={inputCls}>
-                  <option value="">{draft.location ? t('Automatic (nearest: {name})', { name: automaticMethod(draft.location.lat, draft.location.lng, timeZone).name }) : t('Automatic')}</option>
-                  {CALCULATION_METHODS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                  <MethodOptions location={draft.location} timeZone={timeZone} />
                 </select>
               </label>
               <ul className="flex flex-col gap-2" aria-label={t("Today's times")}>

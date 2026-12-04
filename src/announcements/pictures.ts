@@ -1,4 +1,5 @@
 import { dayKey } from '../prayer-times/prayers.ts'
+import { DAY_KEY } from '../shared/clock.ts'
 
 export const MAX_PICTURES = 5
 /** Length of the stored data URL; a Firestore document holds up to 1 MB. */
@@ -33,7 +34,7 @@ export function cleanPicture(id: string, stored: unknown): Picture | null {
     caption: typeof caption === 'string' ? caption.slice(0, MAX_CAPTION_LENGTH) : '',
     createdAt: typeof createdAt === 'number' ? createdAt : 0,
   }
-  if (typeof until === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(until)) picture.until = until
+  if (typeof until === 'string' && DAY_KEY.test(until)) picture.until = until
   return picture
 }
 

@@ -44,6 +44,18 @@ export default defineConfig(({ mode }) => ({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change less often than the app: in their own files, a release downloads less.
+        manualChunks(id) {
+          if (/node_modules[\\/](@firebase|firebase)[\\/](firestore|webchannel-wrapper)/.test(id)) return 'firestore'
+          if (/node_modules[\\/](@firebase|firebase|idb)[\\/]/.test(id)) return 'firebase'
+          if (/node_modules[\\/](react|react-dom|scheduler)[\\/]|commonjsHelpers|vite[\\/]preload-helper/.test(id)) return 'react'
+        },
+      },
+    },
+  },
   preview: { headers: previewHeaders() },
   server: {
     proxy: {

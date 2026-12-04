@@ -1,11 +1,12 @@
 import { LocationPicker } from '../LocationPicker'
-import { automaticMethod, CALCULATION_METHODS, deviceTimeZone, hijriWithOffset } from '../../prayer-times/calculate'
+import { deviceTimeZone, hijriWithOffset } from '../../prayer-times/calculate'
+import { MethodOptions, SchoolOptions } from '../options'
 import { CalculationCompare } from '../CalculationCompare'
 import { TimeZoneSetting } from '../TimeZoneSetting'
 import { THEME_MODE_LABELS, type ThemeMode } from '../../display/theme'
 import type { AsrMethod, SchoolPreset } from '../../types'
 import { MAX_HIJRI_OFFSET_DAYS } from '../../types'
-import { applySchool, ASR_METHOD_LABELS, calculationInputs, SCHOOL_PRESETS, setAsrMethod } from '../settings'
+import { applySchool, ASR_METHOD_LABELS, calculationInputs, setAsrMethod } from '../settings'
 import { language, LANGUAGE_LABELS, setLanguage, t, type Language } from '../../i18n'
 import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
@@ -49,9 +50,7 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
           className={`${inputCls} cursor-pointer`}
         >
           {draft.school === null && <option value="" disabled>{t('Not chosen')}</option>}
-          {(Object.entries(SCHOOL_PRESETS) as [SchoolPreset, { label: string }][]).map(([key, preset]) => (
-            <option key={key} value={key}>{t(preset.label)}</option>
-          ))}
+          <SchoolOptions />
         </select>
         <label htmlFor="settings-asr" className={`${subLabelCls} mt-3`}>{t('Asr calculation')}</label>
         <select
@@ -118,12 +117,7 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
           onChange={(e) => setDraft((prev) => ({ ...prev, methodId: e.target.value === '' ? null : parseInt(e.target.value) }))}
           className={`${inputCls} cursor-pointer`}
         >
-          <option value="">
-            {draft.location ? t('Automatic (nearest: {name})', { name: automaticMethod(draft.location.lat, draft.location.lng, draft.timeZone ?? deviceTimeZone()).name }) : t('Automatic')}
-          </option>
-          {CALCULATION_METHODS.map((m) => (
-            <option key={m.id} value={m.id}>{m.name}</option>
-          ))}
+          <MethodOptions location={draft.location} timeZone={draft.timeZone ?? deviceTimeZone()} />
         </select>
 
         <fieldset className="mt-4">

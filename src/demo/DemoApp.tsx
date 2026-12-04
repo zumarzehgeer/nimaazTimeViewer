@@ -25,8 +25,9 @@ function SampleSettings({ settings, onSave, onClose }: {
   const [offset, setOffset] = useState(settings.iqamahOffsets.Dhuhr)
   useEffect(() => {
     const element = dialog.current!
+    const previous = opener.current
     element.showModal()
-    return () => { element.close(); opener.current?.focus() }
+    return () => { element.close(); previous?.focus() }
   }, [])
   return <dialog ref={dialog} dir="ltr" className="demo-settings" aria-labelledby="demo-settings-title" onCancel={(event) => { event.preventDefault(); onClose() }}>
     <form onSubmit={(event) => {

@@ -1,10 +1,6 @@
 import { countdownTo, type RamadanDisplay } from './ramadan'
 import { ltr, t } from '../i18n'
-
-function twelveHour(time: string) {
-  const [h, m] = time.split(':').map(Number)
-  return ltr(`${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`)
-}
+import { twelveHour } from '../shared/format'
 
 /** Sehri end, iftar and taraweeh, with a countdown to the next of sehri or iftar. */
 export function RamadanPanel({ ramadan, now, isDark, until }: { ramadan: RamadanDisplay; now: Date; isDark: boolean; until?: (target: Date) => number }) {

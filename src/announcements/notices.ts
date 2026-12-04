@@ -1,13 +1,13 @@
 import type { ScheduledNotice } from '../types/index.ts'
 import { dayKey } from '../prayer-times/prayers.ts'
+import { CLOCK_TIME as TIME, DAY_KEY as DAY, minutesOf } from '../shared/clock.ts'
 
 export const MAX_NOTICES = 30
 export const MAX_NOTICE_LENGTH = 200
 /** A janazah notice with a time stays this long after it, then disappears. */
 export const JANAZAH_LINGER_MINUTES = 60
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
 
 export function cleanNotices(stored: unknown): ScheduledNotice[] {
   if (!Array.isArray(stored)) return []
@@ -35,8 +35,7 @@ export function noticeStatus(notice: ScheduledNotice, now: Date): NoticeStatus {
   if (today < notice.from) return 'upcoming'
   if (today > notice.until) return 'expired'
   if (notice.kind === 'janazah' && notice.time && today === notice.until) {
-    const [h, m] = notice.time.split(':').map(Number)
-    if (now.getHours() * 60 + now.getMinutes() >= h * 60 + m + JANAZAH_LINGER_MINUTES) return 'expired'
+    if (now.getHours() * 60 + now.getMinutes() >= minutesOf(notice.time) + JANAZAH_LINGER_MINUTES) return 'expired'
   }
   return 'showing'
 }
