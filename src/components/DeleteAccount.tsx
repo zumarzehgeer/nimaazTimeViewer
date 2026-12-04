@@ -39,6 +39,7 @@ export function DeleteAccount({ onDelete, inputCls, mutedText }: DeleteAccountPr
       await onDelete(password)
       // Signed out: the app returns to the sign-in screen and unmounts this form.
     } catch (err) {
+      console.error('Account deletion failed', err)
       const code = (err as { code?: string }).code ?? ''
       setError(ERRORS[code] ?? 'The account could not be deleted. Please try again.')
       setBusy(false)

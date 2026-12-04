@@ -1,4 +1,4 @@
-import { collection, doc, getDocsFromServer, onSnapshot, setDoc, writeBatch } from 'firebase/firestore'
+import { doc, onSnapshot, setDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { MosqueSettings, UserProfile } from '../types'
 import { upgradeSettings, withoutUndefined } from './settings'
@@ -46,14 +46,23 @@ export async function createAccountDocuments(uid: string, profile: UserProfile, 
   await batch.commit()
 }
 
+const FIRST_CACHED_YEAR = 2024
+
+/** Every month key the app could have cached: from before the first release to next year. */
+export function cachedMonthKeys(now = new Date()) {
+  const keys: string[] = []
+  for (let year = FIRST_CACHED_YEAR; year <= now.getFullYear() + 1; year++) {
+    for (let month = 1; month <= 12; month++) keys.push(`${year}-${String(month).padStart(2, '0')}`)
+  }
+  return keys
+}
 /**
- * Deletes every document the account owns, in one batch. Reads the month list from the
- * server, so it fails offline instead of leaving months behind.
+ * Deletes every document the account owns, in one batch. Months are named rather than
+ * listed: the security rules check each month's ID, so they refuse a collection query.
  */
 export async function deleteAccountData(uid: string) {
-  const months = await getDocsFromServer(collection(db, 'users', uid, 'prayerCache'))
   const batch = writeBatch(db)
-  months.forEach((month) => batch.delete(month.ref))
+  for (const key of cachedMonthKeys()) batch.delete(doc(db, 'users', uid, 'prayerCache', key))
   batch.delete(configRef(uid))
   batch.delete(profileRef(uid))
   await batch.commit()
