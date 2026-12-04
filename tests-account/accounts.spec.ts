@@ -499,3 +499,62 @@ test('an existing account is shown the updated privacy notice once, and it is re
   await terminate(db)
   await deleteApp(app)
 })
+
+test('settings can be downloaded and restored, from a file or a daily copy', async ({ page, context }) => {
+  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `backup-${Date.now()}`)
+  const auth = getAuth(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const email = `backup-${Date.now()}@example.invalid`
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+  const config = doc(db, 'users', user.uid, 'config', 'mosque')
+  await setDoc(config, { ...initialSettings, mosqueName: 'Original mosque', announcements: ['Keep me'], hadith: { ...initialSettings.hadith, hadithApiKey: 'synthetic-key' } })
+  const stored = async () => (await getDocFromServer(config)).data()
+
+  await providers(context)
+  await page.goto('/')
+  await page.getByPlaceholder('admin@mosque.com').fill(email)
+  await page.getByPlaceholder('••••••••').fill(password)
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await expect(page.getByText('Original mosque', { exact: true })).toBeVisible()
+  const openSettings = () => page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const openAccount = () => page.getByRole('button', { name: 'Account', exact: true }).click()
+  const save = () => page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+
+  await openSettings()
+  await openAccount()
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download backup', exact: true }).click()
+  const text = await readFile(await (await downloading).path(), 'utf8')
+  expect(text).not.toContain('synthetic-key')
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+
+  const rename = async (name: string) => {
+    await openSettings()
+    await page.getByPlaceholder('e.g. Masjid Al-Nur').fill(name)
+    await save()
+    await expect.poll(async () => (await stored())?.mosqueName).toBe(name)
+  }
+
+  await rename('Changed mosque')
+  await openSettings()
+  await openAccount()
+  await page.getByLabel('Backup file').setInputFiles({ name: 'wrong.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+  await expect(page.getByRole('alert')).toHaveText('This file is not a settings backup.')
+  await page.getByLabel('Backup file').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text) })
+  await expect(page.getByText(/^Loaded into Settings/)).toBeVisible()
+  await save()
+  await expect(page.getByText('Original mosque', { exact: true })).toBeVisible()
+  await expect.poll(stored).toMatchObject({ mosqueName: 'Original mosque', announcements: ['Keep me'], hadith: { hadithApiKey: 'synthetic-key' } })
+
+  // The copy taken when the screen first loaded brings the original back too.
+  await rename('Changed again')
+  await openSettings()
+  await openAccount()
+  await page.getByRole('list', { name: 'Automatic copies' }).getByRole('button', { name: 'Restore', exact: true }).first().click()
+  await save()
+  await expect.poll(async () => (await stored())?.mosqueName).toBe('Original mosque')
+  await terminate(db)
+  await deleteApp(app)
+})

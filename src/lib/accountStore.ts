@@ -4,6 +4,7 @@ import type { MosqueSettings, UserProfile } from '../types'
 import { upgradeSettings, withoutUndefined } from './settings'
 import { verifyLaterKey } from './snooze'
 import { PRIVACY_VERSION, privacySeenKey } from './privacyVersion'
+import { backupsKey } from './backup'
 
 // The only module that knows where an account's settings live.
 const configRef = (uid: string) => doc(db, 'users', uid, 'config', 'mosque')
@@ -30,6 +31,7 @@ export function clearLocalSettings(uid: string | null, { legacy = false } = {}) 
       localStorage.removeItem(localKey(uid))
       localStorage.removeItem(verifyLaterKey(uid))
       localStorage.removeItem(privacySeenKey(uid))
+      localStorage.removeItem(backupsKey(uid))
     }
     if (legacy) localStorage.removeItem(LEGACY_LOCAL_KEY)
   } catch { /* nothing to clear */ }

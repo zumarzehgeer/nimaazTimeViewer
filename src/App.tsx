@@ -13,6 +13,7 @@ import { AccountNotices } from './components/AccountNotices';
 import { VerifyEmailPrompt } from './components/VerifyEmailPrompt';
 import { PrivacyNoticePrompt } from './components/PrivacyNoticePrompt';
 import { usePrivacyNotice } from './hooks/usePrivacyNotice';
+import { rememberSettings } from './lib/backup';
 import { usePrayerCache } from './hooks/usePrayerCache';
 import { useNextHijriHoliday } from './hooks/useNextHijriHoliday';
 import { useHadith } from './hooks/useHadith';
@@ -99,6 +100,11 @@ export default function App() {
   const tomorrowCongregationalPrayers = filterCongregational(tomorrowPrayers, tomorrowIsFriday);
 
   const { nextPrayer, countdown, isTomorrow } = useCountdown(congregationalPrayers, date, now, tomorrowCongregationalPrayers, tomorrow);
+
+  // Keep a daily copy of changed settings on this screen, for Settings > Account > Backup.
+  useEffect(() => {
+    if (accountUid && settingsStatus === 'ready' && settings.location) rememberSettings(accountUid, settings);
+  }, [accountUid, settingsStatus, settings, dayKey]);
 
   // A new version has taken over: load it on the display (never mid sign-in) once no adhan or
   // iqamah is near and Settings is closed.
@@ -255,7 +261,7 @@ export default function App() {
         {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
       </AccountNotices>
       {showSettings && (
-        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} />
+        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
       )}
     </>
   );
