@@ -1,7 +1,7 @@
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import { legalPageFor } from './shared/links'
+import { demoAddress, legalPageFor } from './shared/links'
 import { ClockWarning } from './display/ClockWarning'
 import { ErrorBoundary } from './shared/ErrorBoundary'
 import { applyDocumentLanguage, t } from './i18n'
@@ -9,7 +9,9 @@ import { watchForErrors } from './shared/errorReporting'
 import { markUpdateReady, UPDATE_CHECK_MS, watchForNewVersion } from './shared/updates'
 
 // Choose before importing the account application: demo mode never initializes Firebase.
-const isDemo = new URLSearchParams(window.location.search).get('demo') === '1'
+const { isDemo, rewrite } = demoAddress(new URL(window.location.href))
+// Before the analytics script, which runs after this one, reads the address.
+if (rewrite) window.history.replaceState(null, '', rewrite)
 const legalPage = legalPageFor(window.location.pathname)
 const LegalPage = lazy(() => import('./legal/LegalPage'))
 const App = isDemo

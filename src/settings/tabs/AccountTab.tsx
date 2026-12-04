@@ -2,7 +2,8 @@ import { DeleteAccount } from '../../account/DeleteAccount'
 import { SettingsBackup } from '../SettingsBackup'
 import type { EmailVerification } from '../../account/useEmailVerification'
 import { SupportButton } from '../../shared/SupportButton'
-import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../../shared/links'
+import { PRIVACY_URL, TERMS_URL } from '../../shared/links'
+import { Feedback } from '../../shared/Feedback'
 import { ScreenStatus } from '../../screens/ScreenStatus'
 import type { MosqueSettings } from '../../types'
 import { t } from '../../i18n'
@@ -64,7 +65,7 @@ export function AccountTab({ settings, onRestore, styles, accountUid, verificati
           {' · '}
           <a href={TERMS_URL} target="_blank" rel="noopener" className="underline underline-offset-2">{t('Terms of use')}</a>
           {' · '}
-          <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t('Send feedback')}</a>
+          <Feedback label={t('Send feedback')} className="underline underline-offset-2" />
         </p>
         <p className="text-xs text-center mt-2">
           <SupportButton className="font-semibold text-[#11999e] underline underline-offset-2" />

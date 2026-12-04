@@ -2,7 +2,7 @@
 
 A React and TypeScript prayer-time display for a mosque screen, with configurable adhan/iqamah times, a next-prayer countdown, announcements, account-synced settings and a draft Urdu interface.
 
-**[Try the synthetic guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1)** · [Mosque setup guide](docs/SETUP-GUIDE.md) · [Send feedback](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml) · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaztimeviewer.zumarzehgeer.workers.dev) · [Code tour](#code-tour)
+**[Try the synthetic guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/demo)** · [Mosque setup guide](docs/SETUP-GUIDE.md) · [Send feedback](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml) · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaztimeviewer.zumarzehgeer.workers.dev) · [Code tour](#code-tour)
 
 The guest demo uses synthetic prayer times and an example clock. It needs no account, Firebase configuration or prayer-provider connection. Switch between sample days, such as a Friday, Ramadan and Eid; try the theme toggle or change the sample display name and iqamah offset. Changes remain in memory and reset on reload. The account application still requires sign-in.
 
@@ -14,7 +14,7 @@ Setting it up at a mosque? Follow the [setup guide](docs/SETUP-GUIDE.md): it cov
 
 ## Try the guest demo locally
 
-With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite with `?demo=1` appended. No `.env` file is needed for the demo. Account mode needs the Firebase setup below.
+With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite with `demo` appended. No `.env` file is needed for the demo. Account mode needs the Firebase setup below.
 
 ## Features in the implementation
 
@@ -27,7 +27,7 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 - Optional full-screen messages at the adhan, a countdown to the iqamah and a reminder to silence phones.
 - A setup wizard for new accounts (mosque, today's times, iqamah, screen), re-runnable from Settings, and Settings laid out for small phones.
 - Screen status: a device marked as the mosque screen reports every 15 minutes, and Settings → Account shows which screens are online.
-- A draft Urdu interface with right-to-left layout, chosen per screen; `?demo=1&lang=ur` previews it. It has not been approved by a native reader.
+- A draft Urdu interface with right-to-left layout, chosen per screen; `/demo?lang=ur` previews it. It has not been approved by a native reader.
 - Mosque name, announcements, Hijri date/holiday information and optional rotating hadith content.
 - Ramadan mode (Settings → Prayers → Ramadan): sehri end, iftar and taraweeh with a countdown, shown automatically during Ramadan by the Hijri date, from Maghrib on the eve of the first fast.
 - Eid prayer announcements (Settings → Notices → Eid Prayer) with up to six jamaat times and a note, shown from a chosen day until the end of Eid.

@@ -4,7 +4,8 @@ import { IconEye, IconEyeOff } from '@tabler/icons-react'
 import { auth } from '../cloud/firebase'
 import { SupportButton } from '../shared/SupportButton'
 import type { LocationState, SchoolPreset } from '../types'
-import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../shared/links'
+import { DEMO_URL, PRIVACY_URL, TERMS_URL } from '../shared/links'
+import { Feedback } from '../shared/Feedback'
 import { getErrorMessage, RESET_SENT } from './authMessages'
 import { createMosqueAccount } from './createMosqueAccount'
 import { MosqueSignUpFields } from './MosqueSignUpFields'
@@ -159,7 +160,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
           <button type="button" onClick={() => setLanguage(language === 'ur' ? 'en' : 'ur')} className="block mx-auto mt-3 text-sm text-gray-300 underline underline-offset-4">
             {language === 'ur' ? LANGUAGE_LABELS.en : `${LANGUAGE_LABELS.ur} (draft)`}
           </button>
-          <a href="?demo=1" className="inline-block mt-4 text-sm text-teal-300 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+          <a href={DEMO_URL} className="inline-block mt-4 text-sm text-teal-300 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
             {t('Explore the guest demo')}
           </a>
         </div>
@@ -310,7 +311,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
           {' · '}
           <a href={TERMS_URL} className="underline underline-offset-2 hover:text-gray-200">{t('Terms')}</a>
           {' · '}
-          <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-gray-200">{t('Feedback')}</a>
+          <Feedback label={t('Feedback')} className="underline underline-offset-2 hover:text-gray-200" />
         </p>
         <p className="mt-3 text-center text-xs">
           <SupportButton className="text-teal-300 underline underline-offset-2 hover:text-teal-200" />

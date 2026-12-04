@@ -27,7 +27,7 @@ The other files in the root configure the tools and have to stay there.
 | Address | Loads | Touches Firebase |
 |---|---|---|
 | `/privacy`, `/terms` | `legal/LegalPage.tsx` | No |
-| `/?demo=1` | `demo/DemoApp.tsx` | No |
+| `/demo` (and older `/?demo=1` links) | `demo/DemoApp.tsx` | No |
 | anything else | `App.tsx` | Yes |
 
 `App.tsx` connects the account, the settings, the day's prayer times (`prayer-times/usePrayerSchedule.ts`) and the screen. The full-page states shown before the display (loading, errors, first location) are in `StatusScreens.tsx`.

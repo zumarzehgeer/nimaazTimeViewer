@@ -13,7 +13,7 @@ import { VerifyEmailPrompt } from './account/VerifyEmailPrompt';
 import { PrivacyNoticePrompt } from './account/PrivacyNoticePrompt';
 import { usePrivacyNotice } from './account/usePrivacyNotice';
 import { rememberSettings } from './settings/backup';
-import { useNextHijriHoliday } from './prayer-times/useNextHijriHoliday';
+import { nextHoliday } from './prayer-times/holidays';
 import { useHadith } from './display/useHadith';
 import { getTimeOfDay, BACKGROUNDS } from './display/useBackground';
 import { upcomingIqamahNotices } from './prayer-times/prayers';
@@ -58,7 +58,6 @@ export default function App() {
   const dayKey = now.toDateString();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const date = useMemo(() => new Date(now.getFullYear(), now.getMonth(), now.getDate()), [dayKey]);
-  const nextHoliday = useNextHijriHoliday(date);
   const { hadith, loading: hadithLoading, isTransitioning: hadithTransitioning } = useHadith({
     enabled: settings.hadith.enabled,
     rotationIntervalMinutes: settings.hadith.rotationIntervalMinutes,
@@ -93,8 +92,7 @@ export default function App() {
     prayers, tomorrowPrayers,
   });
   const eids = activeEidAnnouncements(settings.eidAnnouncements, date);
-  // A holiday arrives a day earlier where the month began a day earlier.
-  const holiday = nextHoliday && { ...nextHoliday, daysUntil: nextHoliday.daysUntil - settings.hijriOffset };
+  const holiday = useMemo(() => nextHoliday(date, settings.hijriOffset), [date, settings.hijriOffset]);
 
   // Iqamah changes in the coming week are announced before the mosque's own notices.
   const scheduled = activeNotices(settings.scheduledNotices, now);
