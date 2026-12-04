@@ -253,3 +253,44 @@ test('an account can be deleted with its password, removing every document it ow
     await env.cleanup()
   }
 })
+
+test('on-device calculation shows correct times with the prayer-time service unreachable', async ({ browser }) => {
+  const { calculateDay } = await import('../src/lib/calculate.ts')
+  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `device-${Date.now()}`)
+  const auth = getAuth(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const email = `device-${Date.now()}@example.invalid`
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+  const location = { label: 'Srinagar', lat: 34.08, lng: 74.8 }
+  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Device mosque', location, methodId: 1, calculationSource: 'device' })
+  await terminate(db)
+  await deleteApp(app)
+
+  // A screen in Srinagar whose browser cannot reach AlAdhan at all.
+  const context = await browser.newContext({ timezoneId: 'Asia/Kolkata' })
+  const aladhan: string[] = []
+  await providers(context)
+  await context.route('https://api.aladhan.com/**', (route) => {
+    if (!route.request().url().includes('nextHijriHoliday')) aladhan.push(route.request().url())
+    return route.abort()
+  })
+  const page = await context.newPage()
+  await page.goto('/')
+  await page.getByPlaceholder('admin@mosque.com').fill(email)
+  await page.getByPlaceholder('••••••••').fill(password)
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await expect(page.getByText('Device mosque', { exact: true })).toBeVisible()
+
+  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }))
+  const expected = calculateDay(today, { lat: 34.08, lng: 74.8, methodId: 1, asrMethod: 'standard' }, 'Asia/Kolkata').timings
+  const twelveHour = (t: string) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}` }
+  for (const key of ['Fajr', 'Maghrib']) {
+    await expect(page.getByText(twelveHour(expected[key]), { exact: true }).first()).toBeVisible()
+  }
+  await expect(page.getByText('University of Islamic Sciences, Karachi')).toBeVisible()
+  await expect(page.getByText('Prayer times could not be loaded.')).toHaveCount(0)
+  expect(aladhan).toEqual([])
+  await context.close()
+})

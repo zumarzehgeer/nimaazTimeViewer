@@ -15,6 +15,7 @@ import { getTimeOfDay, BACKGROUNDS } from './hooks/useBackground';
 import type { LocationState, MosqueSettings } from './types';
 import { buildPrayerList, filterCongregational } from './lib/prayers';
 import { calculationInputs } from './lib/settings';
+import { calculateDay, deviceTimeZone } from './lib/calculate';
 
 export default function App() {
   const now = useClock();
@@ -57,17 +58,28 @@ export default function App() {
     return d;
   }, [date]);
 
-  const { getTimingsForDate, syncing, syncProgress, syncTotal } = usePrayerCache(accountUid, inputs);
+  // Calculated on this device: no network, any date. Otherwise AlAdhan, cached by month.
+  const onDevice = settings.calculationSource === 'device';
+  const timeZone = deviceTimeZone();
+  const inputsKey = inputs ? `${inputs.lat}|${inputs.lng}|${inputs.methodId}|${inputs.asrMethod}` : '';
+  const deviceDays = useMemo(
+    () => (onDevice && inputs ? { today: calculateDay(date, inputs, timeZone), tomorrow: calculateDay(tomorrow, inputs, timeZone) } : null),
+    // inputsKey covers every field of inputs, which is rebuilt on each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [onDevice, inputsKey, date, tomorrow, timeZone],
+  );
 
-  const cachedData = inputs ? getTimingsForDate(date) : null;
-  const cachedTomorrow = inputs ? getTimingsForDate(tomorrow) : null;
+  const { getTimingsForDate, syncing, syncProgress, syncTotal } = usePrayerCache(accountUid, onDevice ? null : inputs);
+
+  const cachedData = !onDevice && inputs ? getTimingsForDate(date) : null;
+  const cachedTomorrow = !onDevice && inputs ? getTimingsForDate(tomorrow) : null;
 
   // Fall back to live API only when cache doesn't have the day yet
-  const { data: apiData, loading, error, retry: retryPrayerTimes } = usePrayerTimes(!cachedData ? date : null, inputs);
-  const { data: apiTomorrowData } = usePrayerTimes(!cachedTomorrow ? tomorrow : null, inputs);
+  const { data: apiData, loading, error, retry: retryPrayerTimes } = usePrayerTimes(!onDevice && !cachedData ? date : null, inputs);
+  const { data: apiTomorrowData } = usePrayerTimes(!onDevice && !cachedTomorrow ? tomorrow : null, inputs);
 
-  const data = cachedData ?? apiData;
-  const tomorrowData = cachedTomorrow ?? apiTomorrowData;
+  const data = deviceDays?.today ?? cachedData ?? apiData;
+  const tomorrowData = deviceDays?.tomorrow ?? cachedTomorrow ?? apiTomorrowData;
 
   const prayers = data ? buildPrayerList(data, settings) : [];
   const isFriday = date.getDay() === 5;

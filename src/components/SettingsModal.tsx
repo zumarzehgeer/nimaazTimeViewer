@@ -7,11 +7,12 @@ import { LocationPicker } from './LocationPicker'
 import { DeleteAccount } from './DeleteAccount'
 import { SupportButton } from './SupportButton'
 import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
-import { fetchMethods } from '../services/aladhan'
+import { automaticMethod, CALCULATION_METHODS } from '../lib/calculate'
+import { CalculationCompare } from './CalculationCompare'
 import { fetchHadith } from '../services/hadith'
-import type { AsrMethod, MosqueSettings, CalculationMethod, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
+import type { AsrMethod, MosqueSettings, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
 import { COLLECTION_LABELS, COLLECTION_COUNTS } from '../types'
-import { applySchool, ASR_METHOD_LABELS, SCHOOL_PRESETS, setAsrMethod, setManualTime } from '../lib/settings'
+import { applySchool, ASR_METHOD_LABELS, calculationInputs, SCHOOL_PRESETS, setAsrMethod, setManualTime } from '../lib/settings'
 
 // Module-level — safe to reference from module-level components
 const sectionLabelCls = 'text-xs font-bold text-[#11999e] uppercase tracking-widest block'
@@ -59,8 +60,6 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
   const d = isDark
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
   const [announcementInput, setAnnouncementInput] = useState('')
-  const [methods, setMethods] = useState<CalculationMethod[]>([])
-  const [loadingMethods, setLoadingMethods] = useState(true)
   const [showApiKey, setShowApiKey] = useState(false)
   const [collectionsError, setCollectionsError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<SettingsTab>('general')
@@ -106,7 +105,6 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
   }
 
   useEffect(() => {
-    fetchMethods().then(setMethods).catch(() => {}).finally(() => setLoadingMethods(false))
   }, [])
 
   const addAnnouncement = () => {
@@ -285,22 +283,44 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                 </SectionCard>
 
                 <SectionCard title="Calculation Method" isDark={d}>
+                  <label htmlFor="settings-method" className="sr-only">Calculation method</label>
                   <select
+                    id="settings-method"
                     value={draft.methodId ?? ''}
                     onChange={(e) => setDraft((prev) => ({ ...prev, methodId: e.target.value === '' ? null : parseInt(e.target.value) }))}
-                    disabled={loadingMethods}
-                    className={`${inputCls} cursor-pointer disabled:opacity-50`}
+                    className={`${inputCls} cursor-pointer`}
                   >
-                    <option value="">Auto (recommended)</option>
-                    {methods.map((m) => (
+                    <option value="">
+                      Automatic{draft.location ? ` (nearest: ${automaticMethod(draft.location.lat, draft.location.lng).name})` : ''}
+                    </option>
+                    {CALCULATION_METHODS.map((m) => (
                       <option key={m.id} value={m.id}>{m.name}</option>
                     ))}
                   </select>
-                  {loadingMethods && (
-                    <p className={`mt-1.5 text-xs flex items-center gap-1.5 ${mutedText}`}>
-                      <IconLoader2 size={12} className="animate-spin text-[#11999e]" /> Loading methods...
-                    </p>
-                  )}
+
+                  <fieldset className="mt-4">
+                    <legend className={subLabelCls}>Where times come from</legend>
+                    {([
+                      ['online', 'Online (AlAdhan)', 'Downloaded a month at a time and kept for offline use.'],
+                      ['device', 'Calculated on this screen (new)', 'Works offline for any date. Matches AlAdhan to within a minute.'],
+                    ] as const).map(([value, label, hint]) => (
+                      <label key={value} className="flex items-start gap-2 py-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="calculation-source"
+                          value={value}
+                          checked={draft.calculationSource === value}
+                          onChange={() => setDraft((prev) => ({ ...prev, calculationSource: value }))}
+                          className="mt-0.5 accent-[#11999e]"
+                        />
+                        <span className="text-sm">
+                          {label}
+                          <span className={`block text-xs ${mutedText}`}>{hint}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <CalculationCompare inputs={calculationInputs(draft)} mutedText={mutedText} />
                 </SectionCard>
               </>
             )}

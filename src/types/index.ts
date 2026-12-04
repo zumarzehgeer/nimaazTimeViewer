@@ -141,6 +141,9 @@ export interface DailyHadith {
 /** How Asr is calculated: shadow equal to (standard) or twice (hanafi) an object's length. */
 export type AsrMethod = 'standard' | 'hanafi'
 
+/** Where prayer times come from: AlAdhan's online service, or calculated on this device. */
+export type CalculationSource = 'online' | 'device'
+
 /** A school preset only fills in starting values; every value stays editable. */
 export type SchoolPreset = 'hanafi' | 'ahl-e-hadith' | 'shafii' | 'maliki' | 'hanbali' | 'custom'
 
@@ -158,17 +161,14 @@ export interface MosqueSettings {
   /** null until the mosque chooses; older accounts were created before this setting existed. */
   school: SchoolPreset | null
   asrMethod: AsrMethod
+  /** online until the mosque switches; on-device calculation is being compared before it becomes the default. */
+  calculationSource: CalculationSource
   iqamahOffsets: IqamahOffsets
   manualTimes: Record<string, ManualPrayerTime>
   jumuahAdhan: string
   announcements: string[]
   methodId: number | null
   hadith: HadithSettings
-}
-
-export interface CalculationMethod {
-  id: number
-  name: string
 }
 
 export interface NextHijriHoliday {
@@ -222,6 +222,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
   location: null,
   school: null,
   asrMethod: 'standard',
+  calculationSource: 'online',
   iqamahOffsets: {
     Fajr: 20,
     Dhuhr: 15,
