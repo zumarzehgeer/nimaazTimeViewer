@@ -54,6 +54,17 @@ export async function fetchMonthCalendar(year: number, month: number, inputs: Ca
   }))
 }
 
+/** The IANA time zone AlAdhan finds for a place, such as Asia/Kolkata. */
+export async function fetchTimeZone(lat: number, lng: number): Promise<string> {
+  const params = new URLSearchParams({ latitude: String(lat), longitude: String(lng) })
+  const res = await fetch(`${BASE_URL}/timings/${format(new Date(), 'dd-MM-yyyy')}?${params}`)
+  if (!res.ok) throw new Error(`Request failed with status ${res.status}`)
+  const json = await res.json()
+  const timeZone = json?.data?.meta?.timezone
+  if (typeof timeZone !== 'string' || !timeZone) throw new Error('No time zone in the response')
+  return timeZone
+}
+
 export async function fetchNextHijriHoliday(): Promise<{ name: string; date: Date }> {
   const res = await fetch(`${BASE_URL}/nextHijriHoliday`)
   if (!res.ok) throw new Error(`Request failed with status ${res.status}`)

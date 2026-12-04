@@ -16,14 +16,18 @@ import type { LocationState, MosqueSettings } from './types';
 import { buildPrayerList, filterCongregational } from './lib/prayers';
 import { calculationInputs } from './lib/settings';
 import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
+import { wallClock } from './lib/time';
 
 export default function App() {
-  const now = useClock();
+  const instant = useClock();
   const { user, authLoading, signOut, deleteAccount } = useAuth();
   const [signupPending, setSignupPending] = useState(false);
   const accountUid = signupPending ? null : user?.uid ?? null;
   const { settings, status: settingsStatus, setSettings, flush: flushSettings } = useSettings(accountUid);
   const inputs = calculationInputs(settings);
+  // Everything below reads the mosque's clock, even on a screen set to another time zone.
+  const timeZone = settings.timeZone ?? deviceTimeZone();
+  const now = wallClock(instant, timeZone);
   const [showSettings, setShowSettings] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try { return localStorage.getItem('nimaaz-theme') !== 'light' } catch { return true }
@@ -31,7 +35,10 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem('nimaaz-theme', isDark ? 'dark' : 'light') } catch { /* ignore */ }
   }, [isDark]);
-  const [date, setDate] = useState<Date>(() => new Date());
+  // Today on the mosque's clock; a new object only when the day changes.
+  const dayKey = now.toDateString();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const date = useMemo(() => new Date(now.getFullYear(), now.getMonth(), now.getDate()), [dayKey]);
   const nextHoliday = useNextHijriHoliday();
   const { hadith, loading: hadithLoading, isTransitioning: hadithTransitioning } = useHadith({
     enabled: settings.hadith.enabled,
@@ -41,17 +48,6 @@ export default function App() {
     pinnedHadith: settings.hadith.pinnedHadith,
   });
 
-  // Auto-advance date at midnight (check once per minute)
-  useEffect(() => {
-    const id = setInterval(() => {
-      const today = new Date().toDateString();
-      if (date.toDateString() !== today) {
-        setDate(new Date());
-      }
-    }, 60_000);
-    return () => clearInterval(id);
-  }, [date]);
-
   const tomorrow = useMemo(() => {
     const d = new Date(date);
     d.setDate(d.getDate() + 1);
@@ -60,7 +56,6 @@ export default function App() {
 
   // Calculated on this device: no network, any date. Otherwise AlAdhan, cached by month.
   const onDevice = settings.calculationSource === 'device';
-  const timeZone = deviceTimeZone();
   const inputsKey = inputs ? `${inputs.lat}|${inputs.lng}|${inputs.methodId}|${inputs.asrMethod}` : '';
   const deviceDays = useMemo(
     () => (onDevice && inputs ? { today: calculateDay(date, inputs, timeZone), tomorrow: calculateDay(tomorrow, inputs, timeZone) } : null),
@@ -117,7 +112,7 @@ export default function App() {
   // A holiday arrives a day earlier where the month began a day earlier.
   const holiday = nextHoliday && { ...nextHoliday, daysUntil: nextHoliday.daysUntil - settings.hijriOffset };
 
-  const timeOfDay = getTimeOfDay(data?.timings ?? null);
+  const timeOfDay = getTimeOfDay(data?.timings ?? null, now);
   const bgClass = BACKGROUNDS[timeOfDay];
   const loadingScreenDark = ['night', 'dawn', 'sunset', 'evening'].includes(timeOfDay);
 

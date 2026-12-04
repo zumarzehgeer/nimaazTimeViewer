@@ -254,7 +254,7 @@ test('an account can be deleted with its password, removing every document it ow
   }
 })
 
-test('on-device calculation shows correct times with the prayer-time service unreachable', async ({ browser }) => {
+test("on-device calculation shows the mosque's times with the prayer-time service unreachable, whatever the screen's time zone", async ({ browser }) => {
   const { calculateDay } = await import('../src/lib/calculate.ts')
   const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `device-${Date.now()}`)
   const auth = getAuth(app)
@@ -264,12 +264,12 @@ test('on-device calculation shows correct times with the prayer-time service unr
   const email = `device-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
   const location = { label: 'Srinagar', lat: 34.08, lng: 74.8 }
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Device mosque', location, methodId: 1, calculationSource: 'device' })
+  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Device mosque', location, methodId: 1, calculationSource: 'device', timeZone: 'Asia/Kolkata' })
   await terminate(db)
   await deleteApp(app)
 
-  // A screen in Srinagar whose browser cannot reach AlAdhan at all.
-  const context = await browser.newContext({ timezoneId: 'Asia/Kolkata' })
+  // A screen set to New York time showing a Srinagar mosque, whose browser cannot reach AlAdhan at all.
+  const context = await browser.newContext({ timezoneId: 'America/New_York' })
   const aladhan: string[] = []
   await providers(context)
   await context.route('https://api.aladhan.com/**', (route) => {
