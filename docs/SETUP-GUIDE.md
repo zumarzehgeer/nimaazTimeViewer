@@ -44,9 +44,10 @@ Compare every prayer, including Sunrise, with your printed timetable for at leas
 ## 3. Set the iqamah and Jumu'ah times
 
 - **Prayers → Iqamah Offsets**: minutes between adhan and iqamah for each prayer, for example 15 for Fajr.
-- **Prayers → Jumu'ah**: the Friday adhan time (left empty, it uses Dhuhr) and the minutes until iqamah. On Fridays the display shows Jumu'ah in place of Dhuhr.
+- **Prayers → Jumu'ah**: the Friday adhan time (left empty, it uses Dhuhr) and the minutes until iqamah. On Fridays the display shows Jumu'ah in place of Dhuhr. If your mosque holds more than one jamaat, choose **Add another Jumu'ah** (up to three more) and set each adhan and iqamah; the display numbers them by time.
 - **Prayers → Scheduled Iqamah Changes**: when an iqamah time changes from a date (for example in a new season), schedule it in advance. From that day it replaces the usual iqamah, and the display announces it during the week before.
 - **Prayers → Ramadan**: during Ramadan the display shows when sehri ends, iftar (Maghrib) and taraweeh, with a countdown to the next of sehri or iftar. It starts on its own from the Hijri date (including your Hijri offset), from Maghrib on the evening before the first fast. Set how many minutes before Fajr sehri ends, and a taraweeh time or the minutes after the Isha iqamah. Choose **Always** to check how it looks before Ramadan.
+- **Prayers → Full-Screen Prayer Messages** (off until you turn it on): at each adhan the screen shows the prayer's name, then counts down to the iqamah, then asks people to silence their phones. You choose how many minutes the first and last messages stay. **Show prayer times** puts the message away until the next prayer.
 
 ## 4. Add announcements (optional)
 
@@ -54,15 +55,21 @@ Compare every prayer, including Sunrise, with your printed timetable for at leas
 
 **Notices → Eid Prayer**: add the Eid date and each jamaat time (up to six), with an optional note such as where it is held. The display shows them from the number of days before you choose (7 by default) until the end of Eid day. Remember to press **Save Settings**.
 
+**Notices → Scheduled and Janazah Notices**: add an announcement with a first and last day, so it starts and stops on its own. A **Janazah notice** shows prominently with the time and place until an hour after the prayer. Publish a name only with the family's agreement.
+
+**Notices → Pictures**: add up to five pictures, such as a poster, each with an optional caption and last day. They take turns with the hadith. Pictures are saved as soon as you add or remove them. Do not upload pictures of people without their permission.
+
 ## 5. Hadith (optional)
 
 **Hadith** can show a rotating hadith. It needs a free API key from [hadithapi.com](https://hadithapi.com). Choose the collections you want, or pin one hadith.
 
 ## Keep a copy of your settings
 
-When everything is set up, open **Settings → Account → Backup → Download backup** and keep the file somewhere safe, such as a committee member's phone. To bring settings back, choose **Restore from file**, check them, then press **Save Settings**. The screen also keeps a few daily copies of recent settings until you sign out. The hadith API key is not in the file.
+When everything is set up, open **Settings → Account → Backup → Download backup** and keep the file somewhere safe, such as a committee member's phone. To bring settings back, choose **Restore from file**, check them, then press **Save Settings**. The screen also keeps a few daily copies of recent settings until you sign out. Pictures and the hadith API key are not in the file.
 
 ## 6. Prepare the screen
+
+- **Urdu (draft)**: **Settings → General → Language on This Screen** shows this screen in Urdu, right to left. The sign-in screen has the same switch. The translation is still being checked by readers, so please send corrections as feedback.
 
 - Check that the screen's **clock** is correct, with automatic date and time turned on. A yellow bar appears at the top when the clock is more than two minutes off. If you set the mosque time zone (step 2), the screen's own time zone does not matter.
 - Open the app in the browser and sign in. The screen stays signed in.
