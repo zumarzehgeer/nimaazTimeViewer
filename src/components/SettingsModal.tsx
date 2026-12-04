@@ -18,6 +18,7 @@ import { ExtraJumuah } from './ExtraJumuah'
 import { AlertSettingsFields } from './AlertSettingsFields'
 import { NoticeSchedule } from './NoticeSchedule'
 import { PictureManager } from './PictureManager'
+import { ScreenStatus } from './ScreenStatus'
 import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../lib/ramadan'
 import { wallClock } from '../lib/time'
 import { THEME_MODE_LABELS, type ThemeMode } from '../lib/theme'
@@ -891,6 +892,11 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {/* ── Account ── */}
             {activeTab === 'account' && (
               <>
+              {accountUid && (
+                <SectionCard title={t('Mosque Screens')} isDark={d}>
+                  <ScreenStatus uid={accountUid} inputCls={inputCls} rowBg={rowBg} mutedText={mutedText} />
+                </SectionCard>
+              )}
               {accountUid && (
                 <SectionCard title={t('Backup')} isDark={d}>
                   <SettingsBackup uid={accountUid} settings={settings} onRestore={setDraft} mutedText={mutedText} rowBg={rowBg} />

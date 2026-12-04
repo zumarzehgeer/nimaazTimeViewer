@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocsFromServer, onSnapshot, setDoc, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocsFromServer, onSnapshot, setDoc, writeBatch, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { MosqueSettings, UserProfile } from '../types'
 import { upgradeSettings, withoutUndefined } from './settings'
@@ -6,6 +6,7 @@ import { verifyLaterKey } from './snooze'
 import { PRIVACY_VERSION, privacySeenKey } from './privacyVersion'
 import { backupsKey } from './backup'
 import { cleanPicture, type Picture } from './pictures'
+import { cleanScreen, thisScreenKey, type Screen, type ThisScreen } from './screens'
 
 // The only module that knows where an account's settings live.
 const configRef = (uid: string) => doc(db, 'users', uid, 'config', 'mosque')
@@ -33,6 +34,7 @@ export function clearLocalSettings(uid: string | null, { legacy = false } = {}) 
       localStorage.removeItem(verifyLaterKey(uid))
       localStorage.removeItem(privacySeenKey(uid))
       localStorage.removeItem(backupsKey(uid))
+      localStorage.removeItem(thisScreenKey(uid))
     }
     if (legacy) localStorage.removeItem(LEGACY_LOCAL_KEY)
   } catch { /* nothing to clear */ }
@@ -71,9 +73,9 @@ export function cachedMonthKeys(now = new Date()) {
  * listed: the security rules check each month's ID, so they refuse a collection query.
  */
 export async function deleteAccountData(uid: string) {
-  const pictures = await getDocsFromServer(picturesRef(uid))
+  const [pictures, screens] = await Promise.all([getDocsFromServer(picturesRef(uid)), getDocsFromServer(screensRef(uid))])
   const batch = writeBatch(db)
-  for (const picture of pictures.docs) batch.delete(picture.ref)
+  for (const stored of [...pictures.docs, ...screens.docs]) batch.delete(stored.ref)
   for (const key of cachedMonthKeys()) batch.delete(doc(db, 'users', uid, 'prayerCache', key))
   batch.delete(configRef(uid))
   batch.delete(profileRef(uid))
@@ -81,6 +83,23 @@ export async function deleteAccountData(uid: string) {
 }
 
 const picturesRef = (uid: string) => collection(db, 'users', uid, 'media')
+const screensRef = (uid: string) => collection(db, 'users', uid, 'screens')
+
+/** Records that a mosque screen is running now, by the server's clock. */
+export function reportScreen(uid: string, screen: ThisScreen) {
+  return setDoc(doc(screensRef(uid), screen.id), { name: screen.name, lastSeen: serverTimestamp() })
+}
+
+export function removeScreen(uid: string, id: string) {
+  return deleteDoc(doc(screensRef(uid), id))
+}
+
+export function watchScreens(uid: string, onChange: (screens: Screen[]) => void, onError: (err: Error) => void) {
+  return onSnapshot(screensRef(uid), (snapshot) => {
+    // A report still on its way has no server time yet; the estimate shows it as just seen.
+    onChange(snapshot.docs.map((d) => cleanScreen(d.id, d.data({ serverTimestamps: 'estimate' }))).filter((s): s is Screen => s !== null).sort((a, b) => a.name.localeCompare(b.name)))
+  }, onError)
+}
 
 export function watchPictures(uid: string, onChange: (pictures: Picture[]) => void, onError: (err: Error) => void) {
   return onSnapshot(picturesRef(uid), (snapshot) => {

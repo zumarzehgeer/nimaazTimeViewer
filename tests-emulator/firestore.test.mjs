@@ -2,7 +2,7 @@ import { before, after, beforeEach, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing'
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, getDocs, collection } from 'firebase/firestore'
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, getDocs, collection, serverTimestamp } from 'firebase/firestore'
 
 let env
 before(async () => {
@@ -85,5 +85,18 @@ test('owners can list, add and remove their own small pictures only', async () =
   const other = env.authenticatedContext('other').firestore()
   await assertFails(getDocs(collection(other, 'users/owner/media')))
   await assertFails(deleteDoc(doc(other, 'users/owner/media/one')))
+  await assertSucceeds(deleteDoc(ref))
+})
+
+test('a screen report carries only a short name and the server time, and only its owner sees it', async () => {
+  const db = env.authenticatedContext('owner').firestore()
+  const ref = doc(db, 'users/owner/screens/one')
+  await assertSucceeds(setDoc(ref, { name: 'Hall', lastSeen: serverTimestamp() }))
+  await assertSucceeds(getDocs(collection(db, 'users/owner/screens')))
+  await assertFails(setDoc(ref, { name: 'Hall', lastSeen: new Date(0) }))
+  await assertFails(setDoc(ref, { name: 'x'.repeat(41), lastSeen: serverTimestamp() }))
+  await assertFails(setDoc(ref, { name: 'Hall', lastSeen: serverTimestamp(), extra: true }))
+  const other = env.authenticatedContext('other').firestore()
+  await assertFails(getDocs(collection(other, 'users/owner/screens')))
   await assertSucceeds(deleteDoc(ref))
 })

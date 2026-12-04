@@ -20,6 +20,12 @@ service cloud.firestore {
       allow create, update: if owns(uid) && request.resource.data.image is string
         && request.resource.data.image.size() <= 350000;
     }
+    match /users/{uid}/screens/{screen} {
+      allow read, delete: if owns(uid);
+      allow create, update: if owns(uid) && request.resource.data.keys().hasOnly(['name', 'lastSeen'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.lastSeen == request.time;
+    }
     // All other paths are denied, including sibling configuration documents.
   }
 }
