@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPrayerList } from '../src/lib/prayers.ts'
-import { setAdjustment, upgradeSettings } from '../src/lib/settings.ts'
+import { buildPrayerList } from '../src/prayer-times/prayers.ts'
+import { setAdjustment, upgradeSettings } from '../src/settings/settings.ts'
 import { createDemoSettings, demoSchedule } from '../src/demo/fixtures.ts'
 
 const entry = (settings: ReturnType<typeof createDemoSettings>, key: string) => buildPrayerList(demoSchedule, settings).find((p) => p.key === key)!

@@ -1,0 +1,80 @@
+import { useState, useCallback, useEffect, useRef } from 'react'
+import type { MosqueSettings } from '../types'
+import { newAccountSettings } from './settings'
+import { readLocalSettings, saveSettings, watchSettings, writeLocalSettings } from '../cloud/accountStore'
+
+/**
+ * loading: nothing known yet; never shown as real settings, so setup cannot overwrite them.
+ * missing: the server confirmed this account has no settings.
+ */
+export type SettingsStatus = 'loading' | 'ready' | 'missing' | 'error'
+
+interface State { uid: string | null; settings: MosqueSettings; status: SettingsStatus }
+
+function initialState(uid: string | null): State {
+  const local = uid ? readLocalSettings(uid) : null
+  return local ? { uid, settings: local, status: 'ready' } : { uid, settings: newAccountSettings(), status: 'loading' }
+}
+
+export function useSettings(uid: string | null = null) {
+  const [state, setState] = useState(() => initialState(uid))
+  const pending = useRef<{ uid: string; settings: MosqueSettings; timer: ReturnType<typeof setTimeout> } | null>(null)
+
+  // A new account must never render the previous account's in-memory settings.
+  const current = state.uid === uid ? state : initialState(uid)
+
+  useEffect(() => {
+    setState(initialState(uid))
+    if (!uid) return
+    const unsubscribe = watchSettings(uid, (stored) => {
+      if (pending.current?.uid === uid) return // a local edit is about to replace this
+      if (stored.exists) {
+        setState({ uid, settings: stored.settings, status: 'ready' })
+        writeLocalSettings(uid, stored.settings)
+      } else if (stored.confirmed) {
+        setState((prev) => (prev.uid === uid && prev.status === 'ready' ? prev : { uid, settings: newAccountSettings(), status: 'missing' }))
+      }
+    }, (err) => {
+      console.error('Could not load account settings', err)
+      setState((prev) => (prev.uid === uid && prev.status === 'ready' ? prev : { uid, settings: newAccountSettings(), status: 'error' }))
+    })
+    return () => {
+      unsubscribe()
+      if (pending.current) clearTimeout(pending.current.timer)
+      pending.current = null
+    }
+  }, [uid])
+
+  const setSettings = useCallback(
+    (updater: MosqueSettings | ((prev: MosqueSettings) => MosqueSettings)) => {
+      if (!uid) return
+      const next = typeof updater === 'function' ? updater(current.settings) : updater
+      setState({ uid, settings: next, status: 'ready' })
+      writeLocalSettings(uid, next)
+      if (pending.current) clearTimeout(pending.current.timer)
+      const timer = setTimeout(() => {
+        pending.current = null
+        saveSettings(uid, next)
+      }, 500)
+      pending.current = { uid, settings: next, timer }
+    },
+    [uid, current.settings],
+  )
+
+  /** Sends a waiting save now, for example before signing out. */
+  const flush = useCallback(() => {
+    const waiting = pending.current
+    if (!waiting) return
+    clearTimeout(waiting.timer)
+    pending.current = null
+    saveSettings(waiting.uid, waiting.settings)
+  }, [])
+
+  // Closing or reloading the page must not drop an edit that is still waiting.
+  useEffect(() => {
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [flush])
+
+  return { settings: current.settings, status: current.status, setSettings, flush }
+}

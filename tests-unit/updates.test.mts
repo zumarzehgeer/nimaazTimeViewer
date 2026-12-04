@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { isQuietMoment } from '../src/lib/updates.ts'
+import { isQuietMoment } from '../src/shared/updates.ts'
 
 const prayers = [
   { key: 'Fajr', name: 'Fajr', time: '05:30', iqamahTime: '05:50' },

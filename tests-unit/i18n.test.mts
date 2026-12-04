@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import ts from 'typescript'
 import { ur } from '../src/i18n/ur.ts'
 import { translate } from '../src/i18n/index.ts'
-import { ASR_METHOD_LABELS, SCHOOL_PRESETS } from '../src/lib/settings.ts'
-import { THEME_MODE_LABELS } from '../src/lib/theme.ts'
+import { ASR_METHOD_LABELS, SCHOOL_PRESETS } from '../src/settings/settings.ts'
+import { THEME_MODE_LABELS } from '../src/display/theme.ts'
 
 const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
   .flatMap((entry) => entry.isDirectory() ? sources(join(dir, entry.name)) : /\.tsx?$/.test(entry.name) ? [join(dir, entry.name)] : [])

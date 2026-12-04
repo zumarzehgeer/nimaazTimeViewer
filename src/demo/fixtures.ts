@@ -1,6 +1,6 @@
 import { DEFAULT_SETTINGS } from '../types/index.ts'
 import type { MosqueSettings } from '../types/index.ts'
-import type { PrayerTimesResult } from '../services/aladhan.ts'
+import type { PrayerTimesResult } from '../prayer-times/aladhan.ts'
 
 export function createDemoSettings(): MosqueSettings {
   return {

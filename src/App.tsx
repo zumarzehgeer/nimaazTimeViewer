@@ -1,44 +1,44 @@
 import { useState, useEffect, useMemo } from 'react';
-import { MosqueDisplay } from './components/MosqueDisplay';
-import { SettingsModal } from './components/SettingsModal';
-import { SetupWizard } from './components/SetupWizard';
-import { LocationPicker } from './components/LocationPicker';
-import { AuthScreen } from './components/AuthScreen';
-import { usePrayerTimes } from './hooks/usePrayerTimes';
-import { useCountdown } from './hooks/useCountdown';
-import { useClock } from './hooks/useClock';
-import { useSettings } from './hooks/useSettings';
-import { useAuth } from './hooks/useAuth';
-import { useEmailVerification } from './hooks/useEmailVerification';
-import { AccountNotices } from './components/AccountNotices';
-import { VerifyEmailPrompt } from './components/VerifyEmailPrompt';
-import { PrivacyNoticePrompt } from './components/PrivacyNoticePrompt';
-import { usePrivacyNotice } from './hooks/usePrivacyNotice';
-import { rememberSettings } from './lib/backup';
-import { usePrayerCache } from './hooks/usePrayerCache';
-import { useNextHijriHoliday } from './hooks/useNextHijriHoliday';
-import { useHadith } from './hooks/useHadith';
-import { getTimeOfDay, BACKGROUNDS } from './hooks/useBackground';
+import { MosqueDisplay } from './display/MosqueDisplay';
+import { SettingsModal } from './settings/SettingsModal';
+import { SetupWizard } from './settings/SetupWizard';
+import { LocationPicker } from './settings/LocationPicker';
+import { AuthScreen } from './account/AuthScreen';
+import { usePrayerTimes } from './prayer-times/usePrayerTimes';
+import { getCountdown } from './prayer-times/countdown';
+import { useClock } from './display/useClock';
+import { useSettings } from './settings/useSettings';
+import { useAuth } from './account/useAuth';
+import { useEmailVerification } from './account/useEmailVerification';
+import { AccountNotices } from './account/AccountNotices';
+import { VerifyEmailPrompt } from './account/VerifyEmailPrompt';
+import { PrivacyNoticePrompt } from './account/PrivacyNoticePrompt';
+import { usePrivacyNotice } from './account/usePrivacyNotice';
+import { rememberSettings } from './settings/backup';
+import { usePrayerCache } from './prayer-times/usePrayerCache';
+import { useNextHijriHoliday } from './prayer-times/useNextHijriHoliday';
+import { useHadith } from './display/useHadith';
+import { getTimeOfDay, BACKGROUNDS } from './display/useBackground';
 import type { LocationState, MosqueSettings } from './types';
-import { buildPrayerList, filterCongregational, upcomingIqamahNotices } from './lib/prayers';
-import { ramadanDisplay } from './lib/ramadan';
-import { RamadanPanel } from './components/RamadanPanel';
-import { EidBanner } from './components/EidBanner';
-import { JanazahBanner } from './components/JanazahBanner';
-import { activeNotices } from './lib/notices';
-import { prayerAlert } from './lib/alerts';
-import { usePictures } from './hooks/usePictures';
-import { forgetThisScreen, useScreenHeartbeat } from './hooks/useScreenHeartbeat';
-import { activePictures, currentPicture } from './lib/pictures';
-import { PictureSlide } from './components/PictureSlide';
-import { PrayerAlertScreen } from './components/PrayerAlertScreen';
-import { activeEidAnnouncements } from './lib/eid';
-import { calculationInputs } from './lib/settings';
-import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
-import { millisecondsUntil, wallClock } from './lib/time';
-import { isQuietMoment } from './lib/updates';
-import { useUpdateReady } from './hooks/useUpdateReady';
-import { isNightTime, LAST_THEME_KEY, readThemeMode, saveThemeMode, type ThemeMode } from './lib/theme';
+import { buildPrayerList, filterCongregational, upcomingIqamahNotices } from './prayer-times/prayers';
+import { ramadanDisplay } from './announcements/ramadan';
+import { RamadanPanel } from './announcements/RamadanPanel';
+import { EidBanner } from './announcements/EidBanner';
+import { JanazahBanner } from './announcements/JanazahBanner';
+import { activeNotices } from './announcements/notices';
+import { prayerAlert } from './display/alerts';
+import { usePictures } from './announcements/usePictures';
+import { forgetThisScreen, useScreenHeartbeat } from './screens/useScreenHeartbeat';
+import { activePictures, currentPicture } from './announcements/pictures';
+import { PictureSlide } from './announcements/PictureSlide';
+import { PrayerAlertScreen } from './display/PrayerAlertScreen';
+import { activeEidAnnouncements } from './announcements/eid';
+import { calculationInputs } from './settings/settings';
+import { calculateDay, deviceTimeZone, hijriWithOffset } from './prayer-times/calculate';
+import { millisecondsUntil, wallClock } from './prayer-times/time';
+import { isQuietMoment } from './shared/updates';
+import { useUpdateReady } from './shared/useUpdateReady';
+import { isNightTime, LAST_THEME_KEY, readThemeMode, saveThemeMode, type ThemeMode } from './display/theme';
 import { t } from './i18n'
 
 export default function App() {
@@ -113,7 +113,7 @@ export default function App() {
   const tomorrowPrayers = tomorrowData ? buildPrayerList(tomorrowData, settings, tomorrow) : [];
   const tomorrowCongregationalPrayers = filterCongregational(tomorrowPrayers, tomorrowIsFriday);
 
-  const { nextPrayer, countdown, isTomorrow } = useCountdown(congregationalPrayers, date, now, tomorrowCongregationalPrayers, tomorrow, until);
+  const { nextPrayer, countdown, isTomorrow } = getCountdown(congregationalPrayers, date, now, tomorrowCongregationalPrayers, tomorrow, until);
 
   // Keep a daily copy of changed settings on this screen, for Settings > Account > Backup.
   useEffect(() => {

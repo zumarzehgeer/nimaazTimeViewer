@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildReport, createReporter, MAX_REPORTS, scrub } from '../src/lib/errorReport.ts'
+import { buildReport, createReporter, MAX_REPORTS, scrub } from '../src/shared/errorReport.ts'
 import worker from '../worker/index.js'
 
 test('reports carry no emails, query strings, keys or account ids', () => {

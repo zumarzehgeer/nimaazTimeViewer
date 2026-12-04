@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { qrPath, upiPaymentLink } from '../src/lib/support.ts'
+import { qrPath, upiPaymentLink } from '../src/shared/support.ts'
 
 test('the UPI link has no amount, so the payer chooses', () => {
   const link = upiPaymentLink('example@upi', 'Example Developer')

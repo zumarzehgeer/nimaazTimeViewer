@@ -140,43 +140,20 @@ The new address is a separate browser origin: users sign in again, and installed
 
 ## Code tour
 
-| Entry point | Responsibility |
+The source is grouped by feature. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes each folder, the rules between them and where to make common changes; [GLOSSARY.md](GLOSSARY.md) explains the words the code uses.
+
+| Folder | What is in it |
 |---|---|
-| `src/App.tsx` | Auth/setup/display states, schedule composition and theme coordination |
-| `src/demo/DemoApp.tsx` | Isolated synthetic demonstration and in-memory display controls |
-| `src/lib/prayers.ts`, `src/lib/countdown.ts` | Prayer list (adjustments, manual times, iqamah offsets, scheduled changes) and next-adhan calculation |
-| `src/components/MosqueDisplay.tsx` | Main display composition |
-| `src/components/SettingsModal.tsx` | Display and schedule configuration |
-| `src/components/AuthScreen.tsx` | Email/password account flows |
-| `src/components/DeleteAccount.tsx`, `src/hooks/useAuth.ts` | Password-confirmed account deletion |
-| `src/pages/LegalPage.tsx`, `src/lib/links.ts` | Privacy and terms pages, chosen by path in `src/main.tsx` without loading Firebase |
-| `src/hooks/useCountdown.ts` | Next-prayer selection and countdown |
-| `src/lib/settings.ts` | Settings rules: defaults, upgrades of stored settings, school presets, calculation inputs |
-| `src/lib/accountStore.ts`, `src/hooks/useSettings.ts` | Where settings are stored, loading state and debounced cloud saves |
-| `src/components/LocationPicker.tsx` | Location search on request and device location |
-| `src/hooks/usePrayerCache.ts` | Monthly calendar caching and refresh/fallback behavior |
-| `src/services/aladhan.ts` | Prayer calendars and Hijri-related requests |
-| `src/lib/calculate.ts` | On-device prayer times and Umm al-Qura Hijri dates, set up to match AlAdhan |
-| `src/lib/time.ts` | The mosque's wall clock in its time zone |
-| `src/lib/ramadan.ts`, `src/components/RamadanPanel.tsx` | When Ramadan times show, sehri/iftar/taraweeh and the countdown |
-| `src/lib/eid.ts`, `src/components/EidSchedule.tsx`, `src/components/EidBanner.tsx` | Eid prayer announcements: rules, editor and display |
-| `src/lib/clock.ts`, `src/components/ClockWarning.tsx` | Device clock check against `/api/time` |
-| `src/lib/updates.ts`, `src/hooks/useUpdateReady.ts` | Hourly update checks and choosing a quiet moment to reload |
-| `src/hooks/useEmailVerification.ts`, `src/hooks/usePrivacyNotice.ts`, `src/lib/privacyVersion.ts` | Account prompts: email verification and the updated privacy notice |
-| `src/lib/backup.ts`, `src/components/SettingsBackup.tsx` | Backup files, daily copies and restore |
-| `src/lib/notices.ts`, `src/components/NoticeSchedule.tsx`, `src/components/JanazahBanner.tsx` | Scheduled and janazah notices |
-| `src/lib/alerts.ts`, `src/components/PrayerAlertScreen.tsx` | Full-screen messages around each prayer |
-| `src/lib/pictures.ts`, `src/lib/pictureFile.ts`, `src/components/PictureManager.tsx` | Picture announcements: limits, resizing and editor |
-| `src/components/SetupWizard.tsx` | First-run setup steps |
-| `src/lib/screens.ts`, `src/hooks/useScreenHeartbeat.ts`, `src/components/ScreenStatus.tsx` | Mosque screens reporting in, and their status |
-| `src/i18n/` | Interface languages: English text is the key, `ur.ts` holds the Urdu; a unit test fails on a missing entry |
-| `src/components/ErrorBoundary.tsx`, `src/errorReporting.ts`, `src/lib/errorReport.ts` | Recovery from a failed screen and scrubbed error reports |
-| `src/lib/appCheck.ts` | Optional Firebase App Check |
-| `src/lib/theme.ts`, `src/hooks/useWakeLock.ts`, `src/components/FullscreenButton.tsx` | Theme mode, screen wake lock and full screen |
-| `src/services/geocoding.ts` | Nominatim lookups, cached and limited to one request per second |
-| `src/services/hadith.ts` | Hadith selection and proxy requests |
-| `src/firebase.ts` | Firebase initialization and persistent multi-tab cache |
-| `vite.config.ts`, `worker/index.js`, `api/hadith.js`, `api/time.js`, `api/errors.js` | PWA caching, the hadith proxy, server time and error log on Cloudflare and Vercel |
+| `src/prayer-times/` | Calculating and fetching prayer times, the prayer list, the countdown and the mosque's clock |
+| `src/display/` | The mosque screen |
+| `src/announcements/` | Notices, janazah, Eid, Ramadan and pictures |
+| `src/settings/` | Settings rules, the Settings window, the setup wizard and backups |
+| `src/account/` | Sign-in, sign-up, verification, privacy prompts and account deletion |
+| `src/screens/` | Screen status ("last seen") |
+| `src/cloud/` | Everything that talks to Firestore |
+| `src/shared/` | Small pieces used across features |
+| `src/legal/`, `src/demo/`, `src/i18n/`, `src/types/` | Legal pages, the guest demo, languages and shared types |
+| `worker/`, `api/` | The server routes on Cloudflare and Vercel |
 
 ### Data flow and storage
 
@@ -211,7 +188,7 @@ The build performs TypeScript checking and creates `dist/`. Preview serves the s
 
 `tests-unit/calculate.test.mts` compares the on-device times with AlAdhan's published calendars in `tests-unit/fixtures/aladhan-reference.json`: a full 2027 year for Srinagar (Karachi method, standard and Hanafi Asr) and one or two months each for MWL, ISNA, Umm al-Qura (including Ramadan), Egyptian, Tehran, Lisbon, Jordan and Moonsighting. Every time is within one minute of AlAdhan, and the Hijri dates are identical. Refresh the reference with `node scripts/fetch-aladhan-reference.mjs`.
 
-To match AlAdhan rather than adhan's own defaults, `src/lib/calculate.ts`:
+To match AlAdhan rather than adhan's own defaults, `src/prayer-times/calculate.ts`:
 
 - uses AlAdhan's method angles, without adhan's extra minutes (adhan adds one to Dhuhr for Karachi, for example), and AlAdhan's Lisbon and Jordan Maghrib offsets;
 - chooses the automatic method the way AlAdhan does, by the nearest method reference location;
@@ -223,7 +200,7 @@ Remaining one-minute differences come from rounding and the two libraries' astro
 ## Security
 
 - Pages are served with a content security policy and related headers from `public/_headers` (repeated in `vercel.json`). A new outside service must be added there, or the browser will block it; browser tests run under the same policy.
-- The app uses email and password sign-in only. Adding pop-up or redirect sign-in needs `getAuth` or a resolver in `src/firebase.ts`.
+- The app uses email and password sign-in only. Adding pop-up or redirect sign-in needs `getAuth` or a resolver in `src/cloud/firebase.ts`.
 - Signing out removes the browser's offline copy of the account's documents, once queued changes have been sent.
 
 ## Current limitations

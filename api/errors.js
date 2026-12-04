@@ -1,4 +1,4 @@
-// Writes an anonymous error report from the app to the server log (see src/lib/errorReport.ts).
+// Writes an anonymous error report from the app to the server log (see src/shared/errorReport.ts).
 export default function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')

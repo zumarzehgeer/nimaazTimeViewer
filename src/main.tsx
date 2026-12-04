@@ -1,12 +1,12 @@
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import { legalPageFor } from './lib/links'
-import { ClockWarning } from './components/ClockWarning'
-import { ErrorBoundary } from './components/ErrorBoundary'
+import { legalPageFor } from './shared/links'
+import { ClockWarning } from './display/ClockWarning'
+import { ErrorBoundary } from './shared/ErrorBoundary'
 import { applyDocumentLanguage, t } from './i18n'
-import { watchForErrors } from './errorReporting'
-import { markUpdateReady, UPDATE_CHECK_MS } from './lib/updates'
+import { watchForErrors } from './shared/errorReporting'
+import { markUpdateReady, UPDATE_CHECK_MS } from './shared/updates'
 // Set only on a retired host (see README): send visitors to the new address.
 const movedTo = import.meta.env.VITE_MOVED_TO
 if (movedTo) {
@@ -15,7 +15,7 @@ if (movedTo) {
 // Choose before importing the account application: demo mode never initializes Firebase.
 const isDemo = new URLSearchParams(window.location.search).get('demo') === '1'
 const legalPage = legalPageFor(window.location.pathname)
-const LegalPage = lazy(() => import('./pages/LegalPage'))
+const LegalPage = lazy(() => import('./legal/LegalPage'))
 const App = isDemo
   ? lazy(() => import('./demo/DemoApp'))
   : lazy(() => import('./App'))

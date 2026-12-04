@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { hijriDate, hijriWithOffset } from '../src/lib/calculate.ts'
-import { upgradeSettings } from '../src/lib/settings.ts'
+import { hijriDate, hijriWithOffset } from '../src/prayer-times/calculate.ts'
+import { upgradeSettings } from '../src/settings/settings.ts'
 
 test('no offset shows the Umm al-Qura date', () => {
   assert.deepEqual(hijriWithOffset(new Date(2027, 0, 1), 0), hijriDate(new Date(2027, 0, 1)))

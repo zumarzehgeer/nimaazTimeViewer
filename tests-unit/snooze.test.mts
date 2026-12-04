@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { isSnoozed, SNOOZE_MS } from '../src/lib/snooze.ts'
+import { isSnoozed, SNOOZE_MS } from '../src/account/snooze.ts'
 
 test('"Later" lasts a week, and not longer when the clock moves back', () => {
   const now = 1_800_000_000_000

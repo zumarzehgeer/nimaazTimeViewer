@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { clockProblem, describeClockProblem, serverOffset } from '../src/lib/clock.ts'
+import { clockProblem, describeClockProblem, serverOffset } from '../src/display/clock.ts'
 
 test('the offset takes the server reading as halfway through the request', () => {
   assert.equal(serverOffset(10_000, 1_000, 3_000), 8_000)
