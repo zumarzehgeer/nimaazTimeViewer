@@ -27,7 +27,6 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 - Optional full-screen messages at the adhan, a countdown to the iqamah and a reminder to silence phones.
 - A setup wizard for new accounts (mosque, today's times, iqamah, screen), re-runnable from Settings, and Settings laid out for small phones.
 - Screen status: a device marked as the mosque screen reports every 15 minutes, and Settings → Account shows which screens are online.
-- Built but off until Firestore rules are deployed: [signing a TV in from a phone](docs/TV-PAIRING.md) and [several managers per mosque](docs/MANAGERS.md).
 - A draft Urdu interface with right-to-left layout, chosen per screen; `?demo=1&lang=ur` previews it. It has not been approved by a native reader.
 - Mosque name, announcements, Hijri date/holiday information and optional rotating hadith content.
 - Ramadan mode (Settings → Prayers → Ramadan): sehri end, iftar and taraweeh with a countdown, shown automatically during Ramadan by the Hijri date, from Maghrib on the eve of the first fast.
@@ -115,8 +114,6 @@ Optional, off when unset:
 | `VITE_SUPPORT_NAME` | Optional payee name in that UPI request. |
 | `VITE_RECAPTCHA_SITE_KEY` | Turns on Firebase App Check with that reCAPTCHA Enterprise key, and adds it to the privacy notice. Follow [docs/APP-CHECK.md](docs/APP-CHECK.md), which also covers a separate development project. |
 | `VITE_ERROR_REPORTS` | `true` sends anonymous error reports (message, code location and page path, with emails, keys and account ids removed) to `/api/errors`, which writes them to the Cloudflare Worker log, and says so on the privacy notice. |
-| `VITE_TV_PAIRING` | `true` adds "Sign in with a phone" to the sign-in screen. Needs Firestore rules deployed first, and has a risk to understand: [docs/TV-PAIRING.md](docs/TV-PAIRING.md). |
-| `VITE_MANAGERS` | `true` lets an owner list other accounts that may manage the mosque. Needs Firestore rules deployed first: [docs/MANAGERS.md](docs/MANAGERS.md). |
 | `VITE_CF_ANALYTICS_TOKEN` | Site token from Cloudflare Web Analytics (no cookies). Adds the beacon to `index.html` at build time and a "Visit statistics" section to the privacy notice. Unset, no analytics. |
 
 Missing `VITE_FIREBASE_API_KEY` causes the application to stop at runtime with a configuration message. A successful build alone does not validate Firebase configuration, sign-in or database access.
@@ -172,8 +169,6 @@ The new address is a separate browser origin: users sign in again, and installed
 | `src/lib/pictures.ts`, `src/lib/pictureFile.ts`, `src/components/PictureManager.tsx` | Picture announcements: limits, resizing and editor |
 | `src/components/SetupWizard.tsx` | First-run setup steps |
 | `src/lib/screens.ts`, `src/hooks/useScreenHeartbeat.ts`, `src/components/ScreenStatus.tsx` | Mosque screens reporting in, and their status |
-| `src/lib/pairing.ts`, `src/components/PairWithPhone.tsx`, `src/components/PairApproval.tsx` | Signing a TV in from a phone |
-| `src/lib/managers.ts`, `src/hooks/useManagedMosque.ts`, `src/components/ManagersSettings.tsx` | Several managers per mosque |
 | `src/i18n/` | Interface languages: English text is the key, `ur.ts` holds the Urdu; a unit test fails on a missing entry |
 | `src/components/ErrorBoundary.tsx`, `src/errorReporting.ts`, `src/lib/errorReport.ts` | Recovery from a failed screen and scrubbed error reports |
 | `src/lib/appCheck.ts` | Optional Firebase App Check |
@@ -195,8 +190,6 @@ users/{uid}/config/mosque
 users/{uid}/prayerCache/{YYYY-MM}
 users/{uid}/media/{pictureId}
 users/{uid}/screens/{screenId}
-users/{uid}/managers/{email}     (only with VITE_MANAGERS)
-pairings/{random id}             (only with VITE_TV_PAIRING, a few minutes)
 ```
 
 The browser also stores settings and their daily copies, the screen's theme and language choices, its screen name if marked as a mosque screen, dismissed prompts and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.

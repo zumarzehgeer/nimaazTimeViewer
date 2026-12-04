@@ -22,4 +22,7 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
 ### Optional, off unless configured
-- Signing a TV in from a phone, several managers per mosque, a support dialog, web analytics, error reports and Firebase App Check.
+- A support dialog, web analytics, error reports and Firebase App Check.
+
+### Removed
+- Signing a TV in from a phone and several managers per mosque. Both had been built but never switched on.
