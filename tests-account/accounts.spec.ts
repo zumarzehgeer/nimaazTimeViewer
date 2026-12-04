@@ -657,3 +657,27 @@ test('a picture added in Settings shows on the display, survives offline and can
   await expect(shown).toHaveCount(0)
   await expect.poll(async () => (await stored()).length).toBe(0)
 })
+
+test('every settings tab fits a small phone and its fields can be used there', async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const account = await freshAccount(page, context, 'phone', { mosqueName: 'Phone mosque' })
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  for (const tab of ['General', 'Prayers', 'Notices', 'Hadith', 'Account']) {
+    // All five tabs stay on screen, so none needs a sideways scroll to reach.
+    const button = page.getByRole('button', { name: tab, exact: true }).filter({ visible: true })
+    await expect(button).toBeInViewport({ ratio: 1 })
+    await button.click()
+    const problems = await page.locator('.settings-window').evaluate((window) => ({
+      beyondScreen: [...window.querySelectorAll('input, select, button, textarea')]
+        .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && (r.left < 0 || r.right > innerWidth) }).map((e) => e.outerHTML.slice(0, 120)),
+      // Phone browsers zoom into fields with text under 16px.
+      smallText: [...window.querySelectorAll('input:not([type=checkbox], [type=radio], [type=file]), select')]
+        .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.outerHTML.slice(0, 120)),
+    }))
+    expect(problems, tab).toEqual({ beyondScreen: [], smallText: [] })
+  }
+  await page.getByRole('button', { name: 'Prayers', exact: true }).filter({ visible: true }).click()
+  await page.getByLabel('Maghrib manual iqamah').fill('18:00')
+  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+  await expect.poll(async () => (await account.stored())?.manualTimes?.Maghrib?.iqamah).toBe('18:00')
+})
