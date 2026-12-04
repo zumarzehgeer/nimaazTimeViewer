@@ -37,6 +37,7 @@ const indirect = [
   'Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Imsak', 'Midnight', 'Last Third', "Jumu'ah", 'Jumuah',
   'Muḥarram', 'Ṣafar', 'Rabīʿ al-awwal', 'Rabīʿ al-thānī', 'Jumādá al-ūlá', 'Jumādá al-ākhirah', 'Rajab', 'Shaʿbān',
   'Ramaḍān', 'Shawwāl', 'Dhū al-Qaʿdah', 'Dhū al-Ḥijjah',
+  'Your mosque', "Check today's times", "Iqamah and Jumu'ah", 'This screen',
   'Upcoming', 'In effect', 'Replaced', 'Sehri ends', 'Iftar', 'Eid al-Fitr', 'Eid al-Adha',
 ]
 

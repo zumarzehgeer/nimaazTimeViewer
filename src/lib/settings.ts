@@ -42,6 +42,7 @@ export function newAccountSettings(fields: { mosqueName?: string; location?: Loc
     ...upgradeSettings({}),
     mosqueName: fields.mosqueName ?? DEFAULT_SETTINGS.mosqueName,
     location: fields.location ?? null,
+    setupDone: false,
     // Hadith needs a provider key, so new accounts start without it.
     hadith: { ...DEFAULT_SETTINGS.hadith, enabled: false },
   }
@@ -77,6 +78,8 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
     extraJumuah: cleanExtraJumuah(data.extraJumuah),
     scheduledNotices: cleanNotices(data.scheduledNotices),
     alerts: cleanAlerts(data.alerts),
+    // Accounts from before the setup steps existed are already set up.
+    setupDone: data.setupDone !== false,
   }
 }
 

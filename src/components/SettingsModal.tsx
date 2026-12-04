@@ -391,6 +391,13 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   </label>
                 </SectionCard>
 
+                <SectionCard title={t('Setup')} isDark={d}>
+                  <p className={`text-xs -mt-1 mb-2 ${mutedText}`}>{t('Goes through the mosque, the times and the screen again, one step at a time. Changes made here are saved first.')}</p>
+                  <button type="button" onClick={() => { onSave({ ...draft, setupDone: false }); onClose() }} className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10">
+                    {t('Run setup again')}
+                  </button>
+                </SectionCard>
+
                 {themeMode && onThemeModeChange && (
                   <SectionCard title={t('Theme on This Screen')} isDark={d}>
                     <label className="flex flex-col">

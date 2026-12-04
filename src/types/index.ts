@@ -258,6 +258,8 @@ export interface MosqueSettings {
   alerts: AlertSettings
   methodId: number | null
   hadith: HadithSettings
+  /** false until a new account has been through (or skipped) the setup steps. */
+  setupDone: boolean
 }
 
 export interface NextHijriHoliday {
@@ -341,6 +343,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
   alerts: { enabled: false, adhanMinutes: 2, silenceMinutes: 10 },
   announcements: [],
   methodId: null,
+  setupDone: true,
   hadith: {
     enabled: true,
     showArabic: false,

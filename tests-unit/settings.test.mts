@@ -54,3 +54,9 @@ test('calculation inputs carry the Asr method to the prayer-time request', () =>
   assert.equal(calculationQuery(inputs), 'latitude=34.08&longitude=74.8&school=1')
   assert.equal(calculationQuery({ ...inputs, asrMethod: 'standard', methodId: 1 }), 'latitude=34.08&longitude=74.8&school=0&method=1')
 })
+
+test('only a new account is asked to go through the setup steps', () => {
+  assert.equal(newAccountSettings().setupDone, false)
+  assert.equal(upgradeSettings({ mosqueName: 'Existing' }).setupDone, true)
+  assert.equal(upgradeSettings({ setupDone: false }).setupDone, false)
+})

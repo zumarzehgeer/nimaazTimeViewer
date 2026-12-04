@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { MosqueDisplay } from './components/MosqueDisplay';
 import { SettingsModal } from './components/SettingsModal';
+import { SetupWizard } from './components/SetupWizard';
 import { LocationPicker } from './components/LocationPicker';
 import { AuthScreen } from './components/AuthScreen';
 import { usePrayerTimes } from './hooks/usePrayerTimes';
@@ -120,8 +121,8 @@ export default function App() {
   const updateReady = useUpdateReady();
   const minute = Math.floor(instant.getTime() / 60_000);
   useEffect(() => {
-    if (updateReady && accountUid && !showSettings && isQuietMoment(now, prayers)) window.location.reload();
-  }, [updateReady, accountUid, showSettings, minute]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (updateReady && accountUid && !showSettings && settings.setupDone && isQuietMoment(now, prayers)) window.location.reload();
+  }, [updateReady, accountUid, showSettings, settings.setupDone, minute]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Automatic theme: dark from Maghrib until Fajr; the last theme shown until today's times load.
   const night = isNightTime(now, prayers.find(p => p.key === 'Fajr')?.time, prayers.find(p => p.key === 'Maghrib')?.time);
@@ -271,7 +272,10 @@ export default function App() {
         isDark={isDark}
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />
-      {!showSettings && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
+      {!settings.setupDone && (
+        <SetupWizard key={accountUid} settings={settings} onSave={handleSaveSettings} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
+      )}
+      {!showSettings && settings.setupDone && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
       <AccountNotices>
         {privacyNotice.due && <PrivacyNoticePrompt onAcknowledge={privacyNotice.acknowledge} />}
         {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
