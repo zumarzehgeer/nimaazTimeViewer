@@ -17,7 +17,8 @@ const App = isDemo
   : lazy(() => import('./App'))
 
 // Keep the account application's offline support; a guest visit does not install its cache.
-if (!isDemo && !legalPage && 'serviceWorker' in navigator) {
+// The development server has no service worker to register.
+if (import.meta.env.PROD && !isDemo && !legalPage && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     // A display may stay open for months: ask for a new version every hour. The new worker takes
     // over at once; App reloads the page at a quiet moment so the new code runs.

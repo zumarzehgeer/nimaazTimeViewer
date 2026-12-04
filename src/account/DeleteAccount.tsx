@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { t } from '../i18n'
+import { accountProblem } from './authMessages'
 
 const ERRORS: Record<string, string> = {
   'auth/invalid-credential': t('That password is not correct.'),
@@ -42,7 +43,7 @@ export function DeleteAccount({ onDelete, inputCls, mutedText }: DeleteAccountPr
     } catch (err) {
       console.error('Account deletion failed', err)
       const code = (err as { code?: string }).code ?? ''
-      setError(ERRORS[code] ?? t('The account could not be deleted. Please try again.'))
+      setError(ERRORS[code] ?? accountProblem(code) ?? t('The account could not be deleted. Please try again.'))
       setBusy(false)
     }
   }

@@ -82,6 +82,14 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
+    if (!email.trim()) {
+      setError(getErrorMessage('auth/missing-email'))
+      return
+    }
+    if (!password) {
+      setError(getErrorMessage('auth/missing-password'))
+      return
+    }
     setLoading(true)
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password)
@@ -98,6 +106,10 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
     e.preventDefault()
     setError(null)
 
+    if (!email.trim()) {
+      setError(getErrorMessage('auth/missing-email'))
+      return
+    }
     if (password.length < MIN_PASSWORD_LENGTH) {
       setError(t('Use a password of at least {count} characters.', { count: MIN_PASSWORD_LENGTH }))
       return
