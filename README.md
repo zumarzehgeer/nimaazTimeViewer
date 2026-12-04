@@ -177,6 +177,7 @@ Firestore paths used by the source:
 users/{uid}/profile/info
 users/{uid}/config/mosque
 users/{uid}/prayerCache/{YYYY-MM}
+users/{uid}/media/{pictureId}
 ```
 
 The browser also stores settings and their daily copies, the screen's theme choice, dismissed prompts and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.

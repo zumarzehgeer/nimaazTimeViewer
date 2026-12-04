@@ -236,11 +236,12 @@ test('an account can be deleted with its password, removing every document it ow
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const email = `delete-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12']]
+  const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12'], ['media', 'poster']]
   await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Deleted mosque' })
   await setDoc(doc(db, 'users', user.uid, 'profile', 'info'), { uid: user.uid, email, mosqueName: 'Deleted mosque', phoneNumber: '', location: null, createdAt: 0 })
   await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-11'), { days: {} })
   await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-12'), { days: {} })
+  await setDoc(doc(db, 'users', user.uid, 'media', 'poster'), { image: 'data:image/jpeg;base64,AAAA', caption: '', createdAt: 0 })
   await terminate(db)
   await deleteApp(app)
 
@@ -623,4 +624,36 @@ test('full-screen prayer messages are off until turned on in Settings', async ({
   await page.getByLabel('Minutes the silence message stays').fill('7')
   await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
   await expect.poll(async () => (await account.stored())?.alerts).toEqual({ enabled: true, adhanMinutes: 2, silenceMinutes: 7 })
+})
+
+test('a picture added in Settings shows on the display, survives offline and can be removed', async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'picture', { mosqueName: 'Picture mosque' })
+  const { collection, getDocsFromServer } = await import('firebase/firestore')
+  const stored = async () => (await getDocsFromServer(collection(account.db, 'users', account.uid, 'media'))).docs.map((d) => d.data())
+  const openNotices = async () => {
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await page.getByRole('button', { name: 'Notices', exact: true }).click()
+  }
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWjR9QAAAABJRU5ErkJggg==', 'base64')
+
+  await openNotices()
+  await page.getByLabel('Picture file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') })
+  await expect(page.getByRole('alert')).toHaveText('Choose a JPG, PNG or WebP picture.')
+  await page.getByLabel('Picture caption').fill('Synthetic poster')
+  await page.getByLabel('Picture file').setInputFiles({ name: 'poster.png', mimeType: 'image/png', buffer: png })
+  await expect(page.getByRole('list', { name: 'Pictures' })).toContainText('Synthetic poster')
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  const shown = page.getByRole('img', { name: 'Synthetic poster' })
+  await expect(shown).toBeVisible()
+  await expect.poll(async () => (await stored()).map((p) => [p.caption, String(p.image).slice(0, 23)])).toEqual([['Synthetic poster', 'data:image/jpeg;base64,']])
+
+  await context.setOffline(true)
+  await expect(shown).toBeVisible()
+  await context.setOffline(false)
+
+  await openNotices()
+  await page.getByRole('button', { name: 'Remove picture: Synthetic poster', exact: true }).click()
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(shown).toHaveCount(0)
+  await expect.poll(async () => (await stored()).length).toBe(0)
 })

@@ -43,7 +43,7 @@ export function SettingsBackup({ uid, settings, onRestore, mutedText, rowBg }: S
   return (
     <div className="text-xs">
       <p className={`mb-3 -mt-1 ${mutedText}`}>
-        Download a copy of your settings and keep it somewhere safe. The hadith API key is not included.
+        Download a copy of your settings and keep it somewhere safe. Pictures and the hadith API key are not included.
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <button type="button" onClick={download} className={action}>Download backup</button>

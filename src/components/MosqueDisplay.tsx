@@ -13,6 +13,8 @@ interface MosqueDisplayProps {
   infoContent?: ReactNode;
   /** Time-limited panels (Ramadan, Eid) shown under the clock. */
   highlights?: ReactNode;
+  /** A picture announcement taking the hadith's place for now. */
+  picture?: ReactNode;
   now: Date;
   prayers: PrayerEntry[];
   nextPrayer: PrayerEntry | null;
@@ -36,6 +38,7 @@ interface MosqueDisplayProps {
 export function MosqueDisplay({
   infoContent,
   highlights,
+  picture,
   now,
   prayers,
   nextPrayer,
@@ -138,6 +141,8 @@ export function MosqueDisplay({
             {/* Optional display content; account mode retains the daily hadith. */}
             {infoContent ? (
               <div className='hidden lg:block w-full mt-6 lg:flex-1 lg:min-h-0'>{infoContent}</div>
+            ) : picture ? (
+              <div className='w-full mt-[clamp(0.75rem,1.5vw,2rem)] h-72 lg:h-0 lg:flex-1'>{picture}</div>
             ) : settings.hadith.enabled && (
               <div className='w-full mt-[clamp(0.75rem,1.5vw,2rem)] flex-1 h-0'>
                 <HadithCard

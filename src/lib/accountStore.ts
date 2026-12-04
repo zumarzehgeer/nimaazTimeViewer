@@ -1,10 +1,11 @@
-import { doc, getDoc, onSnapshot, setDoc, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocsFromServer, onSnapshot, setDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { MosqueSettings, UserProfile } from '../types'
 import { upgradeSettings, withoutUndefined } from './settings'
 import { verifyLaterKey } from './snooze'
 import { PRIVACY_VERSION, privacySeenKey } from './privacyVersion'
 import { backupsKey } from './backup'
+import { cleanPicture, type Picture } from './pictures'
 
 // The only module that knows where an account's settings live.
 const configRef = (uid: string) => doc(db, 'users', uid, 'config', 'mosque')
@@ -70,11 +71,30 @@ export function cachedMonthKeys(now = new Date()) {
  * listed: the security rules check each month's ID, so they refuse a collection query.
  */
 export async function deleteAccountData(uid: string) {
+  const pictures = await getDocsFromServer(picturesRef(uid))
   const batch = writeBatch(db)
+  for (const picture of pictures.docs) batch.delete(picture.ref)
   for (const key of cachedMonthKeys()) batch.delete(doc(db, 'users', uid, 'prayerCache', key))
   batch.delete(configRef(uid))
   batch.delete(profileRef(uid))
   await batch.commit()
+}
+
+const picturesRef = (uid: string) => collection(db, 'users', uid, 'media')
+
+export function watchPictures(uid: string, onChange: (pictures: Picture[]) => void, onError: (err: Error) => void) {
+  return onSnapshot(picturesRef(uid), (snapshot) => {
+    onChange(snapshot.docs.map((d) => cleanPicture(d.id, d.data())).filter((p): p is Picture => p !== null).sort((a, b) => a.createdAt - b.createdAt))
+  }, onError)
+}
+
+/** Shown at once from the local cache; offline, it is sent when the connection returns. */
+export function addPicture(uid: string, picture: Omit<Picture, 'id'>, onError: () => void) {
+  setDoc(doc(picturesRef(uid)), withoutUndefined(picture)).catch((err) => { console.error('Could not save the picture', err); onError() })
+}
+
+export function removePicture(uid: string, id: string, onError: () => void) {
+  deleteDoc(doc(picturesRef(uid), id)).catch((err) => { console.error('Could not remove the picture', err); onError() })
 }
 
 /** The privacy notice version recorded on the account, or null. Rejects when it cannot be known. */
