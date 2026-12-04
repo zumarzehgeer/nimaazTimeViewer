@@ -14,6 +14,8 @@ import { useHadith } from './hooks/useHadith';
 import { getTimeOfDay, BACKGROUNDS } from './hooks/useBackground';
 import type { LocationState, MosqueSettings } from './types';
 import { buildPrayerList, filterCongregational, upcomingIqamahNotices } from './lib/prayers';
+import { ramadanDisplay } from './lib/ramadan';
+import { RamadanPanel } from './components/RamadanPanel';
 import { calculationInputs } from './lib/settings';
 import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
 import { wallClock } from './lib/time';
@@ -81,9 +83,8 @@ export default function App() {
   const congregationalPrayers = filterCongregational(prayers, isFriday);
 
   const tomorrowIsFriday = tomorrow.getDay() === 5;
-  const tomorrowCongregationalPrayers = tomorrowData
-    ? filterCongregational(buildPrayerList(tomorrowData, settings, tomorrow), tomorrowIsFriday)
-    : [];
+  const tomorrowPrayers = tomorrowData ? buildPrayerList(tomorrowData, settings, tomorrow) : [];
+  const tomorrowCongregationalPrayers = filterCongregational(tomorrowPrayers, tomorrowIsFriday);
 
   const { nextPrayer, countdown, isTomorrow } = useCountdown(congregationalPrayers, date, now, tomorrowCongregationalPrayers, tomorrow);
 
@@ -109,6 +110,11 @@ export default function App() {
   // The mosque's Hijri date: Umm al-Qura moved by its offset. AlAdhan's date is a fallback for
   // browsers without an Islamic calendar, and only when no offset is set.
   const hijri = hijriWithOffset(date, settings.hijriOffset) ?? (settings.hijriOffset === 0 ? data?.hijri ?? null : null);
+  const ramadan = ramadanDisplay({
+    settings: settings.ramadan, now, date, tomorrow, hijri,
+    tomorrowHijri: hijriWithOffset(tomorrow, settings.hijriOffset),
+    prayers, tomorrowPrayers,
+  });
   // A holiday arrives a day earlier where the month began a day earlier.
   const holiday = nextHoliday && { ...nextHoliday, daysUntil: nextHoliday.daysUntil - settings.hijriOffset };
 
@@ -216,6 +222,7 @@ export default function App() {
         countdown={countdown}
         isTomorrow={isTomorrow}
         hijri={hijri}
+        highlights={ramadan && <RamadanPanel ramadan={ramadan} now={now} isDark={isDark} />}
         nextHoliday={holiday}
         hadith={hadith}
         hadithLoading={hadithLoading}
