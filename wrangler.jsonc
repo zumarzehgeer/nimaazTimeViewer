@@ -5,6 +5,12 @@
   "compatibility_date": "2026-11-15",
   "workers_dev": true,
   "preview_urls": true,
+  // Keeps console output (error reports). Invocation logs stay off: request URLs can carry a user's hadith API key.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "invocation_logs": false }
+  },
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",

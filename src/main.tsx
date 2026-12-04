@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { legalPageFor } from './lib/links'
 import { ClockWarning } from './components/ClockWarning'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { watchForErrors } from './errorReporting'
 import { markUpdateReady, UPDATE_CHECK_MS } from './lib/updates'
 // Set only on a retired host (see README): send visitors to the new address.
 const movedTo = import.meta.env.VITE_MOVED_TO
@@ -31,13 +33,16 @@ if (!movedTo && !isDemo && !legalPage && 'serviceWorker' in navigator) {
 }
 
 if (!movedTo) {
+  watchForErrors()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <Suspense fallback={<p className="p-6" role="status">Loading Nimaaz…</p>}>
-        {legalPage ? <LegalPage page={legalPage} /> : <App />}
-        {/* The demo runs on a sample clock, so only the real display checks the device's. */}
-        {!legalPage && !isDemo && <ClockWarning />}
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<p className="p-6" role="status">Loading Nimaaz…</p>}>
+          {legalPage ? <LegalPage page={legalPage} /> : <App />}
+          {/* The demo runs on a sample clock, so only the real display checks the device's. */}
+          {!legalPage && !isDemo && <ClockWarning />}
+        </Suspense>
+      </ErrorBoundary>
     </StrictMode>,
   )
 }
