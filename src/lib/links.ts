@@ -13,6 +13,8 @@ export const CONTACT_EMAIL: string = import.meta.env.VITE_CONTACT_EMAIL?.trim() 
 /** UPI ID for voluntary support of the developer. Unset, no support option is shown anywhere. */
 export const SUPPORT_UPI_ID: string = import.meta.env.VITE_SUPPORT_UPI_ID?.trim() ?? ''
 export const SUPPORT_NAME: string = import.meta.env.VITE_SUPPORT_NAME?.trim() ?? ''
+/** Whether the app sends anonymous error reports to its own server. */
+export const ERROR_REPORTS_ENABLED = import.meta.env.VITE_ERROR_REPORTS === 'true'
 /** reCAPTCHA Enterprise site key for Firebase App Check; unset, App Check is off. */
 export const APP_CHECK_SITE_KEY: string = import.meta.env.VITE_RECAPTCHA_SITE_KEY?.trim() ?? ''
 /** Whether the build added Cloudflare Web Analytics (see build/cloudflareAnalytics.ts). */

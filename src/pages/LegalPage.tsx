@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { PRIVACY_UPDATED } from '../lib/privacyVersion'
-import { ANALYTICS_ENABLED, APP_CHECK_SITE_KEY, CONTACT_EMAIL, OPERATOR_NAME, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
+import { ANALYTICS_ENABLED, APP_CHECK_SITE_KEY, CONTACT_EMAIL, ERROR_REPORTS_ENABLED, OPERATOR_NAME, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
 
 const UPDATED = PRIVACY_UPDATED
 
@@ -98,6 +98,16 @@ function Privacy() {
             Cloudflare Web Analytics counts visits to the site. It uses no cookies or local storage and does not identify or
             follow you across sites. It records the page visited, the referring site, browser and device type, country and
             how quickly the page loaded.
+          </p>
+        </Section>
+      )}
+
+      {ERROR_REPORTS_ENABLED && (
+        <Section title="Error reports">
+          <p>
+            If the app fails, it sends the error message, the place in the code and the page path to our server, where it is
+            kept for a short time in Cloudflare's logs so the fault can be fixed. Email addresses, keys and account
+            identifiers are removed first. The guest demo sends none.
           </p>
         </Section>
       )}
