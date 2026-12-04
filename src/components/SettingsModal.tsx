@@ -7,11 +7,11 @@ import { LocationPicker } from './LocationPicker'
 import { DeleteAccount } from './DeleteAccount'
 import { SupportButton } from './SupportButton'
 import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
-import { automaticMethod, CALCULATION_METHODS } from '../lib/calculate'
+import { automaticMethod, CALCULATION_METHODS, hijriWithOffset } from '../lib/calculate'
 import { CalculationCompare } from './CalculationCompare'
 import { fetchHadith } from '../services/hadith'
 import type { AsrMethod, MosqueSettings, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
-import { ADJUSTABLE_PRAYERS, COLLECTION_LABELS, COLLECTION_COUNTS, MAX_ADJUSTMENT_MINUTES } from '../types'
+import { ADJUSTABLE_PRAYERS, COLLECTION_LABELS, COLLECTION_COUNTS, MAX_ADJUSTMENT_MINUTES, MAX_HIJRI_OFFSET_DAYS } from '../types'
 import { applySchool, ASR_METHOD_LABELS, calculationInputs, SCHOOL_PRESETS, setAdjustment, setAsrMethod, setManualTime } from '../lib/settings'
 
 // Module-level — safe to reference from module-level components
@@ -280,6 +280,29 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                     onChange={(location) => setDraft((prev) => ({ ...prev, location }))}
                     tone={d ? 'dark' : 'light'}
                   />
+                </SectionCard>
+
+                <SectionCard title="Hijri Date" isDark={d}>
+                  <label htmlFor="settings-hijri-offset" className={subLabelCls}>Adjust the date</label>
+                  <select
+                    id="settings-hijri-offset"
+                    value={draft.hijriOffset}
+                    onChange={(e) => setDraft((prev) => ({ ...prev, hijriOffset: Number(e.target.value) }))}
+                    className={`${inputCls} cursor-pointer`}
+                  >
+                    {Array.from({ length: MAX_HIJRI_OFFSET_DAYS * 2 + 1 }, (_, i) => i - MAX_HIJRI_OFFSET_DAYS).map((days) => (
+                      <option key={days} value={days}>
+                        {days === 0 ? 'No adjustment (Umm al-Qura)' : `${days > 0 ? '+' : '−'}${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'}`}
+                      </option>
+                    ))}
+                  </select>
+                  <p className={`mt-1.5 text-xs ${mutedText}`}>
+                    {(() => {
+                      const today = hijriWithOffset(new Date(), draft.hijriOffset)
+                      return today ? `Today will show as ${today.day} ${today.month.en} ${today.year} AH. ` : ''
+                    })()}
+                    Choose −1 if your area sights the new moon a day after Saudi Arabia.
+                  </p>
                 </SectionCard>
 
                 <SectionCard title="Calculation Method" isDark={d}>

@@ -159,6 +159,7 @@ export interface CalculationInputs {
 export const ADJUSTABLE_PRAYERS = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
 export type AdjustablePrayer = (typeof ADJUSTABLE_PRAYERS)[number]
 export const MAX_ADJUSTMENT_MINUTES = 60
+export const MAX_HIJRI_OFFSET_DAYS = 2
 
 export interface MosqueSettings {
   mosqueName: string
@@ -170,6 +171,8 @@ export interface MosqueSettings {
   calculationSource: CalculationSource
   /** Minutes added to each calculated time (negative: earlier). Missing means 0. */
   adjustments: Partial<Record<AdjustablePrayer, number>>
+  /** Days added to the Umm al-Qura Hijri date, −2 to +2, to match local moon sighting. */
+  hijriOffset: number
   iqamahOffsets: IqamahOffsets
   manualTimes: Record<string, ManualPrayerTime>
   jumuahAdhan: string
@@ -231,6 +234,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
   asrMethod: 'standard',
   calculationSource: 'online',
   adjustments: {},
+  hijriOffset: 0,
   iqamahOffsets: {
     Fajr: 20,
     Dhuhr: 15,
