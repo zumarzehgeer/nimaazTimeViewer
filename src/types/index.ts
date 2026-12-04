@@ -187,6 +187,19 @@ export interface RamadanSettings {
   taraweehAfterIsha?: number
 }
 
+/** An Eid prayer announcement: shown from showFrom to the end of the Eid date. */
+export interface EidAnnouncement {
+  id: string
+  name: string
+  /** "yyyy-MM-dd" */
+  date: string
+  /** Jamaat times, "HH:MM" 24h, in order */
+  times: string[]
+  note?: string
+  /** "yyyy-MM-dd", the first day it is shown */
+  showFrom: string
+}
+
 export interface MosqueSettings {
   mosqueName: string
   location: LocationState | null
@@ -205,6 +218,7 @@ export interface MosqueSettings {
   /** Scheduled iqamah changes; the latest one that has started replaces the usual iqamah. */
   iqamahChanges: IqamahChange[]
   ramadan: RamadanSettings
+  eidAnnouncements: EidAnnouncement[]
   manualTimes: Record<string, ManualPrayerTime>
   jumuahAdhan: string
   announcements: string[]
@@ -277,6 +291,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
   },
   iqamahChanges: [],
   ramadan: { mode: 'auto', sehriMarginMinutes: 0 },
+  eidAnnouncements: [],
   manualTimes: {},
   jumuahAdhan: '',
   announcements: [],

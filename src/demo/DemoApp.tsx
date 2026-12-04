@@ -8,6 +8,8 @@ import type { MosqueSettings } from '../types'
 import { createDemoSettings, demoHijri, demoSchedule, scenarios } from './fixtures'
 import { ramadanDisplay } from '../lib/ramadan'
 import { RamadanPanel } from '../components/RamadanPanel'
+import { EidBanner } from '../components/EidBanner'
+import { activeEidAnnouncements } from '../lib/eid'
 import './demo.css'
 
 function SampleSettings({ settings, onSave, onClose }: {
@@ -63,6 +65,7 @@ export default function DemoApp() {
     settings: settings.ramadan, now, date: now, tomorrow, hijri: demoHijri(isRamadan, 12), tomorrowHijri: demoHijri(isRamadan, 13),
     prayers: allPrayers, tomorrowPrayers: allPrayers,
   })
+  const eids = activeEidAnnouncements(settings.eidAnnouncements, now)
   return <div className="guest-demo">
     <header className="demo-controls">
       <div><h1>Guest demo</h1><p>Synthetic prayer times. Explore a sample display without an account.</p></div>
@@ -84,7 +87,7 @@ export default function DemoApp() {
           <div><dt>Iqamah</dt><dd>The congregation time, set by an offset or a manual override.</dd></div></dl>
         <p className="demo-info-note">This sample uses an example clock and schedule. Changes reset when you reload.</p>
       </section>}
-      highlights={ramadan && <RamadanPanel ramadan={ramadan} now={now} isDark={isDark} />}
+      highlights={<>{ramadan && <RamadanPanel ramadan={ramadan} now={now} isDark={isDark} />}<EidBanner announcements={eids} now={now} isDark={isDark} /></>}
       isTomorrow={next.isTomorrow} hijri={demoHijri(isRamadan, 12)} nextHoliday={null} hadith={null} hadithLoading={false}
       hadithTransitioning={false} settings={settings} method={demoSchedule.method}
       onOpenSettings={() => setShowSettings(true)} isDark={isDark} onToggleTheme={() => setIsDark((value) => !value)} />

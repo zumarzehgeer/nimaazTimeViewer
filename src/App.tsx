@@ -16,6 +16,8 @@ import type { LocationState, MosqueSettings } from './types';
 import { buildPrayerList, filterCongregational, upcomingIqamahNotices } from './lib/prayers';
 import { ramadanDisplay } from './lib/ramadan';
 import { RamadanPanel } from './components/RamadanPanel';
+import { EidBanner } from './components/EidBanner';
+import { activeEidAnnouncements } from './lib/eid';
 import { calculationInputs } from './lib/settings';
 import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
 import { wallClock } from './lib/time';
@@ -115,6 +117,7 @@ export default function App() {
     tomorrowHijri: hijriWithOffset(tomorrow, settings.hijriOffset),
     prayers, tomorrowPrayers,
   });
+  const eids = activeEidAnnouncements(settings.eidAnnouncements, date);
   // A holiday arrives a day earlier where the month began a day earlier.
   const holiday = nextHoliday && { ...nextHoliday, daysUntil: nextHoliday.daysUntil - settings.hijriOffset };
 
@@ -222,7 +225,12 @@ export default function App() {
         countdown={countdown}
         isTomorrow={isTomorrow}
         hijri={hijri}
-        highlights={ramadan && <RamadanPanel ramadan={ramadan} now={now} isDark={isDark} />}
+        highlights={(ramadan || eids.length > 0) && (
+          <>
+            {ramadan && <RamadanPanel ramadan={ramadan} now={now} isDark={isDark} />}
+            <EidBanner announcements={eids} now={now} isDark={isDark} />
+          </>
+        )}
         nextHoliday={holiday}
         hadith={hadith}
         hadithLoading={hadithLoading}

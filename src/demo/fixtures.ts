@@ -14,6 +14,9 @@ export function createDemoSettings(): MosqueSettings {
     announcements: ['Guest demonstration: all prayer times are synthetic.', 'Try Friday, the overnight countdown, or display settings.'],
     hadith: { ...DEFAULT_SETTINGS.hadith, enabled: false, enabledCollections: [] },
     ramadan: { mode: 'auto', sehriMarginMinutes: 10, taraweehAfterIsha: 15 },
+    eidAnnouncements: [
+      { id: 'demo-eid', name: 'Eid al-Fitr', date: '2026-11-20', times: ['07:30', '09:00'], note: 'Takbeer begins 15 minutes before each jamaat.', showFrom: '2026-11-18' },
+    ],
   }
 }
 
@@ -28,6 +31,7 @@ export const scenarios = {
   friday: { label: 'Friday', at: new Date(2026, 10, 13, 12, 15) },
   overnight: { label: 'After Isha', at: new Date(2026, 10, 16, 23, 30) },
   ramadan: { label: 'Ramadan afternoon', at: new Date(2026, 10, 16, 16, 0) },
+  eidEve: { label: 'Day before Eid', at: new Date(2026, 10, 19, 18, 0) },
 }
 
 /** The sample Hijri date in the Ramadan scenario. */

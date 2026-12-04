@@ -11,6 +11,7 @@ import { automaticMethod, CALCULATION_METHODS, deviceTimeZone, hijriWithOffset }
 import { CalculationCompare } from './CalculationCompare'
 import { TimeZoneSetting } from './TimeZoneSetting'
 import { IqamahSchedule } from './IqamahSchedule'
+import { EidSchedule } from './EidSchedule'
 import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../lib/ramadan'
 import { wallClock } from '../lib/time'
 import { fetchHadith } from '../services/hadith'
@@ -591,6 +592,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
 
             {/* ── Announcements ── */}
             {activeTab === 'announcements' && (
+              <>
               <SectionCard title="Announcements" isDark={d}>
                 <div className="flex gap-2 mb-3">
                   <input
@@ -621,6 +623,18 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   </ul>
                 )}
               </SectionCard>
+              <SectionCard title="Eid Prayer" isDark={d}>
+                <EidSchedule
+                  announcements={draft.eidAnnouncements}
+                  onChange={(eidAnnouncements) => setDraft((prev) => ({ ...prev, eidAnnouncements }))}
+                  today={wallClock(new Date(), draft.timeZone ?? deviceTimeZone())}
+                  inputCls={inputCls}
+                  rowBg={rowBg}
+                  mutedText={mutedText}
+                  subLabelCls={subLabelCls}
+                />
+              </SectionCard>
+              </>
             )}
 
             {/* ── Hadith ── */}
