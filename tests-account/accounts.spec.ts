@@ -105,7 +105,9 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   await page.goto('/')
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
   await page.getByPlaceholder('e.g. Masjid Al-Nur').fill('Synthetic signup mosque')
+  await page.getByLabel('School of practice').selectOption('hanafi')
   await page.getByPlaceholder('Search city...').fill('Synthetic')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
   await page.getByText('Synthetic City, Example', { exact: true }).click()
   const email = `signup-${Date.now()}@example.invalid`
   await page.getByPlaceholder('admin@mosque.com').fill(email)
@@ -115,7 +117,7 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   const { user } = await signInWithEmailAndPassword(getAuth(clients[1].app), email, password)
   // Auth resolves before the asynchronous profile/config writes finish.
   await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'profile', 'info'))).data()).toMatchObject({ uid: user.uid, email, mosqueName: 'Synthetic signup mosque' })
-  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 } })
+  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 }, school: 'hanafi', asrMethod: 'hanafi', hadith: { enabled: false } })
 })
 
 test('a denied signup batch leaves no partial settings and can retry the same email', async ({ page, context }) => {
@@ -131,7 +133,9 @@ test('a denied signup batch leaves no partial settings and can retry the same em
     await page.goto('/')
     await page.getByRole('button', { name: 'Create account', exact: true }).click()
     await page.getByPlaceholder('e.g. Masjid Al-Nur').fill('Retry signup mosque')
+    await page.getByLabel('School of practice').selectOption('ahl-e-hadith')
     await page.getByPlaceholder('Search city...').fill('Synthetic')
+    await page.getByRole('button', { name: 'Search', exact: true }).click()
     await page.getByText('Synthetic City, Example', { exact: true }).click()
     await page.getByPlaceholder('admin@mosque.com').fill(email)
     await page.getByPlaceholder('At least 6 characters').fill(password)

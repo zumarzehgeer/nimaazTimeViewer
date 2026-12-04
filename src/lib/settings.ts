@@ -1,4 +1,73 @@
-import type { ManualPrayerTime } from '../types/index.ts'
+import { DEFAULT_SETTINGS } from '../types/index.ts'
+import type {
+  AsrMethod, CalculationInputs, LocationState, ManualPrayerTime, MosqueSettings, SchoolPreset,
+} from '../types/index.ts'
+
+export const SCHOOL_PRESETS: Record<SchoolPreset, { label: string; asrMethod: AsrMethod | null }> = {
+  hanafi: { label: 'Hanafi', asrMethod: 'hanafi' },
+  'ahl-e-hadith': { label: 'Ahl-e-Hadith / Salafi', asrMethod: 'standard' },
+  shafii: { label: "Shafi'i", asrMethod: 'standard' },
+  maliki: { label: 'Maliki', asrMethod: 'standard' },
+  hanbali: { label: 'Hanbali', asrMethod: 'standard' },
+  custom: { label: 'Custom', asrMethod: null },
+}
+
+export const ASR_METHOD_LABELS: Record<AsrMethod, string> = {
+  standard: 'Standard: shadow equals object length',
+  hanafi: 'Later (Hanafi): shadow twice object length',
+}
+
+const isSchool = (value: unknown): value is SchoolPreset =>
+  typeof value === 'string' && Object.prototype.hasOwnProperty.call(SCHOOL_PRESETS, value)
+
+/** Choosing a preset fills in its starting values. Custom keeps the current ones. */
+export function applySchool(settings: MosqueSettings, school: SchoolPreset): MosqueSettings {
+  return { ...settings, school, asrMethod: SCHOOL_PRESETS[school].asrMethod ?? settings.asrMethod }
+}
+
+/** Departing from the preset's Asr method makes the setup custom, so the label stays truthful. */
+export function setAsrMethod(settings: MosqueSettings, asrMethod: AsrMethod): MosqueSettings {
+  const preset = settings.school ? SCHOOL_PRESETS[settings.school].asrMethod : null
+  const school = preset === asrMethod ? settings.school : 'custom'
+  return { ...settings, asrMethod, school }
+}
+
+export function newAccountSettings(fields: { mosqueName?: string; location?: LocationState | null; school?: SchoolPreset } = {}): MosqueSettings {
+  const base: MosqueSettings = {
+    ...upgradeSettings({}),
+    mosqueName: fields.mosqueName ?? DEFAULT_SETTINGS.mosqueName,
+    location: fields.location ?? null,
+    // Hadith needs a provider key, so new accounts start without it.
+    hadith: { ...DEFAULT_SETTINGS.hadith, enabled: false },
+  }
+  return fields.school ? applySchool(base, fields.school) : base
+}
+
+/** Turns any stored settings document, old or new, into complete current settings. */
+export function upgradeSettings(stored: unknown): MosqueSettings {
+  const data = { ...(stored && typeof stored === 'object' ? stored : {}) } as Partial<MosqueSettings> & { hadithApiKey?: unknown }
+  // Before hadith settings were grouped, the key was stored at the top level.
+  if (typeof data.hadithApiKey === 'string' && !data.hadith) {
+    data.hadith = { ...DEFAULT_SETTINGS.hadith, hadithApiKey: data.hadithApiKey }
+  }
+  delete data.hadithApiKey
+  return {
+    ...DEFAULT_SETTINGS,
+    ...data,
+    iqamahOffsets: { ...DEFAULT_SETTINGS.iqamahOffsets, ...data.iqamahOffsets },
+    manualTimes: { ...data.manualTimes },
+    announcements: Array.isArray(data.announcements) ? data.announcements : [],
+    hadith: { ...DEFAULT_SETTINGS.hadith, ...data.hadith },
+    school: isSchool(data.school) ? data.school : null,
+    asrMethod: data.asrMethod === 'hanafi' ? 'hanafi' : 'standard',
+  }
+}
+
+export function calculationInputs(settings: MosqueSettings): CalculationInputs | null {
+  if (!settings.location) return null
+  const { lat, lng } = settings.location
+  return { lat, lng, methodId: settings.methodId, asrMethod: settings.asrMethod }
+}
 
 /** Sets or clears one manual time. Cleared fields are removed, never stored as undefined. */
 export function setManualTime(

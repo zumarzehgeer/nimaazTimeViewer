@@ -1,14 +1,14 @@
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import {
-  IconCurrentLocation, IconLoader2, IconX, IconEye, IconEyeOff,
+  IconLoader2, IconX, IconEye, IconEyeOff,
   IconBuildingMosque, IconClock, IconSpeakerphone, IconBook, IconUser
 } from '@tabler/icons-react'
-import { searchCity, reverseGeocode } from '../services/geocoding'
+import { LocationPicker } from './LocationPicker'
 import { fetchMethods } from '../services/aladhan'
 import { fetchHadith } from '../services/hadith'
-import type { MosqueSettings, NominatimResult, LocationState, CalculationMethod, HadithCollection, DisplayHadith } from '../types'
+import type { AsrMethod, MosqueSettings, CalculationMethod, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
 import { COLLECTION_LABELS, COLLECTION_COUNTS } from '../types'
-import { setManualTime } from '../lib/settings'
+import { applySchool, ASR_METHOD_LABELS, SCHOOL_PRESETS, setAsrMethod, setManualTime } from '../lib/settings'
 
 // Module-level — safe to reference from module-level components
 const sectionLabelCls = 'text-xs font-bold text-[#11999e] uppercase tracking-widest block'
@@ -54,17 +54,12 @@ type SettingsTab = 'general' | 'prayers' | 'announcements' | 'hadith' | 'account
 export function SettingsModal({ settings, onSave, onClose, onSignOut, isDark = false }: SettingsModalProps) {
   const d = isDark
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
-  const [cityQuery, setCityQuery] = useState(settings.location?.label ?? '')
-  const [cityResults, setCityResults] = useState<NominatimResult[]>([])
-  const [searching, setSearching] = useState(false)
   const [announcementInput, setAnnouncementInput] = useState('')
-  const [detecting, setDetecting] = useState(false)
   const [methods, setMethods] = useState<CalculationMethod[]>([])
   const [loadingMethods, setLoadingMethods] = useState(true)
   const [showApiKey, setShowApiKey] = useState(false)
   const [collectionsError, setCollectionsError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<SettingsTab>('general')
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const [pinCollection, setPinCollection] = useState<HadithCollection>(
     settings.hadith.pinnedHadith?.collection ?? 'sahih-bukhari'
@@ -109,48 +104,6 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, isDark = f
   useEffect(() => {
     fetchMethods().then(setMethods).catch(() => {}).finally(() => setLoadingMethods(false))
   }, [])
-
-  useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current) }, [])
-
-  const handleCityInput = useCallback((value: string) => {
-    setCityQuery(value)
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-    if (value.trim().length < 2) { setCityResults([]); return }
-    debounceRef.current = setTimeout(async () => {
-      setSearching(true)
-      try { setCityResults(await searchCity(value)) } catch { /* ignore */ }
-      setSearching(false)
-    }, 400)
-  }, [])
-
-  const handleCitySelect = (result: NominatimResult) => {
-    const parts = result.display_name.split(', ')
-    const label = parts.length >= 2 ? `${parts[0]}, ${parts[parts.length - 1]}` : result.display_name
-    const loc: LocationState = { label, lat: parseFloat(result.lat), lng: parseFloat(result.lon) }
-    setDraft((prev) => ({ ...prev, location: loc }))
-    setCityQuery(label)
-    setCityResults([])
-  }
-
-  const handleDetect = () => {
-    if (!navigator.geolocation) return
-    setDetecting(true)
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords
-        try {
-          const label = await reverseGeocode(latitude, longitude)
-          setDraft((prev) => ({ ...prev, location: { label, lat: latitude, lng: longitude } }))
-          setCityQuery(label)
-        } catch {
-          setDraft((prev) => ({ ...prev, location: { label: 'My Location', lat: latitude, lng: longitude } }))
-          setCityQuery('My Location')
-        }
-        setDetecting(false)
-      },
-      () => setDetecting(false),
-    )
-  }
 
   const addAnnouncement = () => {
     const text = announcementInput.trim()
@@ -285,50 +238,46 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, isDark = f
                   />
                 </SectionCard>
 
-                <SectionCard title="Location" isDark={d}>
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <input
-                        type="text"
-                        value={cityQuery}
-                        onChange={(e) => handleCityInput(e.target.value)}
-                        placeholder="Search city..."
-                        className={inputCls}
-                      />
-                      {searching && (
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                          <IconLoader2 size={14} className="animate-spin text-[#11999e]/50" />
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      onClick={handleDetect}
-                      disabled={detecting}
-                      title="Use my location"
-                      className={`px-3 py-2 border border-[#11999e]/20 rounded-lg hover:bg-[#11999e]/10 text-[#11999e] disabled:opacity-50 transition-colors ${d ? 'bg-[#0d1e20]/80' : 'bg-white/70'}`}
-                    >
-                      {detecting ? <IconLoader2 size={18} className="animate-spin" /> : <IconCurrentLocation size={18} />}
-                    </button>
-                  </div>
-                  {cityResults.length > 0 && (
-                    <ul className={`mt-1.5 border border-[#11999e]/15 rounded-xl overflow-hidden shadow-sm ${d ? 'bg-[#0d1e20]' : 'bg-white'}`}>
-                      {cityResults.map((r) => (
-                        <li
-                          key={r.place_id}
-                          onMouseDown={() => handleCitySelect(r)}
-                          className={`px-3 py-2 text-sm hover:bg-[#11999e]/8 cursor-pointer truncate transition-colors ${bodyText}`}
-                        >
-                          {r.display_name}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {draft.location && (
-                    <p className="mt-2 text-xs text-[#11999e]/60 flex items-center gap-1">
-                      <IconCurrentLocation size={11} />
-                      {draft.location.label} ({draft.location.lat.toFixed(4)}, {draft.location.lng.toFixed(4)})
+                <SectionCard title="School of Practice" isDark={d}>
+                  {draft.school === null && (
+                    <p className="mb-3 text-xs rounded-lg px-3 py-2 border border-amber-400/40 bg-amber-400/10 text-amber-600">
+                      Choose your mosque's school. Until you do, Asr uses the Standard calculation.
                     </p>
                   )}
+                  <label htmlFor="settings-school" className={subLabelCls}>Preset</label>
+                  <select
+                    id="settings-school"
+                    value={draft.school ?? ''}
+                    onChange={(e) => setDraft((prev) => applySchool(prev, e.target.value as SchoolPreset))}
+                    className={`${inputCls} cursor-pointer`}
+                  >
+                    {draft.school === null && <option value="" disabled>Not chosen</option>}
+                    {(Object.entries(SCHOOL_PRESETS) as [SchoolPreset, { label: string }][]).map(([key, preset]) => (
+                      <option key={key} value={key}>{preset.label}</option>
+                    ))}
+                  </select>
+                  <label htmlFor="settings-asr" className={`${subLabelCls} mt-3`}>Asr calculation</label>
+                  <select
+                    id="settings-asr"
+                    value={draft.asrMethod}
+                    onChange={(e) => setDraft((prev) => setAsrMethod(prev, e.target.value as AsrMethod))}
+                    className={`${inputCls} cursor-pointer`}
+                  >
+                    {(Object.entries(ASR_METHOD_LABELS) as [AsrMethod, string][]).map(([key, label]) => (
+                      <option key={key} value={key}>{label}</option>
+                    ))}
+                  </select>
+                  <p className={`mt-1.5 text-xs ${mutedText}`}>
+                    A preset only fills in starting values. Set iqamah and Jumu'ah times under Prayers.
+                  </p>
+                </SectionCard>
+
+                <SectionCard title="Location" isDark={d}>
+                  <LocationPicker
+                    value={draft.location}
+                    onChange={(location) => setDraft((prev) => ({ ...prev, location }))}
+                    tone={d ? 'dark' : 'light'}
+                  />
                 </SectionCard>
 
                 <SectionCard title="Calculation Method" isDark={d}>

@@ -5,13 +5,12 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth'
-import { doc, writeBatch } from 'firebase/firestore'
 import { IconEye, IconEyeOff } from '@tabler/icons-react'
-import { auth, db } from '../firebase'
-import { LocationSearch } from './LocationSearch'
-import type { LocationState, UserProfile, MosqueSettings } from '../types'
-import { DEFAULT_SETTINGS } from '../types'
-import { settingsStorageKey } from '../hooks/useSettings'
+import { auth } from '../firebase'
+import { LocationPicker } from './LocationPicker'
+import type { LocationState, SchoolPreset, UserProfile } from '../types'
+import { newAccountSettings, SCHOOL_PRESETS } from '../lib/settings'
+import { clearLocalSettings, createAccountDocuments, writeLocalSettings } from '../lib/accountStore'
 
 type Mode = 'signin' | 'signup'
 
@@ -43,6 +42,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
   const [mosqueName, setMosqueName] = useState('')
   const [phone, setPhone] = useState('')
   const [location, setLocation] = useState<LocationState | null>(null)
+  const [school, setSchool] = useState<SchoolPreset | ''>('')
 
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -55,6 +55,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
     setMosqueName('')
     setPhone('')
     setLocation(null)
+    setSchool('')
     setShowPassword(false)
   }
 
@@ -86,6 +87,10 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
       setError('Please enter your mosque name.')
       return
     }
+    if (!school) {
+      setError("Please choose your mosque's school of practice.")
+      return
+    }
     if (!location) {
       setError('Please select your mosque location.')
       return
@@ -106,21 +111,14 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
         createdAt: Date.now(),
       }
 
-      const initialSettings: MosqueSettings = {
-        ...DEFAULT_SETTINGS,
-        mosqueName: mosqueName.trim(),
-        location,
-      }
+      const initialSettings = newAccountSettings({ mosqueName: mosqueName.trim(), location, school })
 
       // Firestore commits both documents or neither. Keep the signup screen
       // mounted until setup finishes, even though Auth has already signed in.
       try {
-        const batch = writeBatch(db)
-        batch.set(doc(db, 'users', uid, 'profile', 'info'), profile)
-        batch.set(doc(db, 'users', uid, 'config', 'mosque'), initialSettings)
-        await batch.commit()
+        await createAccountDocuments(uid, profile, initialSettings)
       } catch (firestoreErr: unknown) {
-        try { localStorage.removeItem(settingsStorageKey(uid)) } catch { /* optional local cache */ }
+        clearLocalSettings(uid)
         const code = (firestoreErr as { code?: string }).code ?? ''
         let rolledBack = false
         // Only a definitive rejection permits deleting this newly created user.
@@ -133,7 +131,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
       }
       // Local cache is optional; a successful cloud setup must not be rolled back
       // just because browser storage is full or disabled.
-      try { localStorage.setItem(settingsStorageKey(uid), JSON.stringify(initialSettings)) } catch { /* cloud is authoritative */ }
+      writeLocalSettings(uid, initialSettings)
     } catch (err: unknown) {
       const code = (err as { code?: string }).code ?? ''
       setError(getErrorMessage(code))
@@ -179,13 +177,28 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                    Mosque Location
+                  <label htmlFor="signup-school" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                    School of practice
                   </label>
-                  <LocationSearch onSelect={setLocation} />
-                  {location && (
-                    <p className="text-xs text-green-600 mt-1 ml-1">{location.label}</p>
-                  )}
+                  <select
+                    id="signup-school"
+                    value={school}
+                    onChange={(e) => setSchool(e.target.value as SchoolPreset | '')}
+                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  >
+                    <option value="">Choose…</option>
+                    {(Object.entries(SCHOOL_PRESETS) as [SchoolPreset, { label: string }][]).map(([key, preset]) => (
+                      <option key={key} value={key}>{preset.label}</option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-gray-400 mt-1 ml-1">Sets the Asr calculation. Every setting can be changed later.</p>
+                </div>
+
+                <div className="mb-4">
+                  <span className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                    Mosque Location
+                  </span>
+                  <LocationPicker value={location} onChange={setLocation} />
                 </div>
               </>
             )}

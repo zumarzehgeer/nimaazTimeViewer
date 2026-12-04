@@ -4,7 +4,7 @@ import { format } from 'date-fns'
 import { db } from '../firebase'
 import { fetchMonthCalendar } from '../services/aladhan'
 import { estimateFromPreviousYear, matchesInputs } from '../lib/monthCache'
-import type { LocationState, DayCache, MonthCache } from '../types'
+import type { CalculationInputs, DayCache, MonthCache } from '../types'
 import type { PrayerTimesResult } from '../services/aladhan'
 
 const FAILED_MONTHS_KEY = 'nimaaz-failed-months'
@@ -36,10 +36,9 @@ function saveFailedMonths(failed: Set<string>) {
 
 export function usePrayerCache(
   uid: string | null,
-  location: LocationState | null,
-  methodId: number | null,
+  inputs: CalculationInputs | null,
 ): UsePrayerCacheReturn {
-  const inputsKey = `${uid}|${location?.lat}|${location?.lng}|${methodId}`
+  const inputsKey = `${uid}|${inputs?.lat}|${inputs?.lng}|${inputs?.methodId}|${inputs?.asrMethod}`
   const [cache, setCache] = useState<{ key: string; days: Record<string, DayCache> }>({ key: '', days: {} })
   const [syncing, setSyncing] = useState(false)
   const [syncProgress, setSyncProgress] = useState(0)
@@ -54,10 +53,10 @@ export function usePrayerCache(
   const syncTotal = (new Date().getMonth() + 1 >= 11 ? 2 : 1) * 12
 
   useEffect(() => {
-    if (!uid || !location) return
+    if (!uid || !inputs) return
 
     let aborted = false
-    const { lat, lng } = location
+    const { lat, lng, methodId, asrMethod } = inputs
     const now = new Date()
     const currentYear = now.getFullYear()
     const currentMonth = now.getMonth() + 1
@@ -96,7 +95,7 @@ export function usePrayerCache(
         if (snap?.exists()) {
           const stored = snap.data() as MonthCache
           const fresh = Date.now() - stored.fetchedAt < CACHE_TTL_MS
-          if (matchesInputs(stored, { lat, lng, methodId })) {
+          if (matchesInputs(stored, { lat, lng, methodId, asrMethod })) {
             if (fresh) {
               monthData = stored
               failedMonths.delete(key)
@@ -110,8 +109,8 @@ export function usePrayerCache(
           setSyncing(true)
 
           try {
-            const days = await fetchMonthCalendar(year, month, lat, lng, methodId)
-            monthData = { days, fetchedAt: Date.now(), lat, lng, methodId }
+            const days = await fetchMonthCalendar(year, month, { lat, lng, methodId, asrMethod })
+            monthData = { days, fetchedAt: Date.now(), lat, lng, methodId, asrMethod }
             // Queues to IndexedDB if offline, syncs when back online
             setDoc(docRefs[i], monthData).catch(console.error)
             failedMonths.delete(key)
@@ -127,7 +126,7 @@ export function usePrayerCache(
                 const prevSnap = await getDoc(prevYearRef)
                 if (prevSnap.exists()) {
                   const prevData = prevSnap.data() as MonthCache
-                  if (prevData.days?.length && matchesInputs(prevData, { lat, lng, methodId })) {
+                  if (prevData.days?.length && matchesInputs(prevData, { lat, lng, methodId, asrMethod })) {
                     monthData = estimateFromPreviousYear(prevData, year)
                   }
                 }
@@ -162,6 +161,8 @@ export function usePrayerCache(
     ensureYears()
 
     return () => { aborted = true }
+  // inputsKey covers every field of inputs.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputsKey, today, reconnects])
 
   const getTimingsForDate = useCallback(

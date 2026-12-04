@@ -1,5 +1,5 @@
 import { format, parse } from 'date-fns'
-import type { AladhanResponse, PrayerTimesData, HijriDate, CalculationMethod, DayCache } from '../types'
+import type { AladhanResponse, PrayerTimesData, HijriDate, CalculationMethod, DayCache, CalculationInputs } from '../types'
 
 const BASE_URL = 'https://api.aladhan.com/v1'
 
@@ -9,15 +9,15 @@ export interface PrayerTimesResult {
   method: string
 }
 
-export async function fetchPrayerTimes(
-  date: Date,
-  lat: number,
-  lng: number,
-  methodId?: number | null,
-): Promise<PrayerTimesResult> {
-  const dateStr = format(date, 'dd-MM-yyyy')
-  let url = `${BASE_URL}/timings/${dateStr}?latitude=${lat}&longitude=${lng}`
-  if (methodId != null) url += `&method=${methodId}`
+/** Query parameters for every calculation input. AlAdhan's school: 0 = standard Asr, 1 = Hanafi. */
+export function calculationQuery({ lat, lng, methodId, asrMethod }: CalculationInputs): string {
+  const params = new URLSearchParams({ latitude: String(lat), longitude: String(lng), school: asrMethod === 'hanafi' ? '1' : '0' })
+  if (methodId != null) params.set('method', String(methodId))
+  return params.toString()
+}
+
+export async function fetchPrayerTimes(date: Date, inputs: CalculationInputs): Promise<PrayerTimesResult> {
+  const url = `${BASE_URL}/timings/${format(date, 'dd-MM-yyyy')}?${calculationQuery(inputs)}`
 
   const res = await fetch(url)
 
@@ -38,15 +38,8 @@ export async function fetchPrayerTimes(
   }
 }
 
-export async function fetchMonthCalendar(
-  year: number,
-  month: number,
-  lat: number,
-  lng: number,
-  methodId?: number | null,
-): Promise<DayCache[]> {
-  let url = `${BASE_URL}/calendar/${year}/${month}?latitude=${lat}&longitude=${lng}`
-  if (methodId != null) url += `&method=${methodId}`
+export async function fetchMonthCalendar(year: number, month: number, inputs: CalculationInputs): Promise<DayCache[]> {
+  const url = `${BASE_URL}/calendar/${year}/${month}?${calculationQuery(inputs)}`
 
   const res = await fetch(url)
   if (!res.ok) throw new Error(`Request failed with status ${res.status}`)
