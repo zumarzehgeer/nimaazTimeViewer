@@ -225,7 +225,10 @@ test('a denied signup batch leaves no partial settings and can retry the same em
     projectId: 'demo-nimaaz', firestore: { host: '127.0.0.1', port: 8080, rules: text },
   })
   // Only the local emulator changes rules. Deny one of the two signup documents.
-  const denied = await loadRules(rules.replace('allow create, update: if owns(uid) && request.resource.data.uid == uid;', 'allow create, update: if false;'))
+  const profileWrite = 'allow create, update: if owns(uid) && request.resource.data.uid == uid'
+  // Without this, a reworded rule would leave nothing denied.
+  expect(rules).toContain(profileWrite)
+  const denied = await loadRules(rules.replace(profileWrite, 'allow create, update: if false && owns(uid) && request.resource.data.uid == uid'))
   const email = `retry-${Date.now()}@example.invalid`
   try {
     await providers(context)
