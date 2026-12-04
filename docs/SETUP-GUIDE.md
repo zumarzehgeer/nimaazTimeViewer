@@ -34,10 +34,10 @@ After the account is created, a short **setup** walks through the mosque, today'
 Open **Settings** (the gear button) on the display.
 
 - **General → School of Practice**: confirm the school and the Asr method.
-- **General → Location**: confirm the place. Times are calculated from it. Under it, set **Mosque time zone** with **Use the location's time zone**, so the screen shows the mosque's time even if its own clock is set to another zone.
+- **General → Location**: confirm the place. Times are calculated from it. The **Mosque time zone** under it is filled in when you choose a location, so the screen shows the mosque's time even if its own clock is set to another zone; if it is empty or wrong, press **Use the location's time zone**.
 - **General → Hijri Date**: if your area sights the new moon a day after Saudi Arabia, choose −1 day (or whatever matches your local date).
 - **General → Calculation Method**: choose the method your area follows. If you are unsure, ask your imam which timetable the mosque uses and compare a few days.
-- **General → Calculation Method → Where times come from**: *Online* downloads times a month at a time; *Calculated on this screen* works offline for any date. Press **Compare today's times** to see both side by side.
+- **General → Calculation Method → Where times come from**: *Calculated on this screen* (the choice for new accounts) works offline for any date; *Online* downloads times from AlAdhan a month at a time. Press **Compare today's times** to see both side by side.
 - **Prayers → Adjust Calculated Times**: if a prayer is always a minute or two off your timetable, move it here, for example +2 for Maghrib.
 - **Prayers → Manual Prayer Times**: if one prayer should always be at a fixed time, enter it by hand.
 

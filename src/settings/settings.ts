@@ -37,12 +37,14 @@ export function setAsrMethod(settings: MosqueSettings, asrMethod: AsrMethod): Mo
   return { ...settings, asrMethod, school }
 }
 
-export function newAccountSettings(fields: { mosqueName?: string; location?: LocationState | null; school?: SchoolPreset } = {}): MosqueSettings {
+export function newAccountSettings(fields: { mosqueName?: string; location?: LocationState | null; school?: SchoolPreset; timeZone?: string | null } = {}): MosqueSettings {
   const base: MosqueSettings = {
     ...upgradeSettings({}),
     mosqueName: fields.mosqueName ?? DEFAULT_SETTINGS.mosqueName,
     location: fields.location ?? null,
     setupDone: false,
+    timeZone: fields.timeZone ?? null,
+    calculationSource: 'device',
     // Hadith needs a provider key, so new accounts start without it.
     hadith: { ...DEFAULT_SETTINGS.hadith, enabled: false },
   }

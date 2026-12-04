@@ -10,6 +10,7 @@ import { language, LANGUAGE_LABELS, setLanguage, t, type Language } from '../../
 import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
 import { wallClock } from '../../prayer-times/time'
+import { chooseLocation } from '../chooseLocation'
 
 interface GeneralTabProps extends DraftProps {
   /** Starts the setup steps again, saving the changes made so far. */
@@ -71,7 +72,7 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
       <SectionCard title={t('Location')} isDark={d}>
         <LocationPicker
           value={draft.location}
-          onChange={(location) => setDraft((prev) => ({ ...prev, location }))}
+          onChange={(location) => { void chooseLocation(location, setDraft) }}
           tone={d ? 'dark' : 'light'}
         />
         <div className="mt-4">
@@ -118,7 +119,7 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
           className={`${inputCls} cursor-pointer`}
         >
           <option value="">
-            {draft.location ? t('Automatic (nearest: {name})', { name: automaticMethod(draft.location.lat, draft.location.lng).name }) : t('Automatic')}
+            {draft.location ? t('Automatic (nearest: {name})', { name: automaticMethod(draft.location.lat, draft.location.lng, draft.timeZone ?? deviceTimeZone()).name }) : t('Automatic')}
           </option>
           {CALCULATION_METHODS.map((m) => (
             <option key={m.id} value={m.id}>{m.name}</option>
@@ -129,7 +130,7 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
           <legend className={subLabelCls}>{t('Where times come from')}</legend>
           {([
             ['online', t('Online (AlAdhan)'), t('Downloaded a month at a time and kept for offline use.')],
-            ['device', t('Calculated on this screen (new)'), t('Works offline for any date. Matches AlAdhan to within a minute.')],
+            ['device', t('Calculated on this screen'), t('Works offline for any date. Usually within a minute of AlAdhan.')],
           ] as const).map(([value, label, hint]) => (
             <label key={value} className="flex items-start gap-2 py-1 cursor-pointer">
               <input

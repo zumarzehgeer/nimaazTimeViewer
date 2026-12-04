@@ -21,6 +21,12 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Time zone and calculation
+- Choosing a location fills in the mosque's time zone.
+- New accounts calculate prayer times on the device; existing accounts keep their setting.
+- Fixed: on-device times for the Turkey, Dubai and Morocco methods were 3 to 7 minutes from AlAdhan's, and Saudi cities such as Riyadh were given a neighbouring country's method.
+- Asr follows AlAdhan's current figures more closely.
+
 ### Holidays, feedback and the demo
 - Fixed: with a Hijri offset of −1 or more, a holiday could be skipped on the mosque's own day. Special days are now worked out on the device from the mosque's Hijri date.
 - Feedback can be sent by email where a contact address is set, without a GitHub account.

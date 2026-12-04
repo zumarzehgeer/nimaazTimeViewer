@@ -66,7 +66,7 @@ export function TimeZoneSetting({ value, location, onChange, inputCls, subLabelC
       <p className={`mt-1.5 text-xs ${mutedText}`}>
         {value && value !== device
           ? t('This screen is set to {zone}. The clock, times and countdown will follow {mosque} instead.', { zone: device, mosque: value })
-          : t('Set this when the screen, or the person setting it up, may be in another time zone.')}
+          : t('Filled in when you choose the location. Change it here if it is wrong.')}
       </p>
     </>
   )

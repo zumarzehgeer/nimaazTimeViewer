@@ -37,7 +37,7 @@ async function providers(context: BrowserContext) {
       return route.fulfill({ json: { code: 200, data: {
         timings: { Fajr: '05:30', Sunrise: '06:45', Dhuhr: '12:30', Asr: '15:30', Maghrib: '17:45', Isha: '19:15' },
         date: { hijri: { date: '01-01-1448', day: '1', weekday: { en: 'Synthetic', ar: '' }, month: { number: 1, en: 'Synthetic', ar: '' }, year: '1448' } },
-        meta: { method: { name: 'Synthetic' } },
+        meta: { method: { name: 'Synthetic' }, timezone: 'Asia/Kolkata' },
       } } })
     }
     if (url.hostname === 'api.aladhan.com' && url.pathname.includes('/methods')) return route.fulfill({ json: { data: {} } })
@@ -177,7 +177,7 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   await expect(page.getByRole('dialog')).toHaveCount(0)
   // Auth resolves before the asynchronous profile/config writes finish.
   await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'profile', 'info'))).data()).toMatchObject({ uid: user.uid, email, mosqueName: 'Synthetic signup mosque', privacy: { kind: 'consented' } })
-  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 }, school: 'hanafi', asrMethod: 'hanafi', hadith: { enabled: false }, setupDone: true, adjustments: { Maghrib: 2 }, iqamahOffsets: { Fajr: 25 } })
+  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 }, school: 'hanafi', asrMethod: 'hanafi', timeZone: 'Asia/Kolkata', calculationSource: 'device', hadith: { enabled: false }, setupDone: true, adjustments: { Maghrib: 2 }, iqamahOffsets: { Fajr: 25 } })
 })
 
 test('a forgotten password sends a reset link without revealing whether an account exists', async ({ page, context }) => {

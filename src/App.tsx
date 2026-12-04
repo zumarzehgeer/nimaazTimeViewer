@@ -37,6 +37,7 @@ import { useScreenTheme } from './display/useScreenTheme';
 import { useQuietReload } from './shared/useQuietReload';
 import { LocationSetupScreen, SettingsStatusScreen, StartingScreen, TimesErrorScreen, TimesLoadingScreen } from './StatusScreens';
 import { SaveFailedPrompt } from './settings/SaveFailedPrompt';
+import { chooseLocation } from './settings/chooseLocation';
 
 export default function App() {
   const instant = useClock();
@@ -110,7 +111,7 @@ export default function App() {
   if (!user || signupPending) return <AuthScreen onSignupPendingChange={setSignupPending} />;
   // Setup must not overwrite settings that have not loaded yet.
   if (settingsStatus === 'loading' || settingsStatus === 'error') return <SettingsStatusScreen status={settingsStatus} />;
-  if (!settings.location) return <LocationSetupScreen onChange={(location) => setSettings((prev) => ({ ...prev, location }))} />;
+  if (!settings.location) return <LocationSetupScreen onChange={(location) => { void chooseLocation(location, setSettings) }} />;
   if (loading && !data) return <TimesLoadingScreen background={bgClass} dark={loadingScreenDark} />;
   if (error && !data) return <TimesErrorScreen error={error} onRetry={retry} />;
 

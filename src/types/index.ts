@@ -244,7 +244,7 @@ export interface MosqueSettings {
   /** null until the mosque chooses; older accounts were created before this setting existed. */
   school: SchoolPreset | null
   asrMethod: AsrMethod
-  /** online until the mosque switches; on-device calculation is being compared before it becomes the default. */
+  /** New accounts calculate on the device; older ones stay online until the mosque switches. */
   calculationSource: CalculationSource
   /** Minutes added to each calculated time (negative: earlier). Missing means 0. */
   adjustments: Partial<Record<AdjustablePrayer, number>>
