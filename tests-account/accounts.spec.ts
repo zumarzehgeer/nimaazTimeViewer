@@ -334,3 +334,39 @@ test('an Eid prayer announcement set in Settings is saved and shown on the displ
   await terminate(db)
   await deleteApp(app)
 })
+
+test('a new version is loaded on the display at a quiet moment, never with Settings open', async ({ browser }) => {
+  // A fixed-offset zone where it is now between 2 and 4 AM, far from every synthetic prayer time.
+  const zone = Array.from({ length: 27 }, (_, i) => `Etc/GMT${i - 14 >= 0 ? '+' : ''}${i - 14}`)
+    .find((name) => [2, 3].includes(Number(new Intl.DateTimeFormat('en-GB', { timeZone: name, hour: 'numeric', hourCycle: 'h23' }).format(new Date()))))!
+  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `update-${Date.now()}`)
+  const auth = getAuth(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const email = `update-${Date.now()}@example.invalid`
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Update mosque', timeZone: zone })
+  await terminate(db)
+  await deleteApp(app)
+
+  const context = await browser.newContext()
+  await providers(context)
+  const page = await context.newPage()
+  await page.goto('/')
+  await page.getByPlaceholder('admin@mosque.com').fill(email)
+  await page.getByPlaceholder('••••••••').fill(password)
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await expect(page.getByText('Update mosque', { exact: true })).toBeVisible()
+
+  const marker = () => page.evaluate(() => (window as unknown as { beforeUpdate?: boolean }).beforeUpdate === true)
+  await page.evaluate(() => { (window as unknown as { beforeUpdate: boolean }).beforeUpdate = true })
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.evaluate(() => window.dispatchEvent(new Event('nimaaz:update-ready')))
+  await page.waitForTimeout(1500)
+  expect(await marker()).toBe(true)
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect.poll(marker).toBe(false)
+  await expect(page.getByText('Update mosque', { exact: true })).toBeVisible()
+  await context.close()
+})

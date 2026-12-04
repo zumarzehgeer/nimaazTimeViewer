@@ -21,6 +21,8 @@ import { activeEidAnnouncements } from './lib/eid';
 import { calculationInputs } from './lib/settings';
 import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
 import { wallClock } from './lib/time';
+import { isQuietMoment } from './lib/updates';
+import { useUpdateReady } from './hooks/useUpdateReady';
 
 export default function App() {
   const instant = useClock();
@@ -89,6 +91,14 @@ export default function App() {
   const tomorrowCongregationalPrayers = filterCongregational(tomorrowPrayers, tomorrowIsFriday);
 
   const { nextPrayer, countdown, isTomorrow } = useCountdown(congregationalPrayers, date, now, tomorrowCongregationalPrayers, tomorrow);
+
+  // A new version has taken over: load it on the display (never mid sign-in) once no adhan or
+  // iqamah is near and Settings is closed.
+  const updateReady = useUpdateReady();
+  const minute = Math.floor(instant.getTime() / 60_000);
+  useEffect(() => {
+    if (updateReady && accountUid && !showSettings && isQuietMoment(now, prayers)) window.location.reload();
+  }, [updateReady, accountUid, showSettings, minute]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-switch theme: dark after Maghrib, light after Fajr
   const prevAutoTheme = useRef<boolean | null>(null);
