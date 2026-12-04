@@ -1,5 +1,5 @@
 // Urdu, keyed by the English text. A draft written without a native reader's review: corrections welcome.
-// Keep every {placeholder} of the key. tests-unit/i18n.test.mts fails when an entry is missing.
+// Keep every {placeholder} of the key. tests/unit/i18n.test.mts fails when an entry is missing.
 export const ur: Record<string, string> = {
   // Prayers
   "Fajr": "فجر",

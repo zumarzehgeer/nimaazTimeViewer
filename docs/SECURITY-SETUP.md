@@ -36,7 +36,7 @@ The key in the app is public by design. Restricting it stops other websites usin
 2. Under **Application restrictions**, choose **Websites** and add:
    - `https://nimaaztimeviewer.zumarzehgeer.workers.dev/*`
    - `https://<project-id>.firebaseapp.com/*` (password reset and verification links open here)
-   - the address of any other deployment still in use, such as Vercel
+   - the address of any other deployment you add
    - `http://localhost:5173/*` only if you develop against this project
 3. Leave **API restrictions** as they are. Save, and wait five minutes.
 4. Test sign-in on the live site, and open a password reset email's link.

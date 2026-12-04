@@ -1,8 +1,8 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { cloudflareAnalytics } from './build/cloudflareAnalytics'
-import { previewHeaders } from './build/securityHeaders'
+import { cloudflareAnalytics } from './vite-plugins/cloudflareAnalytics'
+import { previewHeaders } from './vite-plugins/securityHeaders'
 
 export default defineConfig(({ mode }) => ({
   plugins: [
@@ -12,8 +12,6 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       injectRegister: false,
       registerType: 'autoUpdate',
-      // Retiring an old host: replace its installed worker with one that removes itself.
-      selfDestroying: Boolean(process.env.VITE_MOVED_TO),
       // manifest is provided via public/manifest.webmanifest
       manifest: false,
       includeAssets: ['icons/*.png', 'icons/*.svg'],

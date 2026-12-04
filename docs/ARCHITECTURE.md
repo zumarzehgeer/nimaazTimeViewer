@@ -1,6 +1,24 @@
 # Architecture
 
-A single-page React app. Firebase holds accounts and settings; a small server route (`worker/`, or `api/` on Vercel) serves the hadith proxy, the server time and error reports.
+A single-page React app. Firebase holds accounts and settings; a small server route (`server/`) serves the hadith proxy, the server time and error reports.
+
+## Project layout
+
+| Folder or file | What it is |
+|---|---|
+| `src/` | The app |
+| `server/` | The three `/api` routes, run by Cloudflare Workers |
+| `public/` | Files served as they are: icons, the app manifest, security headers |
+| `tests/` | Every test; see [tests/README.md](../tests/README.md) |
+| `vite-plugins/` | Two small additions to the build: security headers for preview, and web analytics |
+| `docs/` | Guides |
+| `firestore.rules` | The database rules |
+| `wrangler.jsonc` | Cloudflare deployment |
+
+The other files in the root configure the tools and have to stay there.
+
+`dist/`, `test-results/`, `node_modules/` and `.wrangler/` are generated and can be deleted at any time
+(`npm ci` restores `node_modules/`).
 
 ## How the app starts
 
@@ -31,7 +49,7 @@ A single-page React app. Firebase holds accounts and settings; a small server ro
 
 ## Rules between folders
 
-`tests-unit/architecture.test.mts` checks the first two.
+`tests/unit/architecture.test.mts` checks the first two.
 
 1. Only `cloud/` imports `firebase/firestore`. Other code asks `cloud/` for what it needs, so document paths are written in one place.
 2. The guest demo and the legal pages never import `cloud/` or Firebase.
@@ -47,14 +65,15 @@ A single-page React app. Firebase holds accounts and settings; a small server ro
 | Change how the next prayer is chosen | `prayer-times/countdown.ts` |
 | Change calculation | `prayer-times/calculate.ts`; run the year sweep and the AlAdhan comparison tests |
 | Store something new for an account | `cloud/`, `firestore.rules`, account deletion in `cloud/accountStore.ts`, the privacy notice |
-| Call a new outside service | `public/_headers` and `vercel.json` (otherwise the browser blocks it), the privacy notice |
+| Call a new outside service | `public/_headers` (otherwise the browser blocks it), the privacy notice |
 | Add text people read | Wrap it in `t()` and add the Urdu to `i18n/ur.ts` |
 
 ## Tests
 
-| Command | Covers |
-|---|---|
-| `npm test` | Rules, calculation, server routes (no browser) |
-| `npm run test:e2e` | The built app in a browser, without Firebase |
-| `npm run test:emulators` | Accounts and Firestore rules against local emulators (needs Java) |
-| `npm run test:upgrade` | An installed older version moving to the new one |
+[tests/README.md](../tests/README.md) describes each kind of test and how to run it.
+
+## Dependency overrides
+
+`package.json` pins three indirect packages to patched versions: `@grpc/grpc-js` (under Firestore), `glob` (under
+Workbox) and `ws` (under Miniflare). Remove an override once its parent package ships a safe version itself. CI fails
+on any moderate or worse `npm audit` finding.

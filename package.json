@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && tsc -p tsconfig.node.json && vite build",
     "preview": "vite preview",
-    "test": "node --test tests-unit/*.test.mts",
-    "test:e2e": "node scripts/build-browser-test.mjs && playwright test",
-    "test:emulators": "npx --yes firebase-tools@15.36.0 emulators:exec --project demo-nimaaz --config firebase.emulators.json --only auth,firestore \"node scripts/run-account-tests.mjs\"",
-    "test:upgrade": "node scripts/build-upgrade-test.mjs && playwright test --config playwright.upgrade.config.ts",
+    "test": "node --test tests/unit/*.test.mts",
+    "test:e2e": "node tests/build-test-app.mjs && playwright test --config tests/browser/playwright.config.ts",
+    "test:emulators": "npx --yes firebase-tools@15.36.0 emulators:exec --project demo-nimaaz --config firebase.emulators.json --only auth,firestore \"node tests/accounts/run.mjs\"",
+    "test:upgrade": "node tests/upgrade/build.mjs && playwright test --config tests/upgrade/playwright.config.ts",
     "preview:worker": "npm run build && wrangler dev"
   },
   "dependencies": {

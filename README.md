@@ -8,7 +8,7 @@ The guest demo uses synthetic prayer times and an example clock. It needs no acc
 
 Guest mode and the account application are available from the same Cloudflare Workers deployment. The guest URL above opens synthetic data without an account; Account sign-in opens the separate authenticated flow. The implementation and its validation are merged into the default branch.
 
-![Nimaaz guest demo on desktop](docs/nimaaz-guest-desktop.png)
+![Nimaaz guest demo on desktop](docs/images/nimaaz-guest-desktop.png)
 
 Setting it up at a mosque? Follow the [setup guide](docs/SETUP-GUIDE.md): it covers the account, school of practice, checking times, iqamah, and preparing the screen. Every feature is free. The app is in early testing, so check times against your mosque's timetable.
 
@@ -88,7 +88,7 @@ Open the URL printed by Vite. On Windows, use `npm.cmd` if PowerShell execution 
 
 1. Register a web app in your development Firebase project and populate all six `VITE_FIREBASE_*` values from its configuration.
 2. Enable email/password sign-in in Firebase Authentication and authorize the development hostname if required.
-3. Create a Cloud Firestore database. Review the proposed owner-only `firestore.rules` against your requirements and the paths below. Those rules are tested locally; they have not been read from or deployed to the existing live project. No production rule deployment is performed by the commands in this README.
+3. Create a Cloud Firestore database. Publish `firestore.rules` to it ([docs/APP-CHECK.md](docs/APP-CHECK.md) shows the command for a development project). No other command in this README deploys rules.
 4. Start the app and use a disposable development account and synthetic mosque details. Choose a location and verify the display/settings in that isolated project.
 
 Firebase web-app configuration is embedded in the browser bundle; it is not a service-account credential or a substitute for Firestore rules. Never put Firebase Admin credentials or private service-account keys in `VITE_*` variables.
@@ -118,11 +118,11 @@ Optional, off when unset:
 
 Missing `VITE_FIREBASE_API_KEY` causes the application to stop at runtime with a configuration message. A successful build alone does not validate Firebase configuration, sign-in or database access.
 
-Hadith content is optional and configured in application settings. Its current API key is supplied by the browser to `/api/hadith`; do not use a privileged credential. The Vite development proxy handles that endpoint locally. In production, `worker/index.js` serves it on Cloudflare Workers (`api/hadith.js` is the Vercel equivalent); a static host must provide an equivalent endpoint for that feature.
+Hadith content is optional and configured in application settings. Its current API key is supplied by the browser to `/api/hadith`; do not use a privileged credential. The Vite development proxy handles that endpoint locally. In production, `server/index.js` serves it on Cloudflare Workers; a static host must provide an equivalent endpoint for that feature.
 
 ### Deploy to Cloudflare Workers
 
-`wrangler.jsonc` serves the built `dist/` assets and sends `/api/*` requests to `worker/index.js`. In Cloudflare Workers Builds, use:
+`wrangler.jsonc` serves the built `dist/` assets and sends `/api/*` requests to `server/index.js`. In Cloudflare Workers Builds, use:
 
 | Setting | Value |
 |---|---|
@@ -134,13 +134,9 @@ Hadith content is optional and configured in application settings. Its current A
 
 The Firebase values are read at build time, so they must be build variables, and changing them requires a new build. `.node-version` selects Node 24. To run the built app together with the Worker locally, use `npm run preview:worker`.
 
-### Retiring the previous Vercel address
-
-The new address is a separate browser origin: users sign in again, and installed apps and open screens keep using the old one. After verifying the new deployment, set the build variable `VITE_MOVED_TO=https://nimaaztimeviewer.zumarzehgeer.workers.dev` **on Vercel only** and redeploy there. That build replaces the old service worker with a self-removing one and redirects visitors. Never set it on Cloudflare. A screen picks up the change when its browser next checks for a worker update, typically on reload, so a screen that is never reloaded may need a manual visit. Keep the old deployment online until every screen has moved.
-
 ## Code tour
 
-The source is grouped by feature. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes each folder, the rules between them and where to make common changes; [GLOSSARY.md](GLOSSARY.md) explains the words the code uses.
+The source is grouped by feature. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes each folder, the rules between them and where to make common changes; [docs/GLOSSARY.md](docs/GLOSSARY.md) explains the words the code uses.
 
 | Folder | What is in it |
 |---|---|
@@ -153,7 +149,8 @@ The source is grouped by feature. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) d
 | `src/cloud/` | Everything that talks to Firestore |
 | `src/shared/` | Small pieces used across features |
 | `src/legal/`, `src/demo/`, `src/i18n/`, `src/types/` | Legal pages, the guest demo, languages and shared types |
-| `worker/`, `api/` | The server routes on Cloudflare and Vercel |
+| `server/` | The `/api` routes on Cloudflare |
+| `tests/` | Every test, described in [tests/README.md](tests/README.md) |
 
 ### Data flow and storage
 
@@ -165,7 +162,7 @@ Firestore paths used by the source:
 users/{uid}/profile/info
 users/{uid}/config/mosque
 users/{uid}/prayerCache/{YYYY-MM}
-users/{uid}/media/{pictureId}
+users/{uid}/media/{picture-1 … picture-5}
 users/{uid}/screens/{screenId}
 ```
 
@@ -182,11 +179,11 @@ npm run test:upgrade
 npm run preview
 ```
 
-The build performs TypeScript checking and creates `dist/`. Preview serves the static build without an API; `npm run preview:worker` includes the Cloudflare Worker. Node's test runner covers schedule boundaries and overrides. The browser-test command first creates a test-only build with synthetic Firebase configuration, then runs desktop and mobile Chromium cases, including isolated guest behavior, controls and focus, and configured sign-in-shell caching with offline navigation into guest mode. Firebase/provider requests are blocked in the account-shell test; no credentials are entered. CI separately builds without Firebase configuration before these browser checks. The separate [local account suite](docs/ACCOUNT-VALIDATION.md) uses official Auth/Firestore emulators for owner-only rules and account behavior, with synthetic/blocked providers. See the dated [validation and dependency record](docs/VALIDATION.md).
+The build checks types and creates `dist/`. Preview serves the static build without an API; `npm run preview:worker` includes the Cloudflare Worker. [tests/README.md](tests/README.md) describes the tests, including the ones that need Firebase's local emulators.
 
 ## On-device calculation and AlAdhan
 
-`tests-unit/calculate.test.mts` compares the on-device times with AlAdhan's published calendars in `tests-unit/fixtures/aladhan-reference.json`: a full 2027 year for Srinagar (Karachi method, standard and Hanafi Asr) and one or two months each for MWL, ISNA, Umm al-Qura (including Ramadan), Egyptian, Tehran, Lisbon, Jordan and Moonsighting. Every time is within one minute of AlAdhan, and the Hijri dates are identical. Refresh the reference with `node scripts/fetch-aladhan-reference.mjs`.
+`tests/unit/calculate.test.mts` compares the on-device times with AlAdhan's published calendars in `tests/unit/fixtures/aladhan-reference.json`: a full 2027 year for Srinagar (Karachi method, standard and Hanafi Asr) and one or two months each for MWL, ISNA, Umm al-Qura (including Ramadan), Egyptian, Tehran, Lisbon, Jordan and Moonsighting. Every time is within one minute of AlAdhan, and the Hijri dates are identical. Refresh the reference with `node tests/unit/fixtures/fetch-aladhan-reference.mjs`.
 
 To match AlAdhan rather than adhan's own defaults, `src/prayer-times/calculate.ts`:
 
@@ -200,7 +197,7 @@ Remaining one-minute differences come from rounding and the two libraries' astro
 ## Security
 
 - Database rules and the console settings that code cannot change: [docs/SECURITY-SETUP.md](docs/SECURITY-SETUP.md).
-- Pages are served with a content security policy and related headers from `public/_headers` (repeated in `vercel.json`). A new outside service must be added there, or the browser will block it; browser tests run under the same policy.
+- Pages are served with a content security policy and related headers from `public/_headers`. A new outside service must be added there, or the browser will block it; browser tests run under the same policy.
 - The app uses email and password sign-in only. Adding pop-up or redirect sign-in needs `getAuth` or a resolver in `src/cloud/firebase.ts`.
 - Signing out removes the browser's offline copy of the account's documents, once queued changes have been sent.
 
@@ -213,7 +210,7 @@ Remaining one-minute differences come from rounding and the two libraries' astro
 - Offline fallback can reuse stale calendar data, including previous-year data when available. Treat this as approximate fallback behavior and confirm schedules against local mosque guidance.
 - Public APIs, fonts and optional content depend on network access and provider availability. Cached assets do not guarantee complete offline operation.
 - Hosted Firebase operations and every historical worker remain unvalidated. A reconstructed prior-registration upgrade and signup rollback/retry are tested; emulator coverage is not full production parity.
-- `npm audit` reported no known vulnerabilities on 4 December 2026, with the scoped overrides in `package.json` in place. That describes published advisories on that day only. The [validation record](docs/VALIDATION.md) holds the earlier findings.
+- `npm audit` reported no known vulnerabilities on 4 December 2026, with the scoped overrides in `package.json` in place. That describes published advisories on that day only.
 
 ## Attribution
 

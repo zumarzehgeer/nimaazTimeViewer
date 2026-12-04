@@ -115,7 +115,7 @@ const julianDay = (ms: number) => ms / 86_400_000 + 2440587.5
  *
  * adhan takes the Sun's declination at 0h UT; AlAdhan's published times differ from that by
  * up to 2 minutes, in a seasonal pattern. Fitted against a year of AlAdhan's output
- * (tests-unit/calculate.test.mts), the closest model takes the shadow angle from the
+ * (tests/unit/calculate.test.mts), the closest model takes the shadow angle from the
  * declination 53 hours after local midnight, then solves the hour angle with the declination
  * at Asr itself. It matches AlAdhan to the minute on most days and is never more than a minute out.
  */

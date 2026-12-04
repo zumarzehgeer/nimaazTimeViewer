@@ -17,7 +17,7 @@ export const SUPPORT_NAME: string = import.meta.env.VITE_SUPPORT_NAME?.trim() ??
 export const ERROR_REPORTS_ENABLED = import.meta.env.VITE_ERROR_REPORTS === 'true'
 /** reCAPTCHA Enterprise site key for Firebase App Check; unset, App Check is off. */
 export const APP_CHECK_SITE_KEY: string = import.meta.env.VITE_RECAPTCHA_SITE_KEY?.trim() ?? ''
-/** Whether the build added Cloudflare Web Analytics (see build/cloudflareAnalytics.ts). */
+/** Whether the build added Cloudflare Web Analytics (see vite-plugins/cloudflareAnalytics.ts). */
 export const ANALYTICS_ENABLED = Boolean(import.meta.env.VITE_CF_ANALYTICS_TOKEN?.trim())
 
 export type LegalPageName = 'privacy' | 'terms'

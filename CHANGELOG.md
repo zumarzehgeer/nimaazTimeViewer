@@ -26,3 +26,4 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 
 ### Removed
 - Signing a TV in from a phone and several managers per mosque. Both had been built but never switched on.
+- The Vercel deployment. The app is hosted on Cloudflare only.
