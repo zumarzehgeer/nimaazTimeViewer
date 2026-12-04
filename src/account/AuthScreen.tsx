@@ -1,45 +1,17 @@
 import { useState } from 'react'
-import {
-  createUserWithEmailAndPassword,
-  deleteUser,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signOut,
-} from 'firebase/auth'
+import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth'
 import { IconEye, IconEyeOff } from '@tabler/icons-react'
 import { auth } from '../cloud/firebase'
-import { LocationPicker } from '../settings/LocationPicker'
 import { SupportButton } from '../shared/SupportButton'
-import type { LocationState, SchoolPreset, UserProfile } from '../types'
-import { newAccountSettings, SCHOOL_PRESETS } from '../settings/settings'
-import { clearLocalSettings, createAccountDocuments, writeLocalSettings } from '../cloud/accountStore'
+import type { LocationState, SchoolPreset } from '../types'
 import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../shared/links'
-import { PRIVACY_VERSION, privacySeenKey } from './privacyVersion'
+import { getErrorMessage, RESET_SENT } from './authMessages'
+import { createMosqueAccount } from './createMosqueAccount'
+import { MosqueSignUpFields } from './MosqueSignUpFields'
 import { language, LANGUAGE_LABELS, setLanguage, t } from '../i18n'
 import { tRich } from '../i18n/rich'
 
 type Mode = 'signin' | 'signup' | 'reset'
-
-// The same message whether or not the email has an account, so the form cannot be used to discover accounts.
-const RESET_SENT = t('If an account uses this email, a password reset link is on its way. Check your inbox and spam folder, and use the newest link if you asked more than once.')
-
-const AUTH_ERRORS: Record<string, string> = {
-  'auth/email-already-in-use': t('An account with this email already exists.'),
-  'auth/invalid-credential': t('Incorrect email or password.'),
-  'auth/wrong-password': t('Incorrect email or password.'),
-  'auth/user-not-found': t('No account found with this email.'),
-  'auth/weak-password': t('Password must be at least 6 characters.'),
-  'auth/invalid-email': t('Please enter a valid email address.'),
-  'auth/network-request-failed': t('No internet connection. Please try again when online.'),
-  'auth/too-many-requests': t('Too many attempts. Please try again later.'),
-  'setup/rolled-back': t('Setup could not be saved. No account was kept; please try again.'),
-  'setup/account-retained': t('Setup could not be confirmed. Your account may exist; sign in with this email instead of creating it again.'),
-}
-
-function getErrorMessage(code: string): string {
-  return AUTH_ERRORS[code] ?? t('Something went wrong. Please try again.')
-}
 
 export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (pending: boolean) => void }) {
   const [mode, setMode] = useState<Mode>('signin')
@@ -143,43 +115,9 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
     setLoading(true)
     onSignupPendingChange(true)
     try {
-      const credential = await createUserWithEmailAndPassword(auth, email.trim(), password)
-      const { uid } = credential.user
-
-      const profile: UserProfile = {
-        uid,
-        email: email.trim(),
-        mosqueName: mosqueName.trim(),
-        phoneNumber: phone.trim(),
-        location,
-        createdAt: Date.now(),
-        privacy: { version: PRIVACY_VERSION, at: Date.now(), kind: 'consented' },
-      }
-
-      const initialSettings = newAccountSettings({ mosqueName: mosqueName.trim(), location, school })
-
-      // Firestore commits both documents or neither. Keep the signup screen
-      // mounted until setup finishes, even though Auth has already signed in.
-      try {
-        await createAccountDocuments(uid, profile, initialSettings)
-      } catch (firestoreErr: unknown) {
-        clearLocalSettings(uid)
-        const code = (firestoreErr as { code?: string }).code ?? ''
-        let rolledBack = false
-        // Only a definitive rejection permits deleting this newly created user.
-        // A lost acknowledgment must not delete an account whose batch may exist.
-        if (['permission-denied', 'unauthenticated', 'invalid-argument'].includes(code)) {
-          try { await deleteUser(credential.user); rolledBack = true } catch { /* retain a recoverable account */ }
-        }
-        await signOut(auth)
-        throw { code: rolledBack ? 'setup/rolled-back' : 'setup/account-retained' }
-      }
-      // Local cache is optional; a successful cloud setup must not be rolled back
-      // just because browser storage is full or disabled.
-      writeLocalSettings(uid, initialSettings)
-      try { localStorage.setItem(privacySeenKey(uid), PRIVACY_VERSION) } catch { /* read from the profile instead */ }
-      // The display prompts until the address is verified, with a button to send this again.
-      sendEmailVerification(credential.user).catch((err) => console.error('Could not send the verification email', err))
+      await createMosqueAccount({
+        email: email.trim(), password, mosqueName: mosqueName.trim(), phoneNumber: phone.trim(), location, school,
+      })
     } catch (err: unknown) {
       const code = (err as { code?: string }).code ?? ''
       setError(getErrorMessage(code))
@@ -215,48 +153,8 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
                 {t("Enter the email you use to sign in. We'll send a link to choose a new password.")}
               </p>
             )}
-            {/* Sign-up only fields */}
             {mode === 'signup' && (
-              <>
-                <div className="mb-4">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                    {t('Mosque Name')}
-                  </label>
-                  <input
-                    type="text"
-                    value={mosqueName}
-                    onChange={(e) => setMosqueName(e.target.value)}
-                    placeholder={t('e.g. Masjid Al-Nur')}
-                    required
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                  />
-                </div>
-
-                <div className="mb-4">
-                  <label htmlFor="signup-school" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                    {t('School of practice')}
-                  </label>
-                  <select
-                    id="signup-school"
-                    value={school}
-                    onChange={(e) => setSchool(e.target.value as SchoolPreset | '')}
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                  >
-                    <option value="">{t('Choose…')}</option>
-                    {(Object.entries(SCHOOL_PRESETS) as [SchoolPreset, { label: string }][]).map(([key, preset]) => (
-                      <option key={key} value={key}>{t(preset.label)}</option>
-                    ))}
-                  </select>
-                  <p className="text-xs text-gray-400 mt-1 ml-1">{t('Sets the Asr calculation. Every setting can be changed later.')}</p>
-                </div>
-
-                <div className="mb-4">
-                  <span className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                    {t('Mosque Location')}
-                  </span>
-                  <LocationPicker value={location} onChange={setLocation} />
-                </div>
-              </>
+              <MosqueSignUpFields mosqueName={mosqueName} onMosqueName={setMosqueName} school={school} onSchool={setSchool} location={location} onLocation={setLocation} />
             )}
 
             {/* Email */}
