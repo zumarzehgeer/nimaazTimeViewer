@@ -143,6 +143,23 @@ test('a forgotten password sends a reset link without revealing whether an accou
   await expect(page.getByRole('button', { name: 'Sign In', exact: true })).toBeVisible()
 })
 
+test('prayer times that fail to load can be retried at once', async ({ page, context }) => {
+  let available = false
+  await providers(context)
+  // Registered last, so it runs first: fail the prayer-time provider until it is "back".
+  await context.route('https://api.aladhan.com/**', (route) => {
+    if (!available && route.request().url().includes('/timings/')) return route.abort()
+    return route.fallback()
+  })
+  await page.goto('/')
+  await signIn(page, 0)
+  await expect(page.getByText('Prayer times could not be loaded.', { exact: true })).toBeVisible()
+  available = true
+  await page.getByRole('button', { name: 'Try again now', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible()
+  await expect(page.getByText('Prayer times could not be loaded.', { exact: true })).toHaveCount(0)
+})
+
 test('a denied signup batch leaves no partial settings and can retry the same email', async ({ page, context }) => {
   const rules = await readFile('firestore.rules', 'utf8')
   const loadRules = (text: string) => initializeTestEnvironment({
