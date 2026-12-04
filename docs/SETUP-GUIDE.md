@@ -25,7 +25,7 @@ Open the [guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/demo). I
 5. Enter the email and a password, tick the box to agree to the terms and privacy notice, then **Create Account**.
 6. Open the verification link emailed to you (check the spam folder), then press **I've verified** on the card on the screen.
 
-Forgot the password later? Choose **Forgot password?** on the sign-in screen and a reset link is emailed.
+Forgot the password later? Choose **Forgot password?** on the sign-in screen and a reset link is emailed. Changing the password signs the other devices out, so sign in again on every mosque screen straight away.
 
 After the account is created, a short **setup** walks through the mosque, today's times, iqamah and Jumu'ah, and the screen. **Skip setup** leaves it at any point, and **Settings → General → Run setup again** brings it back. The sections below explain the same settings in more detail.
 
@@ -59,7 +59,7 @@ Compare every prayer, including Sunrise, with your printed timetable for at leas
 
 **Notices → Scheduled and Janazah Notices**: add an announcement with a first and last day, so it starts and stops on its own. A **Janazah notice** shows prominently with the time and place until an hour after the prayer. Publish a name only with the family's agreement.
 
-**Notices → Pictures**: add up to five pictures, such as a poster, each with an optional caption and last day. They take turns with the hadith. Pictures are saved as soon as you add or remove them. Do not upload pictures of people without their permission.
+**Notices → Pictures**: add up to five pictures, such as a poster, each with an optional caption and last day. They take turns with the hadith. Pictures are saved as soon as you add or remove them. Adding one needs a connection. Do not upload pictures of people without their permission.
 
 ## 5. Hadith (optional)
 

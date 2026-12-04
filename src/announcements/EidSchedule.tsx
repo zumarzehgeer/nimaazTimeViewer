@@ -62,14 +62,14 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
           {announcements.map((eid) => (
             <li key={eid.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 border text-xs ${rowBg} ${eid.date < todayKey ? 'opacity-50' : ''}`}>
               <span className="flex-1">
-                <span className="font-semibold text-[#11999e]">{eid.name}</span> {formatDay(eid.date)}
+                <span className="font-semibold text-[#11999e]">{t(eid.name)}</span> {formatDay(eid.date)}
                 <span className="block">{eid.times.map(twelveHour).join(' · ')}</span>
                 <span className={mutedText}>{eid.date < todayKey ? t('Past') : t('Shown from {date}', { date: formatDay(eid.showFrom) })}</span>
               </span>
               <button
                 type="button"
                 onClick={() => onChange(announcements.filter((a) => a.id !== eid.id))}
-                aria-label={t('Remove {name} on {date}', { name: eid.name, date: formatDay(eid.date) })}
+                aria-label={t('Remove {name} on {date}', { name: t(eid.name), date: formatDay(eid.date) })}
                 className={`p-1 rounded ${mutedText} hover:text-red-500`}
               >
                 <IconX size={13} />

@@ -1,7 +1,7 @@
 import { t } from '../i18n/index.ts'
 
 // The same message whether or not the email has an account, so the form cannot be used to discover accounts.
-export const RESET_SENT = t('If an account uses this email, a password reset link is on its way. Check your inbox and spam folder, and use the newest link if you asked more than once.')
+export const RESET_SENT = t('If an account uses this email, a password reset link is on its way. Check your inbox and spam folder, and use the newest link if you asked more than once. After changing the password, sign in again on every screen.')
 
 const WRONG_CREDENTIALS = t('Incorrect email or password.')
 const WEAK_PASSWORD = t('Choose a longer or stronger password.')

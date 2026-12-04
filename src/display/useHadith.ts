@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { cacheHadith, cachedHadith, hadithKey } from './hadithCache'
+import { keepCurrent } from './keepCurrent'
 import type { DisplayHadith, HadithCollection, PinnedHadith } from '../types'
 import { getRotationSlot, pickHadithTarget, fetchHadith } from './hadith'
 
@@ -22,81 +24,56 @@ export function useHadith(options: UseHadithOptions): UseHadithReturn {
   const [hadith, setHadith] = useState<DisplayHadith | null>(null)
   const [loading, setLoading] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const lastSlotRef = useRef<number>(-1)
+  const fade = useRef<ReturnType<typeof setTimeout>>()
   const collectionsKey = [...enabledCollections].sort().join(',')
+  const pinnedKey = pinnedHadith ? hadithKey(pinnedHadith.collection, pinnedHadith.hadithNumber) : null
 
-  const apply = useCallback((next: DisplayHadith) => {
+  const apply = useCallback((next: DisplayHadith | null) => {
+    if (!next) return
+    clearTimeout(fade.current)
     setIsTransitioning(true)
-    setTimeout(() => {
+    fade.current = setTimeout(() => {
       setHadith(next)
       setIsTransitioning(false)
     }, 300)
   }, [])
 
-  const loadHadith = useCallback(
-    async (collection: HadithCollection, hadithNumber: number) => {
-      if (!apiKey) return
-      const cacheKey = `hadith-${collection}-${hadithNumber}`
-      const cached = sessionStorage.getItem(cacheKey)
-
-      if (cached) {
+  useEffect(() => {
+    if (!enabled || !apiKey) return
+    const stop = keepCurrent({
+      // The pinned hadith, or the one for this rotation slot.
+      target: () => {
+        if (pinnedHadith) return pinnedHadith
+        const now = new Date()
+        return pickHadithTarget(now, getRotationSlot(now, rotationIntervalMinutes), enabledCollections)
+      },
+      key: ({ collection, hadithNumber }) => hadithKey(collection, hadithNumber),
+      load: async ({ collection, hadithNumber }) => {
+        const key = hadithKey(collection, hadithNumber)
+        const cached = cachedHadith(sessionStorage, key)
+        if (cached) return cached
+        setLoading(true)
         try {
-          apply(JSON.parse(cached))
-          return
-        } catch { /* re-fetch */ }
-      }
-
-      setLoading(true)
-      try {
-        const result = await fetchHadith(collection, hadithNumber, apiKey)
-        if (result.english) {
-          sessionStorage.setItem(cacheKey, JSON.stringify(result))
-          apply(result)
+          const result = await fetchHadith(collection, hadithNumber, apiKey)
+          if (!result.english) return null // nothing to show for this number
+          cacheHadith(sessionStorage, key, result)
+          return result
+        } finally {
+          setLoading(false)
         }
-      } catch (err) {
-        console.error('[hadith] fetch failed', err)
-      } finally {
-        setLoading(false)
-      }
-    },
-    [apiKey, apply],
-  )
-
-  // Pinned hadith — load once when pin changes
-  const pinnedKey = pinnedHadith ? `${pinnedHadith.collection}-${pinnedHadith.hadithNumber}` : null
-  useEffect(() => {
-    if (!enabled || !pinnedHadith) return
-    loadHadith(pinnedHadith.collection, pinnedHadith.hadithNumber)
+      },
+      show: apply,
+    })
+    return () => { stop(); setLoading(false) }
+    // pinnedKey and collectionsKey stand for the objects, which are new on every settings change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, pinnedKey, loadHadith])
-
-  // Rotating hadith — only active when no pin
-  useEffect(() => {
-    if (!enabled || pinnedHadith) return
-
-    const now = new Date()
-    lastSlotRef.current = getRotationSlot(now, rotationIntervalMinutes)
-    const { collection, hadithNumber } = pickHadithTarget(now, lastSlotRef.current, enabledCollections)
-    loadHadith(collection, hadithNumber)
-
-    const id = setInterval(() => {
-      const current = new Date()
-      const slot = getRotationSlot(current, rotationIntervalMinutes)
-      if (slot !== lastSlotRef.current) {
-        lastSlotRef.current = slot
-        const { collection: c, hadithNumber: n } = pickHadithTarget(current, slot, enabledCollections)
-        loadHadith(c, n)
-      }
-    }, 60_000)
-
-    return () => clearInterval(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, pinnedHadith, rotationIntervalMinutes, collectionsKey, loadHadith])
+  }, [enabled, apiKey, pinnedKey, rotationIntervalMinutes, collectionsKey, apply])
 
   useEffect(() => {
     if (!enabled) {
+      clearTimeout(fade.current)
       setHadith(null)
-      lastSlotRef.current = -1
+      setIsTransitioning(false)
     }
   }, [enabled])
 

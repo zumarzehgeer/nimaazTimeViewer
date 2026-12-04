@@ -4,6 +4,9 @@ The code cannot change these. Do them in this order, and test sign-in after each
 
 ## 1. Publish the database rules
 
+Publish them again after any release that changes `firestore.rules`. The latest change (December 2026) stops a device
+still signed in to a deleted account from writing settings, a profile or pictures back.
+
 The rules in [`firestore.rules`](../firestore.rules) are tested against the local emulator by `npm run test:emulators`.
 
 1. Make sure the live site is running the current version. Reload any mosque screen once.

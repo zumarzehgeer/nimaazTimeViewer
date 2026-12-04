@@ -3,6 +3,7 @@ import { prayerLabel, t } from '../../i18n'
 import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
 import { MAX_IQAMAH_OFFSET_MINUTES } from '../settings'
+import { NumberInput } from '../NumberInput'
 
 /** Iqamah after each adhan, and the Friday congregations. */
 export function IqamahSections({ draft, setDraft, styles }: DraftProps) {
@@ -20,12 +21,11 @@ export function IqamahSections({ draft, setDraft, styles }: DraftProps) {
           {(['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const).map((key) => (
             <label key={key} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 border ${rowBg}`}>
               <span className="text-xs font-semibold text-[#11999e] w-14 flex-shrink-0">{prayerLabel(key)}</span>
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 max={MAX_IQAMAH_OFFSET_MINUTES}
                 value={draft.iqamahOffsets[key]}
-                onChange={(e) => updateIqamah(key, parseInt(e.target.value) || 0)}
+                onValue={(minutes) => updateIqamah(key, minutes)}
                 className={`w-14 text-center ${inlineInput}`}
               />
               <span className={`text-xs ${mutedText}`}>{t('min')}</span>
@@ -48,12 +48,11 @@ export function IqamahSections({ draft, setDraft, styles }: DraftProps) {
           </label>
           <label className={`flex items-center gap-3 rounded-lg px-3 py-2.5 border ${rowBg}`}>
             <span className="text-xs font-semibold text-[#11999e] w-24 flex-shrink-0">{t('Iqamah After')}</span>
-            <input
-              type="number"
+            <NumberInput
               min={0}
               max={MAX_IQAMAH_OFFSET_MINUTES}
               value={draft.iqamahOffsets.Jumuah}
-              onChange={(e) => updateIqamah('Jumuah', parseInt(e.target.value) || 0)}
+              onValue={(minutes) => updateIqamah('Jumuah', minutes)}
               className={`w-16 text-center ${inlineInput}`}
             />
             <span className={`text-xs ${mutedText}`}>{t('min')}</span>

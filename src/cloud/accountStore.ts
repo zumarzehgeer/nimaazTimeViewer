@@ -1,11 +1,13 @@
-import { clearIndexedDbPersistence, collection, deleteDoc, doc, getDoc, getDocsFromServer, onSnapshot, setDoc, writeBatch, serverTimestamp, terminate, waitForPendingWrites } from 'firebase/firestore'
-import { db } from './firebase'
+import { clearIndexedDbPersistence, collection, deleteDoc, deleteField, doc, FieldPath, getDoc, getDocsFromServer, onSnapshot, setDoc, writeBatch, serverTimestamp, terminate, updateDoc, waitForPendingWrites } from 'firebase/firestore'
+import { auth, db } from './firebase'
+import { keepWatching } from './keepWatching'
+import { settingsChanges } from '../settings/changes'
 import type { MosqueSettings, UserProfile } from '../types'
 import { upgradeSettings, withoutUndefined } from '../settings/settings'
 import { verifyLaterKey } from '../account/snooze'
 import { PRIVACY_VERSION, privacySeenKey } from '../account/privacyVersion'
 import { backupsKey } from '../settings/backup'
-import { cleanPicture, type Picture } from '../announcements/pictures'
+import { cleanPicture, freePicturePlace, type Picture } from '../announcements/pictures'
 import { cleanScreen, thisScreenKey, type Screen, type ThisScreen } from '../screens/screens'
 import { monthRef } from './monthStore'
 
@@ -61,9 +63,32 @@ export async function dropOfflineCopy() {
   }
 }
 
-/** Queues the save; offline saves are sent when the connection returns. Rejects if it is refused. */
-export async function saveSettings(uid: string, settings: MosqueSettings) {
-  await setDoc(configRef(uid), withoutUndefined(settings))
+/**
+ * Queues what changed; offline saves are sent when the connection returns. Rejects if it is refused,
+ * or if the account's settings no longer exist, so a screen cannot bring a deleted account back.
+ */
+export async function saveSettings(uid: string, before: MosqueSettings, after: MosqueSettings) {
+  const changes = settingsChanges(before, after).flatMap(({ path, value }) =>
+    [new FieldPath(...path), value === undefined ? deleteField() : JSON.parse(JSON.stringify(value))])
+  if (changes.length === 0) return
+  const [field, value, ...rest] = changes
+  await updateDoc(configRef(uid), field as FieldPath, value, ...rest)
+}
+
+/** The first settings of an account that has none. queued is called once the write is on its way. */
+export async function createSettings(uid: string, settings: MosqueSettings, queued: () => void) {
+  // A device may stay signed in for a while after its account was deleted elsewhere.
+  try {
+    await auth.currentUser?.reload()
+  } catch (err) {
+    if ((err as { code?: string }).code !== 'auth/network-request-failed') throw err
+  }
+  const batch = writeBatch(db)
+  batch.set(profileRef(uid), { uid }, { merge: true })
+  batch.set(configRef(uid), withoutUndefined(settings))
+  const written = batch.commit()
+  queued()
+  await written
 }
 
 /** Writes both new-account documents, or neither. */
@@ -112,16 +137,26 @@ export function removeScreen(uid: string, id: string) {
 }
 
 export function watchScreens(uid: string, onChange: (screens: Screen[]) => void, onError: (err: Error) => void) {
-  return onSnapshot(screensRef(uid), (snapshot) => {
+  return keepWatching((working, failed) => onSnapshot(screensRef(uid), (snapshot) => {
+    working()
     // A report still on its way has no server time yet; the estimate shows it as just seen.
     onChange(snapshot.docs.map((d) => cleanScreen(d.id, d.data({ serverTimestamps: 'estimate' }))).filter((s): s is Screen => s !== null).sort((a, b) => a.name.localeCompare(b.name)))
-  }, onError)
+  }, failed), onError)
 }
 
 export function watchPictures(uid: string, onChange: (pictures: Picture[]) => void, onError: (err: Error) => void) {
-  return onSnapshot(picturesRef(uid), (snapshot) => {
+  return keepWatching((working, failed) => onSnapshot(picturesRef(uid), (snapshot) => {
+    working()
     onChange(snapshot.docs.map((d) => cleanPicture(d.id, d.data())).filter((p): p is Picture => p !== null).sort((a, b) => a.createdAt - b.createdAt))
-  }, onError)
+  }, failed), onError)
+}
+
+/**
+ * A free place for a new picture, asked of the server: a device working from an old copy could
+ * otherwise overwrite one added elsewhere. null when all are taken; rejects when offline.
+ */
+export async function freePictureSlot(uid: string) {
+  return freePicturePlace((await getDocsFromServer(picturesRef(uid))).docs)
 }
 
 /** Shown at once from the local cache; offline, it is sent when the connection returns. */
@@ -151,8 +186,9 @@ export type StoredSettings =
   | { exists: false; confirmed: boolean } // confirmed: the server, not just the offline cache, has no settings
 
 export function watchSettings(uid: string, onChange: (stored: StoredSettings) => void, onError: (err: Error) => void) {
-  return onSnapshot(configRef(uid), { includeMetadataChanges: true }, (snapshot) => {
+  return keepWatching((working, failed) => onSnapshot(configRef(uid), { includeMetadataChanges: true }, (snapshot) => {
+    working()
     if (snapshot.exists()) onChange({ exists: true, settings: upgradeSettings(snapshot.data()) })
     else onChange({ exists: false, confirmed: !snapshot.metadata.fromCache })
-  }, onError)
+  }, failed), onError)
 }

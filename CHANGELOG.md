@@ -21,6 +21,18 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Fixed after the review of the whole codebase, 4 December 2026
+- **Typing a negative minute adjustment saved it as positive.** If you typed one before this release, check it under Settings → Prayers.
+- In setup, a value changed and then changed back kept the changed value.
+- A save from a screen that had been offline could undo changes made elsewhere; only what changed is now sent.
+- After an error, settings, pictures and the screen list are asked for again instead of staying old until a reload.
+- A deleted account could be given settings or pictures again by a device still signed in. This needs the new database rules published.
+- A pinned or current hadith that failed to load is tried again, and keeping hadith no longer fills the browser's storage until rotation stops.
+- Adding a notice beyond the limit silently removed a current one.
+- The mosque clock was an hour out for an hour when the device's own clocks sprang forward.
+- The sync bar could stay on screen; long announcements scrolled too fast; two devices could put a picture in the same place. Adding a picture now needs a connection.
+- The next special day now comes from a short list of widely marked days.
+
 ### Fixed after the second review of 4 December 2026
 - On the first location screen, finding the time zone erased the location just chosen.
 - Choosing a location no longer drops the time zone before a new one is found, and Settings and setup wait for it before saving.
