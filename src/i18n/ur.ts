@@ -216,6 +216,20 @@ export const ur: Record<string, string> = {
   "Goes through the mosque, the times and the screen again, one step at a time. Changes made here are saved first.": "مسجد، اوقات اور اسکرین کی ترتیب دوبارہ مرحلہ وار دکھاتا ہے۔ یہاں کی تبدیلیاں پہلے محفوظ ہو جاتی ہیں۔",
   "Run setup again": "ترتیب دوبارہ چلائیں",
 
+  // Mosque screens
+  "Mosque Screens": "مسجد کی اسکرینیں",
+  "Mosque screens": "مسجد کی اسکرینیں",
+  "Mark the device in the mosque as a screen, and you can check from your phone that it is still running. Applies at once.": "مسجد والے آلے کو اسکرین کے طور پر نشان زد کریں، پھر آپ اپنے فون سے دیکھ سکتے ہیں کہ وہ چل رہی ہے۔ فوراً لاگو ہوتا ہے۔",
+  "This device is a mosque screen": "یہ آلہ مسجد کی اسکرین ہے",
+  "Main screen": "مرکزی اسکرین",
+  "Name of this screen": "اس اسکرین کا نام",
+  "(this device)": "(یہ آلہ)",
+  "Remove screen {name}": "اسکرین ہٹائیں: {name}",
+  "Last seen {count} minutes ago": "آخری بار {count} منٹ پہلے",
+  "Last seen 1 hour ago": "آخری بار 1 گھنٹہ پہلے",
+  "Last seen {count} hours ago": "آخری بار {count} گھنٹے پہلے",
+  "Last seen {count} days ago": "آخری بار {count} دن پہلے",
+
   // Settings: general and prayers
   "General": "عمومی",
   "Prayers": "نمازیں",

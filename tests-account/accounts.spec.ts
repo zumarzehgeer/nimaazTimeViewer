@@ -1,7 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 import { initializeApp, deleteApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, connectAuthEmulator, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth'
-import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDocFromServer, terminate } from 'firebase/firestore'
+import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDocFromServer, terminate, serverTimestamp, Timestamp } from 'firebase/firestore'
 import { DEFAULT_SETTINGS } from '../src/types/index'
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing'
 import { readFile } from 'node:fs/promises'
@@ -252,12 +252,13 @@ test('an account can be deleted with its password, removing every document it ow
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const email = `delete-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12'], ['media', 'poster']]
+  const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12'], ['media', 'poster'], ['screens', 'hall']]
   await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Deleted mosque' })
   await setDoc(doc(db, 'users', user.uid, 'profile', 'info'), { uid: user.uid, email, mosqueName: 'Deleted mosque', phoneNumber: '', location: null, createdAt: 0 })
   await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-11'), { days: {} })
   await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-12'), { days: {} })
   await setDoc(doc(db, 'users', user.uid, 'media', 'poster'), { image: 'data:image/jpeg;base64,AAAA', caption: '', createdAt: 0 })
+  await setDoc(doc(db, 'users', user.uid, 'screens', 'hall'), { name: 'Hall', lastSeen: serverTimestamp() })
   await terminate(db)
   await deleteApp(app)
 
@@ -710,4 +711,29 @@ test('setup can be run again from Settings and skipped, leaving the settings as 
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect.poll(async () => (await account.stored())?.setupDone).toBe(true)
   expect((await account.stored())?.mosqueName).toBe('Setup mosque')
+})
+
+test('a device marked as a mosque screen reports in, and a silent screen is shown as such', async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'screens', { mosqueName: 'Screen mosque' })
+  const { collection, getDocsFromServer } = await import('firebase/firestore')
+  const stored = async () => (await getDocsFromServer(collection(account.db, 'users', account.uid, 'screens'))).docs.map((d) => d.data().name)
+  // The rules accept only the server's time from a client, so the old record is placed around them.
+  const env = await initializeTestEnvironment({ projectId: 'demo-nimaaz', firestore: { host: '127.0.0.1', port: 8080, rules: await readFile('firestore.rules', 'utf8') } })
+  try {
+    await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'users', account.uid, 'screens', 'old'), { name: 'Old hall', lastSeen: Timestamp.fromMillis(Date.now() - 3 * 86_400_000) }) })
+  } finally {
+    await env.cleanup()
+  }
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Account', exact: true }).click()
+  const list = page.getByRole('list', { name: 'Mosque screens' })
+  await expect(list.getByRole('listitem').filter({ hasText: 'Old hall' })).toContainText('Last seen 3 days ago')
+  await page.getByRole('checkbox', { name: 'This device is a mosque screen' }).check()
+  await expect(list.getByRole('listitem').filter({ hasText: 'Main screen (this device)' })).toContainText('Online')
+  await expect.poll(async () => (await stored()).sort()).toEqual(['Main screen', 'Old hall'])
+
+  await page.getByRole('button', { name: 'Remove screen Old hall', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'This device is a mosque screen' }).uncheck()
+  await expect.poll(async () => (await stored()).length).toBe(0)
 })

@@ -11,11 +11,13 @@ import { LocationPicker } from './LocationPicker'
 import { TimeZoneSetting } from './TimeZoneSetting'
 import { ExtraJumuah } from './ExtraJumuah'
 import { twelveHour } from './EidSchedule'
+import { ScreenStatus } from './ScreenStatus'
 
 const STEPS = ['Your mosque', "Check today's times", 'Iqamah and Jumu\'ah', 'This screen'] as const
 const IQAMAH_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
 
 interface SetupWizardProps {
+  accountUid: string | null
   settings: MosqueSettings
   /** Keeps what has been entered, so a reload does not lose it. */
   onSave: (settings: MosqueSettings) => void
@@ -25,7 +27,7 @@ interface SetupWizardProps {
 }
 
 /** The first run of a new account: the few things a display needs to be right, one step at a time. */
-export function SetupWizard({ settings, onSave, isDark: d, themeMode, onThemeModeChange }: SetupWizardProps) {
+export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode, onThemeModeChange }: SetupWizardProps) {
   const [draft, setDraft] = useState(settings)
   const [step, setStep] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -148,6 +150,7 @@ export function SetupWizard({ settings, onSave, isDark: d, themeMode, onThemeMod
                   {(Object.keys(THEME_MODE_LABELS) as ThemeMode[]).map((mode) => <option key={mode} value={mode}>{t(THEME_MODE_LABELS[mode])}</option>)}
                 </select>
               </label>
+              {accountUid && <ScreenStatus uid={accountUid} inputCls={inputCls} rowBg={rowBg} mutedText={mutedText} />}
               <ul className={`list-disc space-y-2 ps-5 text-sm ${mutedText}`}>
                 <li>{t('On the mosque screen, press the full screen button beside the sun and moon button.')}</li>
                 <li>{t("Turn off the device's sleep and screen saver, and keep its date and time automatic.")}</li>

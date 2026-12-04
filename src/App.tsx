@@ -28,6 +28,7 @@ import { JanazahBanner } from './components/JanazahBanner';
 import { activeNotices } from './lib/notices';
 import { prayerAlert } from './lib/alerts';
 import { usePictures } from './hooks/usePictures';
+import { forgetThisScreen, useScreenHeartbeat } from './hooks/useScreenHeartbeat';
 import { activePictures, currentPicture } from './lib/pictures';
 import { PictureSlide } from './components/PictureSlide';
 import { PrayerAlertScreen } from './components/PrayerAlertScreen';
@@ -48,6 +49,7 @@ export default function App() {
   const verification = useEmailVerification(signupPending ? null : user);
   const privacyNotice = usePrivacyNotice(accountUid);
   const pictures = usePictures(accountUid);
+  useScreenHeartbeat(accountUid);
   const { settings, status: settingsStatus, setSettings, flush: flushSettings } = useSettings(accountUid);
   const inputs = calculationInputs(settings);
   // Everything below reads the mosque's clock, even on a screen set to another time zone.
@@ -273,7 +275,7 @@ export default function App() {
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />
       {!settings.setupDone && (
-        <SetupWizard key={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
+        <SetupWizard key={accountUid} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
       )}
       {!showSettings && settings.setupDone && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
       <AccountNotices>
@@ -281,7 +283,7 @@ export default function App() {
         {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
       </AccountNotices>
       {showSettings && (
-        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
+        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); forgetThisScreen(accountUid); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
       )}
     </>
   );
