@@ -6,6 +6,8 @@ import {
   persistentMultipleTabManager,
   connectFirestoreEmulator,
 } from 'firebase/firestore'
+import { startAppCheck } from './lib/appCheck'
+import { APP_CHECK_SITE_KEY } from './lib/links'
 
 if (!import.meta.env.VITE_FIREBASE_API_KEY) {
   throw new Error('Firebase config is missing. Please fill in your VITE_FIREBASE_* values in the .env file.')
@@ -21,6 +23,11 @@ const firebaseConfig = {
 }
 
 const app = initializeApp(firebaseConfig)
+
+// Before Auth and Firestore, so their first requests carry a token. Emulators do not check it.
+if (APP_CHECK_SITE_KEY && import.meta.env.VITE_USE_FIREBASE_EMULATORS !== 'true') {
+  startAppCheck(app, APP_CHECK_SITE_KEY, import.meta.env.DEV ? import.meta.env.VITE_APPCHECK_DEBUG_TOKEN : undefined)
+}
 
 export const auth = getAuth(app)
 

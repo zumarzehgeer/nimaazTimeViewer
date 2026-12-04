@@ -14,6 +14,7 @@ const env = {
   VITE_SUPPORT_UPI_ID: 'example@upi', // synthetic: tests open the support dialog
   VITE_SUPPORT_NAME: 'Example Developer',
   VITE_CF_ANALYTICS_TOKEN: '', // never send test page views
+  VITE_RECAPTCHA_SITE_KEY: '', // never call reCAPTCHA from tests
   VITE_USE_FIREBASE_EMULATORS: process.argv.includes('--emulators') ? 'true' : 'false',
 }
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc'], { env, stdio: 'inherit' })
