@@ -21,6 +21,7 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 - Location search and Aladhan prayer-time calculation methods.
 - Optional on-device calculation (Settings → General → Calculation Method) with the `adhan` library: works offline for any date and matches AlAdhan to within a minute (see below). A button compares today's times from both.
 - Configurable iqamah offsets, manual time overrides and a separate Friday Jumu'ah entry.
+- Per-prayer minute adjustments, iqamah changes scheduled from a date (announced in the week before), a Hijri date offset of −2 to +2 days, and the mosque's own time zone for the clock and times.
 - Countdown to the next congregational prayer, including tomorrow's schedule.
 - Mosque name, announcements, Hijri date/holiday information and optional rotating hadith content.
 - Light/dark display themes and automatic switching around Fajr and Maghrib.
@@ -126,7 +127,7 @@ The new address is a separate browser origin: users sign in again, and installed
 |---|---|
 | `src/App.tsx` | Auth/setup/display states, schedule composition and theme coordination |
 | `src/demo/DemoApp.tsx` | Isolated synthetic demonstration and in-memory display controls |
-| `src/lib/prayers.ts`, `src/lib/countdown.ts` | Shared schedule rules and next-adhan calculation |
+| `src/lib/prayers.ts`, `src/lib/countdown.ts` | Prayer list (adjustments, manual times, iqamah offsets, scheduled changes) and next-adhan calculation |
 | `src/components/MosqueDisplay.tsx` | Main display composition |
 | `src/components/SettingsModal.tsx` | Display and schedule configuration |
 | `src/components/AuthScreen.tsx` | Email/password account flows |
@@ -139,6 +140,7 @@ The new address is a separate browser origin: users sign in again, and installed
 | `src/hooks/usePrayerCache.ts` | Monthly calendar caching and refresh/fallback behavior |
 | `src/services/aladhan.ts` | Prayer calendars and Hijri-related requests |
 | `src/lib/calculate.ts` | On-device prayer times and Umm al-Qura Hijri dates, set up to match AlAdhan |
+| `src/lib/time.ts` | The mosque's wall clock in its time zone |
 | `src/services/geocoding.ts` | Nominatim lookups, cached and limited to one request per second |
 | `src/services/hadith.ts` | Hadith selection and proxy requests |
 | `src/firebase.ts` | Firebase initialization and persistent multi-tab cache |
@@ -188,7 +190,7 @@ Remaining one-minute differences come from rounding and the two libraries' astro
 
 - Guest mode uses synthetic data and omits cloud synchronization and live optional content; account mode remains gated by authentication.
 - Proposed Firestore rules and local emulator tests are versioned. The [readiness record](docs/RELEASE-READINESS.md) compares their ownership boundary with observed deployed rules; the stricter candidate is not deployed by this work.
-- Clock/countdown logic uses browser-local dates. Verify the display device's timezone matches the intended mosque schedule; selecting a remote location alone does not establish timezone correctness.
+- Without a mosque time zone in Settings, the clock and countdown use the screen's own time zone. Set it (Settings → General → Location) when they may differ.
 - Offline fallback can reuse stale calendar data, including previous-year data when available. Treat this as approximate fallback behavior and confirm schedules against local mosque guidance.
 - Public APIs, fonts and optional content depend on network access and provider availability. Cached assets do not guarantee complete offline operation.
 - Hosted Firebase operations and every historical worker remain unvalidated. A reconstructed prior-registration upgrade and signup rollback/retry are tested; emulator coverage is not full production parity.

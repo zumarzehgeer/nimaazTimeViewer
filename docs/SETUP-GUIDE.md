@@ -31,9 +31,12 @@ Forgot the password later? Choose **Forgot password?** on the sign-in screen and
 Open **Settings** (the gear button) on the display.
 
 - **General → School of Practice**: confirm the school and the Asr method.
-- **General → Location**: confirm the place. Times are calculated from it.
+- **General → Location**: confirm the place. Times are calculated from it. Under it, set **Mosque time zone** with **Use the location's time zone**, so the screen shows the mosque's time even if its own clock is set to another zone.
+- **General → Hijri Date**: if your area sights the new moon a day after Saudi Arabia, choose −1 day (or whatever matches your local date).
 - **General → Calculation Method**: choose the method your area follows. If you are unsure, ask your imam which timetable the mosque uses and compare a few days.
-- **Prayers → Manual Prayer Times**: if one prayer still differs from your timetable, enter it by hand.
+- **General → Calculation Method → Where times come from**: *Online* downloads times a month at a time; *Calculated on this screen* works offline for any date. Press **Compare today's times** to see both side by side.
+- **Prayers → Adjust Calculated Times**: if a prayer is always a minute or two off your timetable, move it here, for example +2 for Maghrib.
+- **Prayers → Manual Prayer Times**: if one prayer should always be at a fixed time, enter it by hand.
 
 Compare every prayer, including Sunrise, with your printed timetable for at least two days.
 
@@ -41,6 +44,7 @@ Compare every prayer, including Sunrise, with your printed timetable for at leas
 
 - **Prayers → Iqamah Offsets**: minutes between adhan and iqamah for each prayer, for example 15 for Fajr.
 - **Prayers → Jumu'ah**: the Friday adhan time (left empty, it uses Dhuhr) and the minutes until iqamah. On Fridays the display shows Jumu'ah in place of Dhuhr.
+- **Prayers → Scheduled Iqamah Changes**: when an iqamah time changes from a date (for example in a new season), schedule it in advance. From that day it replaces the usual iqamah, and the display announces it during the week before.
 
 ## 4. Add announcements (optional)
 
@@ -52,7 +56,7 @@ Compare every prayer, including Sunrise, with your printed timetable for at leas
 
 ## 6. Prepare the screen
 
-- Check that the screen's **time and time zone** are correct for your mosque. The clock and countdown use the device's own clock.
+- Check that the screen's **clock** is correct. If you set the mosque time zone (step 2), the screen's own time zone does not matter.
 - Open the app in the browser and sign in. The screen stays signed in.
 - Make the browser full screen (usually **F11** on a PC, or the browser's full-screen or kiosk option on a TV).
 - Turn off the screen's sleep or screen saver in the device's settings.
@@ -64,7 +68,7 @@ You can sign in on a phone as well and change settings there. The mosque screen 
 
 - **"Prayer times could not be loaded"**: the screen is offline or the prayer-time service is busy. The app retries every 30 seconds; press **Try again now** to retry at once.
 - **A time is wrong**: check the location, school and calculation method, or enter the time by hand. Please also [tell us](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml), so it can be fixed for everyone.
-- **The countdown is off by an hour or more**: the screen's time zone is wrong.
+- **The countdown is off by an hour or more**: set **Mosque time zone** in Settings → General → Location, or check the screen's clock.
 
 ## Feedback, privacy and leaving
 
