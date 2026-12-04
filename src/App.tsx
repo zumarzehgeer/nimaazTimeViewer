@@ -37,6 +37,7 @@ import { wallClock } from './lib/time';
 import { isQuietMoment } from './lib/updates';
 import { useUpdateReady } from './hooks/useUpdateReady';
 import { isNightTime, LAST_THEME_KEY, readThemeMode, saveThemeMode, type ThemeMode } from './lib/theme';
+import { t } from './i18n'
 
 export default function App() {
   const instant = useClock();
@@ -182,12 +183,12 @@ export default function App() {
           <div className="text-4xl animate-pulse mb-4">🕌</div>
           <p className="text-sm text-gray-300">
             {settingsStatus === 'loading'
-              ? 'Loading your mosque settings…'
-              : 'Your mosque settings could not be loaded. Check the connection, then try again.'}
+              ? t('Loading your mosque settings…')
+              : t('Your mosque settings could not be loaded. Check the connection, then try again.')}
           </p>
           {settingsStatus === 'error' && (
             <button type="button" onClick={() => window.location.reload()} className="mt-5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300">
-              Try again now
+              {t('Try again now')}
             </button>
           )}
         </div>
@@ -202,7 +203,7 @@ export default function App() {
         <div className='w-full max-w-sm sm:max-w-md text-center'>
           <div className='text-5xl md:text-6xl mb-4'>🕌</div>
           <h1 className='text-2xl md:text-3xl font-bold text-white mb-2'>Nimaaz Time Viewer</h1>
-          <p className='text-sm md:text-base text-gray-400 mb-8'>Set your mosque location to get started</p>
+          <p className='text-sm md:text-base text-gray-400 mb-8'>{t('Set your mosque location to get started')}</p>
           <LocationPicker value={null} onChange={handleSetupLocation} tone='dark' />
         </div>
       </div>
@@ -216,7 +217,7 @@ export default function App() {
         <div className='text-center'>
           <div className='text-4xl md:text-5xl mb-4 animate-pulse'>🕌</div>
           <p className={`text-sm md:text-base ${loadingScreenDark ? 'text-gray-300' : 'text-gray-500'}`}>
-            Loading prayer times...
+            {t('Loading prayer times...')}
           </p>
         </div>
       </div>
@@ -229,11 +230,11 @@ export default function App() {
       <div className='min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center px-4'>
         <div className='text-center text-white max-w-md' role='alert'>
           <div className='text-5xl mb-4'>⚠️</div>
-          <p className='text-lg font-semibold'>Prayer times could not be loaded.</p>
-          <p className='mt-2 text-sm text-gray-300'>Check the internet connection. This screen tries again every 30 seconds.</p>
-          <p className='mt-1 text-xs text-gray-500'>Details: {error}</p>
+          <p className='text-lg font-semibold'>{t('Prayer times could not be loaded.')}</p>
+          <p className='mt-2 text-sm text-gray-300'>{t('Check the internet connection. This screen tries again every 30 seconds.')}</p>
+          <p className='mt-1 text-xs text-gray-500'>{t('Details: {error}', { error })}</p>
           <button type='button' onClick={retryPrayerTimes} className='mt-5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300'>
-            Try again now
+            {t('Try again now')}
           </button>
         </div>
       </div>
@@ -262,7 +263,7 @@ export default function App() {
         hadithLoading={hadithLoading}
         hadithTransitioning={hadithTransitioning}
         settings={displaySettings}
-        method={data ? `${data.method}${settings.asrMethod === 'hanafi' ? ' · Hanafi Asr' : ''}` : null}
+        method={data ? `${data.method}${settings.asrMethod === 'hanafi' ? ` · ${t('Hanafi Asr')}` : ''}` : null}
         onOpenSettings={() => setShowSettings(true)}
         syncing={syncing}
         syncProgress={syncProgress}

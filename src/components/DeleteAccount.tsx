@@ -1,12 +1,13 @@
 import { useState } from 'react'
+import { t } from '../i18n'
 
 const ERRORS: Record<string, string> = {
-  'auth/invalid-credential': 'That password is not correct.',
-  'auth/wrong-password': 'That password is not correct.',
-  'auth/missing-password': 'Enter your password to confirm.',
-  'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
-  'auth/network-request-failed': 'You need to be online to delete your account.',
-  unavailable: 'You need to be online to delete your account.',
+  'auth/invalid-credential': t('That password is not correct.'),
+  'auth/wrong-password': t('That password is not correct.'),
+  'auth/missing-password': t('Enter your password to confirm.'),
+  'auth/too-many-requests': t('Too many attempts. Please wait a few minutes and try again.'),
+  'auth/network-request-failed': t('You need to be online to delete your account.'),
+  unavailable: t('You need to be online to delete your account.'),
 }
 
 interface DeleteAccountProps {
@@ -25,7 +26,7 @@ export function DeleteAccount({ onDelete, inputCls, mutedText }: DeleteAccountPr
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="w-full py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:underline">
-        Delete account…
+        {t('Delete account…')}
       </button>
     )
   }
@@ -41,18 +42,18 @@ export function DeleteAccount({ onDelete, inputCls, mutedText }: DeleteAccountPr
     } catch (err) {
       console.error('Account deletion failed', err)
       const code = (err as { code?: string }).code ?? ''
-      setError(ERRORS[code] ?? 'The account could not be deleted. Please try again.')
+      setError(ERRORS[code] ?? t('The account could not be deleted. Please try again.'))
       setBusy(false)
     }
   }
 
   return (
     <form onSubmit={submit} className="mt-2 rounded-xl border border-red-300/60 p-4" noValidate>
-      <p className="text-sm font-semibold text-red-600">Delete this account permanently?</p>
+      <p className="text-sm font-semibold text-red-600">{t('Delete this account permanently?')}</p>
       <p className={`text-xs mt-1 mb-3 ${mutedText}`}>
-        This deletes the sign-in, the mosque settings, the profile and the cached prayer times. It cannot be undone.
+        {t('This deletes the sign-in, the mosque settings, the profile and the cached prayer times. It cannot be undone.')}
       </p>
-      <label htmlFor="delete-password" className={`text-xs font-semibold block mb-1.5 ${mutedText}`}>Password</label>
+      <label htmlFor="delete-password" className={`text-xs font-semibold block mb-1.5 ${mutedText}`}>{t('Password')}</label>
       <input
         id="delete-password"
         type="password"
@@ -70,10 +71,10 @@ export function DeleteAccount({ onDelete, inputCls, mutedText }: DeleteAccountPr
           onClick={() => { setOpen(false); setPassword(''); setError(null) }}
           className={`flex-1 py-2 rounded-lg text-sm font-semibold border border-current/20 ${mutedText}`}
         >
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="submit" disabled={busy} className="flex-1 py-2 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-60">
-          {busy ? 'Deleting…' : 'Delete permanently'}
+          {busy ? t('Deleting…') : t('Delete permanently')}
         </button>
       </div>
     </form>

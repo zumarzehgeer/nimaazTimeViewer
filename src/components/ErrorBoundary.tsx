@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import { reportError } from '../errorReporting'
+import { t } from '../i18n'
 
 export const RELOAD_AFTER_MS = 60_000
 
@@ -25,9 +26,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children
     return (
       <div role="alert" className="min-h-screen bg-slate-900 flex flex-col items-center justify-center gap-5 px-4 text-center">
-        <p className="text-sm text-gray-200">Something went wrong on this screen. It reloads by itself in a minute.</p>
+        <p className="text-sm text-gray-200">{t('Something went wrong on this screen. It reloads by itself in a minute.')}</p>
         <button type="button" onClick={() => window.location.reload()} className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold">
-          Reload now
+          {t('Reload now')}
         </button>
       </div>
     )

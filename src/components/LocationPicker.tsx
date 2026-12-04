@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { IconCurrentLocation, IconLoader2, IconSearch } from '@tabler/icons-react'
 import { placeLabel, reverseGeocode, searchPlaces } from '../services/geocoding'
 import type { LocationState, NominatimResult } from '../types'
+import { t } from '../i18n'
+import { tRich } from '../i18n/rich'
 
 interface LocationPickerProps {
   value: LocationState | null
@@ -29,7 +31,7 @@ export function LocationPicker({ value, onChange, tone = 'light' }: LocationPick
 
   const search = async () => {
     const text = query.trim()
-    if (text.length < 2) { setMessage('Type at least two letters, then search.'); return }
+    if (text.length < 2) { setMessage(t('Type at least two letters, then search.')); return }
     const id = ++latestRequest.current
     setBusy('search')
     setMessage(null)
@@ -37,9 +39,9 @@ export function LocationPicker({ value, onChange, tone = 'light' }: LocationPick
       const found = await searchPlaces(text)
       if (id !== latestRequest.current) return
       setResults(found)
-      if (found.length === 0) setMessage('No places found. Try another spelling.')
+      if (found.length === 0) setMessage(t('No places found. Try another spelling.'))
     } catch {
-      if (id === latestRequest.current) setMessage('Search failed. Check the connection and try again.')
+      if (id === latestRequest.current) setMessage(t('Search failed. Check the connection and try again.'))
     } finally {
       if (id === latestRequest.current) setBusy(null)
     }
@@ -56,14 +58,14 @@ export function LocationPicker({ value, onChange, tone = 'light' }: LocationPick
   }
 
   const detect = () => {
-    if (!navigator.geolocation) { setMessage('This device cannot share its location. Search instead.'); return }
+    if (!navigator.geolocation) { setMessage(t('This device cannot share its location. Search instead.')); return }
     const id = ++latestRequest.current
     setBusy('detect')
     setMessage(null)
     setResults(null)
     navigator.geolocation.getCurrentPosition(async ({ coords }) => {
       const { latitude: lat, longitude: lng } = coords
-      let label = 'My location'
+      let label = t('My location')
       try { label = await reverseGeocode(lat, lng) } catch { /* keep the generic label */ }
       if (id !== latestRequest.current) return
       setQuery(label)
@@ -72,7 +74,7 @@ export function LocationPicker({ value, onChange, tone = 'light' }: LocationPick
     }, () => {
       if (id !== latestRequest.current) return
       setBusy(null)
-      setMessage('Location access was denied or is unavailable. Search instead.')
+      setMessage(t('Location access was denied or is unavailable. Search instead.'))
     }, { timeout: 15000 })
   }
 
@@ -92,14 +94,14 @@ export function LocationPicker({ value, onChange, tone = 'light' }: LocationPick
           value={query}
           onChange={(e) => { setQuery(e.target.value); setMessage(null) }}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search() } }}
-          placeholder="Search city..."
-          aria-label="City or town"
+          placeholder={t('Search city...')}
+          aria-label={t('City or town')}
           className={`min-w-0 flex-1 px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#11999e]/40 ${field}`}
         />
-        <button type="button" onClick={search} disabled={busy !== null} aria-label="Search" title="Search" className={button}>
+        <button type="button" onClick={search} disabled={busy !== null} aria-label={t('Search')} title={t('Search')} className={button}>
           {busy === 'search' ? <IconLoader2 size={18} className="animate-spin" /> : <IconSearch size={18} />}
         </button>
-        <button type="button" onClick={detect} disabled={busy !== null} aria-label="Use my location" title="Use my location" className={button}>
+        <button type="button" onClick={detect} disabled={busy !== null} aria-label={t('Use my location')} title={t('Use my location')} className={button}>
           {busy === 'detect' ? <IconLoader2 size={18} className="animate-spin" /> : <IconCurrentLocation size={18} />}
         </button>
       </div>
@@ -120,12 +122,11 @@ export function LocationPicker({ value, onChange, tone = 'light' }: LocationPick
       {message && <p role="status" className={`mt-1.5 text-xs ${dark ? 'text-amber-300' : 'text-amber-700'}`}>{message}</p>}
       {value && (
         <p className="mt-1.5 text-xs text-[#11999e]">
-          Selected: {value.label} ({value.lat.toFixed(4)}, {value.lng.toFixed(4)})
+          {t('Selected: {place}', { place: value.label })} <span dir="ltr">({value.lat.toFixed(4)}, {value.lng.toFixed(4)})</span>
         </p>
       )}
       <p className={`mt-1 text-[11px] ${muted}`}>
-        Search by Nominatim. Map data ©{' '}
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap contributors</a>.
+        {tRich('Search by Nominatim. Map data © {osm}.', { osm: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap contributors</a> })}
       </p>
     </div>
   )

@@ -1,6 +1,7 @@
 import type { AdjustablePrayer, IqamahChange, IqamahOffsets, IqamahPrayer, MosqueSettings, PrayerEntry } from '../types/index.ts'
 import { PRAYER_KEYS } from '../types/index.ts'
 import type { PrayerTimesResult } from '../services/aladhan.ts'
+import { locale, ltr, t } from '../i18n/index.ts'
 
 export function addIqamahTime(adhanTime: string, offsetMinutes: number): string {
   const [h, m] = adhanTime.split(' ')[0].split(':').map(Number)
@@ -80,7 +81,7 @@ const PRAYER_NAMES: Record<IqamahPrayer, string> = { Fajr: 'Fajr', Dhuhr: 'Dhuhr
 
 function twelveHour(time: string) {
   const [h, m] = time.split(':').map(Number)
-  return `${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`
+  return ltr(`${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`)
 }
 
 /** Ticker notices for iqamah changes starting within the next week. */
@@ -92,11 +93,11 @@ export function upcomingIqamahNotices(changes: IqamahChange[] | undefined, date:
     .sort((a, b) => a.from.localeCompare(b.from))
     .map((change) => {
       const [y, m, d] = change.from.split('-').map(Number)
-      const when = new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+      const when = new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
       const what = change.time
-        ? `at ${twelveHour(change.time)}`
-        : `${change.offset} minute${change.offset === 1 ? '' : 's'} after adhan`
-      return `From ${when}, ${PRAYER_NAMES[change.prayer]} iqamah will be ${what}.`
+        ? t('at {time}', { time: twelveHour(change.time) })
+        : t(change.offset === 1 ? '1 minute after adhan' : '{count} minutes after adhan', { count: change.offset ?? 0 })
+      return t('From {date}, {prayer} iqamah will be {when}.', { date: when, prayer: t(PRAYER_NAMES[change.prayer]), when: what })
     })
 }
 

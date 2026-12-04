@@ -1,4 +1,5 @@
 import type { CalculationInputs, MonthCache } from '../types/index.ts'
+import { t } from '../i18n/index.ts'
 
 /** A cached month is only usable, even as a stale fallback, for the inputs that produced it. */
 export function matchesInputs(month: MonthCache, inputs: CalculationInputs): boolean {
@@ -17,7 +18,7 @@ export function estimateFromPreviousYear(month: MonthCache, year: number): Month
       ...day,
       date: day.date.slice(0, 6) + year, // "DD-MM-YYYY"
       hijri: null,
-      method: `${day.method} · estimated from last year`,
+      method: t('{method} · estimated from last year', { method: day.method }),
     })),
   }
 }

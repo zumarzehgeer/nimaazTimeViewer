@@ -25,6 +25,8 @@ import { fetchHadith } from '../services/hadith'
 import type { AsrMethod, MosqueSettings, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
 import { ADJUSTABLE_PRAYERS, COLLECTION_LABELS, COLLECTION_COUNTS, MAX_ADJUSTMENT_MINUTES, MAX_HIJRI_OFFSET_DAYS } from '../types'
 import { applySchool, ASR_METHOD_LABELS, calculationInputs, SCHOOL_PRESETS, setAdjustment, setAsrMethod, setManualTime } from '../lib/settings'
+import { language, LANGUAGE_LABELS, prayerLabel, setLanguage, t, type Language } from '../i18n'
+import { tRich } from '../i18n/rich'
 
 // Module-level — safe to reference from module-level components
 const sectionLabelCls = 'text-xs font-bold text-[#11999e] uppercase tracking-widest block'
@@ -95,15 +97,15 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
   const handleFetchPreview = async () => {
     const n = parseInt(pinNumber)
     const max = COLLECTION_COUNTS[pinCollection]
-    if (!n || n < 1 || n > max) { setPinError(`Enter a number between 1 and ${max}`); return }
-    if (!draft.hadith.hadithApiKey) { setPinError('API key required'); return }
+    if (!n || n < 1 || n > max) { setPinError(t('Enter a number between 1 and {max}', { max })); return }
+    if (!draft.hadith.hadithApiKey) { setPinError(t('API key required')); return }
     setPinError(null)
     setPinLoading(true)
     try {
       const result = await fetchHadith(pinCollection, n, draft.hadith.hadithApiKey)
       setPinPreview(result)
     } catch {
-      setPinError('Failed to fetch — check number and API key')
+      setPinError(t('Failed to fetch — check number and API key'))
     } finally {
       setPinLoading(false)
     }
@@ -165,11 +167,11 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
   }`
 
   const TABS = [
-    { key: 'general'       as SettingsTab, label: 'General',  Icon: IconBuildingMosque },
-    { key: 'prayers'       as SettingsTab, label: 'Prayers',  Icon: IconClock },
-    { key: 'announcements' as SettingsTab, label: 'Notices',  Icon: IconSpeakerphone },
-    { key: 'hadith'        as SettingsTab, label: 'Hadith',   Icon: IconBook },
-    { key: 'account'       as SettingsTab, label: 'Account',  Icon: IconUser },
+    { key: 'general'       as SettingsTab, label: t('General'),  Icon: IconBuildingMosque },
+    { key: 'prayers'       as SettingsTab, label: t('Prayers'),  Icon: IconClock },
+    { key: 'announcements' as SettingsTab, label: t('Notices'),  Icon: IconSpeakerphone },
+    { key: 'hadith'        as SettingsTab, label: t('Hadith'),   Icon: IconBook },
+    { key: 'account'       as SettingsTab, label: t('Account'),  Icon: IconUser },
   ] as const
 
   return (
@@ -185,8 +187,8 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                 <IconBuildingMosque size={18} className="text-white" strokeWidth={1.75} />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white leading-tight">Settings</h2>
-                <p className="text-[11px] text-white/60 font-medium">{draft.mosqueName || 'Mosque'}</p>
+                <h2 className="text-base font-bold text-white leading-tight">{t('Settings')}</h2>
+                <p className="text-[11px] text-white/60 font-medium">{draft.mosqueName || t('Mosque')}</p>
               </div>
             </div>
             <button
@@ -248,35 +250,35 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {/* ── General ── */}
             {activeTab === 'general' && (
               <>
-                <SectionCard title="Mosque Name" isDark={d}>
+                <SectionCard title={t('Mosque Name')} isDark={d}>
                   <input
                     type="text"
                     value={draft.mosqueName}
                     onChange={(e) => setDraft((prev) => ({ ...prev, mosqueName: e.target.value }))}
-                    placeholder="e.g. Masjid Al-Nur"
+                    placeholder={t('e.g. Masjid Al-Nur')}
                     className={inputCls}
                   />
                 </SectionCard>
 
-                <SectionCard title="School of Practice" isDark={d}>
+                <SectionCard title={t('School of Practice')} isDark={d}>
                   {draft.school === null && (
                     <p className="mb-3 text-xs rounded-lg px-3 py-2 border border-amber-400/40 bg-amber-400/10 text-amber-600">
-                      Choose your mosque's school. Until you do, Asr uses the Standard calculation.
+                      {t("Choose your mosque's school. Until you do, Asr uses the Standard calculation.")}
                     </p>
                   )}
-                  <label htmlFor="settings-school" className={subLabelCls}>Preset</label>
+                  <label htmlFor="settings-school" className={subLabelCls}>{t('Preset')}</label>
                   <select
                     id="settings-school"
                     value={draft.school ?? ''}
                     onChange={(e) => setDraft((prev) => applySchool(prev, e.target.value as SchoolPreset))}
                     className={`${inputCls} cursor-pointer`}
                   >
-                    {draft.school === null && <option value="" disabled>Not chosen</option>}
+                    {draft.school === null && <option value="" disabled>{t('Not chosen')}</option>}
                     {(Object.entries(SCHOOL_PRESETS) as [SchoolPreset, { label: string }][]).map(([key, preset]) => (
-                      <option key={key} value={key}>{preset.label}</option>
+                      <option key={key} value={key}>{t(preset.label)}</option>
                     ))}
                   </select>
-                  <label htmlFor="settings-asr" className={`${subLabelCls} mt-3`}>Asr calculation</label>
+                  <label htmlFor="settings-asr" className={`${subLabelCls} mt-3`}>{t('Asr calculation')}</label>
                   <select
                     id="settings-asr"
                     value={draft.asrMethod}
@@ -288,11 +290,11 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                     ))}
                   </select>
                   <p className={`mt-1.5 text-xs ${mutedText}`}>
-                    A preset only fills in starting values. Set iqamah and Jumu'ah times under Prayers.
+                    {t("A preset only fills in starting values. Set iqamah and Jumu'ah times under Prayers.")}
                   </p>
                 </SectionCard>
 
-                <SectionCard title="Location" isDark={d}>
+                <SectionCard title={t('Location')} isDark={d}>
                   <LocationPicker
                     value={draft.location}
                     onChange={(location) => setDraft((prev) => ({ ...prev, location }))}
@@ -310,8 +312,8 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   </div>
                 </SectionCard>
 
-                <SectionCard title="Hijri Date" isDark={d}>
-                  <label htmlFor="settings-hijri-offset" className={subLabelCls}>Adjust the date</label>
+                <SectionCard title={t('Hijri Date')} isDark={d}>
+                  <label htmlFor="settings-hijri-offset" className={subLabelCls}>{t('Adjust the date')}</label>
                   <select
                     id="settings-hijri-offset"
                     value={draft.hijriOffset}
@@ -320,21 +322,21 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   >
                     {Array.from({ length: MAX_HIJRI_OFFSET_DAYS * 2 + 1 }, (_, i) => i - MAX_HIJRI_OFFSET_DAYS).map((days) => (
                       <option key={days} value={days}>
-                        {days === 0 ? 'No adjustment (Umm al-Qura)' : `${days > 0 ? '+' : '−'}${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'}`}
+                        {days === 0 ? t('No adjustment (Umm al-Qura)') : t(Math.abs(days) === 1 ? '{sign}1 day' : '{sign}{count} days', { sign: days > 0 ? '+' : '−', count: Math.abs(days) })}
                       </option>
                     ))}
                   </select>
                   <p className={`mt-1.5 text-xs ${mutedText}`}>
                     {(() => {
                       const today = hijriWithOffset(new Date(), draft.hijriOffset)
-                      return today ? `Today will show as ${today.day} ${today.month.en} ${today.year} AH. ` : ''
+                      return today ? `${t('Today will show as {date}.', { date: t('{day} {month} {year} AH', { day: today.day, month: t(today.month.en), year: today.year }) })} ` : ''
                     })()}
-                    Choose −1 if your area sights the new moon a day after Saudi Arabia.
+                    {t('Choose −1 if your area sights the new moon a day after Saudi Arabia.')}
                   </p>
                 </SectionCard>
 
-                <SectionCard title="Calculation Method" isDark={d}>
-                  <label htmlFor="settings-method" className="sr-only">Calculation method</label>
+                <SectionCard title={t('Calculation Method')} isDark={d}>
+                  <label htmlFor="settings-method" className="sr-only">{t('Calculation method')}</label>
                   <select
                     id="settings-method"
                     value={draft.methodId ?? ''}
@@ -342,7 +344,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                     className={`${inputCls} cursor-pointer`}
                   >
                     <option value="">
-                      Automatic{draft.location ? ` (nearest: ${automaticMethod(draft.location.lat, draft.location.lng).name})` : ''}
+                      {draft.location ? t('Automatic (nearest: {name})', { name: automaticMethod(draft.location.lat, draft.location.lng).name }) : t('Automatic')}
                     </option>
                     {CALCULATION_METHODS.map((m) => (
                       <option key={m.id} value={m.id}>{m.name}</option>
@@ -350,10 +352,10 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   </select>
 
                   <fieldset className="mt-4">
-                    <legend className={subLabelCls}>Where times come from</legend>
+                    <legend className={subLabelCls}>{t('Where times come from')}</legend>
                     {([
-                      ['online', 'Online (AlAdhan)', 'Downloaded a month at a time and kept for offline use.'],
-                      ['device', 'Calculated on this screen (new)', 'Works offline for any date. Matches AlAdhan to within a minute.'],
+                      ['online', t('Online (AlAdhan)'), t('Downloaded a month at a time and kept for offline use.')],
+                      ['device', t('Calculated on this screen (new)'), t('Works offline for any date. Matches AlAdhan to within a minute.')],
                     ] as const).map(([value, label, hint]) => (
                       <label key={value} className="flex items-start gap-2 py-1 cursor-pointer">
                         <input
@@ -374,17 +376,31 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   <CalculationCompare inputs={calculationInputs(draft)} timeZone={draft.timeZone} mutedText={mutedText} />
                 </SectionCard>
 
+                <SectionCard title={t('Language on This Screen')} isDark={d}>
+                  <label className="flex flex-col">
+                    <span className={`text-xs -mt-1 mb-2 ${mutedText}`}>{t('Changing the language reloads the screen, so save other changes first. Urdu is a draft still being checked.')}</span>
+                    <select
+                      aria-label={t('Language on this screen')}
+                      value={language}
+                      onChange={(e) => setLanguage(e.target.value as Language)}
+                      className={`${inputCls} cursor-pointer`}
+                    >
+                      {(Object.keys(LANGUAGE_LABELS) as Language[]).map((code) => <option key={code} value={code}>{LANGUAGE_LABELS[code]}</option>)}
+                    </select>
+                  </label>
+                </SectionCard>
+
                 {themeMode && onThemeModeChange && (
-                  <SectionCard title="Theme on This Screen" isDark={d}>
+                  <SectionCard title={t('Theme on This Screen')} isDark={d}>
                     <label className="flex flex-col">
-                      <span className={`text-xs -mt-1 mb-2 ${mutedText}`}>Applies now, on this screen only. The sun and moon button switches to always light or always dark.</span>
+                      <span className={`text-xs -mt-1 mb-2 ${mutedText}`}>{t('Applies now, on this screen only. The sun and moon button switches to always light or always dark.')}</span>
                       <select
                         value={themeMode}
                         onChange={(e) => onThemeModeChange(e.target.value as ThemeMode)}
                         className={`${inputCls} cursor-pointer`}
-                        aria-label="Theme on this screen"
+                        aria-label={t('Theme on this screen')}
                       >
-                        {(Object.keys(THEME_MODE_LABELS) as ThemeMode[]).map((mode) => <option key={mode} value={mode}>{THEME_MODE_LABELS[mode]}</option>)}
+                        {(Object.keys(THEME_MODE_LABELS) as ThemeMode[]).map((mode) => <option key={mode} value={mode}>{t(THEME_MODE_LABELS[mode])}</option>)}
                       </select>
                     </label>
                   </SectionCard>
@@ -395,62 +411,62 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {/* ── Prayers ── */}
             {activeTab === 'prayers' && (
               <>
-                <SectionCard title="Adjust Calculated Times" isDark={d} action={
+                <SectionCard title={t('Adjust Calculated Times')} isDark={d} action={
                   <button
                     type='button'
                     onClick={() => setDraft((prev) => ({ ...prev, adjustments: {} }))}
                     disabled={Object.keys(draft.adjustments).length === 0}
                     className={`text-xs px-2 py-1 rounded-md border transition-colors disabled:opacity-40 ${d ? 'border-[#11999e]/20 text-[#7ba8ac] hover:text-[#f0ebe0] hover:bg-[#11999e]/10' : 'border-[#11999e]/20 text-[#5a8a8e] hover:text-[#1a3035] hover:bg-[#11999e]/10'}`}
                   >
-                    Reset all
+                    {t('Reset all')}
                   </button>
                 }>
                   <p className={`text-xs -mt-1 mb-3 ${mutedText}`}>
-                    Move a calculated time by whole minutes to match your printed timetable, for example +2 for Maghrib. Use a minus sign for earlier. A manual time below replaces the calculated time instead.
+                    {t('Move a calculated time by whole minutes to match your printed timetable, for example +2 for Maghrib. Use a minus sign for earlier. A manual time below replaces the calculated time instead.')}
                   </p>
                   <div className='grid grid-cols-2 sm:grid-cols-3 gap-2'>
                     {ADJUSTABLE_PRAYERS.map((key) => (
                       <label key={key} className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 border ${rowBg}`}>
-                        <span className='text-xs font-semibold text-[#11999e]'>{key}</span>
+                        <span className='text-xs font-semibold text-[#11999e]'>{prayerLabel(key)}</span>
                         <span className='flex items-center gap-1'>
                           <input
                             type='number'
                             min={-MAX_ADJUSTMENT_MINUTES}
                             max={MAX_ADJUSTMENT_MINUTES}
                             step={1}
-                            aria-label={`${key} adjustment (minutes)`}
+                            aria-label={t('{prayer} adjustment (minutes)', { prayer: prayerLabel(key) })}
                             value={draft.adjustments[key] ?? 0}
                             onChange={(e) => setDraft((prev) => setAdjustment(prev, key, Number(e.target.value)))}
                             className={`${inlineInput} w-16 text-right`}
                           />
-                          <span className={`text-xs ${mutedText}`}>min</span>
+                          <span className={`text-xs ${mutedText}`}>{t('min')}</span>
                         </span>
                       </label>
                     ))}
                   </div>
                 </SectionCard>
 
-                <SectionCard title="Manual Prayer Times" isDark={d}>
+                <SectionCard title={t('Manual Prayer Times')} isDark={d}>
                   <div className='flex items-center justify-between -mt-1 mb-3'>
-                    <p className={`text-xs ${mutedText}`}>Leave blank to use calculated times</p>
+                    <p className={`text-xs ${mutedText}`}>{t('Leave blank to use calculated times')}</p>
                     <button
                       type='button'
                       onClick={() => setDraft((prev) => ({ ...prev, manualTimes: {} }))}
                       className={`text-xs px-2 py-1 rounded-md border transition-colors ${d ? 'border-[#11999e]/20 text-[#7ba8ac] hover:text-[#f0ebe0] hover:bg-[#11999e]/10' : 'border-[#11999e]/20 text-[#5a8a8e] hover:text-[#1a3035] hover:bg-[#11999e]/10'}`}
                     >
-                      Reset all
+                      {t('Reset all')}
                     </button>
                   </div>
                   <div className='flex flex-col gap-2'>
                     <div className='grid grid-cols-[1fr_1fr_1fr_auto] gap-2 px-3 py-1.5'>
-                      <span className={`text-xs font-semibold uppercase tracking-wide ${mutedText}`}>Prayer</span>
-                      <span className={`text-xs font-semibold uppercase tracking-wide ${mutedText}`}>Adhan</span>
-                      <span className={`text-xs font-semibold uppercase tracking-wide ${mutedText}`}>Iqamah</span>
+                      <span className={`text-xs font-semibold uppercase tracking-wide ${mutedText}`}>{t('Prayer')}</span>
+                      <span className={`text-xs font-semibold uppercase tracking-wide ${mutedText}`}>{t('Adhan')}</span>
+                      <span className={`text-xs font-semibold uppercase tracking-wide ${mutedText}`}>{t('Iqamah')}</span>
                       <span />
                     </div>
                     {(['Fajr', 'Dhuhr', 'Jumuah', 'Asr', 'Maghrib', 'Isha'] as const).map((key) => (
                       <div key={key} className={`grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center rounded-lg px-3 py-2 border ${rowBg}`}>
-                        <span className='text-xs font-semibold text-[#11999e]'>{key === 'Jumuah' ? "Jumu'ah" : key}</span>
+                        <span className='text-xs font-semibold text-[#11999e]'>{prayerLabel(key === 'Jumuah' ? "Jumu'ah" : key)}</span>
                         <input
                           type='time'
                           value={draft.manualTimes?.[key]?.adhan ?? ''}
@@ -471,7 +487,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                             return { ...prev, manualTimes: next }
                           })}
                           disabled={!draft.manualTimes?.[key]?.adhan && !draft.manualTimes?.[key]?.iqamah}
-                          title='Reset to calculated'
+                          title={t('Reset to calculated')}
                           className={`p-1 rounded transition-colors disabled:opacity-25 ${d ? 'text-[#7ba8ac] hover:text-[#f0ebe0]' : 'text-[#5a8a8e] hover:text-[#1a3035]'}`}
                         >
                           <IconX size={13} />
@@ -481,12 +497,12 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   </div>
                 </SectionCard>
 
-                <SectionCard title="Iqamah Offsets" isDark={d}>
-                  <p className={`text-xs mb-3 -mt-1 ${mutedText}`}>Minutes after Adhan for each prayer</p>
+                <SectionCard title={t('Iqamah Offsets')} isDark={d}>
+                  <p className={`text-xs mb-3 -mt-1 ${mutedText}`}>{t('Minutes after Adhan for each prayer')}</p>
                   <div className="grid grid-cols-2 gap-2">
                     {(['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const).map((key) => (
                       <label key={key} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 border ${rowBg}`}>
-                        <span className="text-xs font-semibold text-[#11999e] w-14 flex-shrink-0">{key}</span>
+                        <span className="text-xs font-semibold text-[#11999e] w-14 flex-shrink-0">{prayerLabel(key)}</span>
                         <input
                           type="number"
                           min={0}
@@ -495,26 +511,26 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                           onChange={(e) => updateIqamah(key, parseInt(e.target.value) || 0)}
                           className={`w-14 text-center ${inlineInput}`}
                         />
-                        <span className={`text-xs ${mutedText}`}>min</span>
+                        <span className={`text-xs ${mutedText}`}>{t('min')}</span>
                       </label>
                     ))}
                   </div>
                 </SectionCard>
 
-                <SectionCard title="Jumu'ah" isDark={d}>
+                <SectionCard title={t("Jumu'ah")} isDark={d}>
                   <div className="flex flex-col gap-2.5">
                     <label className={`flex items-center gap-3 rounded-lg px-3 py-2.5 border ${rowBg}`}>
-                      <span className="text-xs font-semibold text-[#11999e] w-24 flex-shrink-0">Adhan Time</span>
+                      <span className="text-xs font-semibold text-[#11999e] w-24 flex-shrink-0">{t('Adhan Time')}</span>
                       <input
                         type="time"
                         value={draft.jumuahAdhan}
                         onChange={(e) => setDraft((prev) => ({ ...prev, jumuahAdhan: e.target.value }))}
                         className={inlineInput}
                       />
-                      {!draft.jumuahAdhan && <span className={`text-xs italic ${mutedText}`}>defaults to Dhuhr</span>}
+                      {!draft.jumuahAdhan && <span className={`text-xs italic ${mutedText}`}>{t('defaults to Dhuhr')}</span>}
                     </label>
                     <label className={`flex items-center gap-3 rounded-lg px-3 py-2.5 border ${rowBg}`}>
-                      <span className="text-xs font-semibold text-[#11999e] w-24 flex-shrink-0">Iqamah After</span>
+                      <span className="text-xs font-semibold text-[#11999e] w-24 flex-shrink-0">{t('Iqamah After')}</span>
                       <input
                         type="number"
                         min={0}
@@ -523,7 +539,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                         onChange={(e) => updateIqamah('Jumuah', parseInt(e.target.value) || 0)}
                         className={`w-16 text-center ${inlineInput}`}
                       />
-                      <span className={`text-xs ${mutedText}`}>min</span>
+                      <span className={`text-xs ${mutedText}`}>{t('min')}</span>
                     </label>
                     <ExtraJumuah
                       jamaats={draft.extraJumuah}
@@ -535,7 +551,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   </div>
                 </SectionCard>
 
-                <SectionCard title="Full-Screen Prayer Messages" isDark={d}>
+                <SectionCard title={t('Full-Screen Prayer Messages')} isDark={d}>
                   <AlertSettingsFields
                     alerts={draft.alerts}
                     onChange={(alerts) => setDraft((prev) => ({ ...prev, alerts }))}
@@ -544,7 +560,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   />
                 </SectionCard>
 
-                <SectionCard title="Scheduled Iqamah Changes" isDark={d}>
+                <SectionCard title={t('Scheduled Iqamah Changes')} isDark={d}>
                   <IqamahSchedule
                     changes={draft.iqamahChanges}
                     onChange={(iqamahChanges) => setDraft((prev) => ({ ...prev, iqamahChanges }))}
@@ -557,40 +573,40 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   />
                 </SectionCard>
 
-                <SectionCard title="Ramadan" isDark={d}>
+                <SectionCard title={t('Ramadan')} isDark={d}>
                   <p className={`text-xs -mt-1 mb-3 ${mutedText}`}>
-                    During Ramadan the display shows sehri end, iftar (Maghrib) and taraweeh, with a countdown. It follows the Hijri date, including your offset.
+                    {t('During Ramadan the display shows sehri end, iftar (Maghrib) and taraweeh, with a countdown. It follows the Hijri date, including your offset.')}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="flex flex-col col-span-2">
-                      <span className={subLabelCls}>Show Ramadan times</span>
+                      <span className={subLabelCls}>{t('Show Ramadan times')}</span>
                       <select
                         value={draft.ramadan.mode}
                         onChange={(e) => setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, mode: e.target.value as typeof prev.ramadan.mode } }))}
                         className={`${inputCls} cursor-pointer`}
                       >
-                        <option value="auto">Automatically during Ramadan</option>
-                        <option value="on">Always (to check how it looks)</option>
-                        <option value="off">Never</option>
+                        <option value="auto">{t('Automatically during Ramadan')}</option>
+                        <option value="on">{t('Always (to check how it looks)')}</option>
+                        <option value="off">{t('Never')}</option>
                       </select>
                     </label>
                     <label className="flex flex-col">
-                      <span className={subLabelCls}>Sehri ends before Fajr</span>
+                      <span className={subLabelCls}>{t('Sehri ends before Fajr')}</span>
                       <span className="flex items-center gap-1.5">
                         <input
                           type="number"
                           min={0}
                           max={MAX_SEHRI_MARGIN_MINUTES}
-                          aria-label="Minutes sehri ends before Fajr"
+                          aria-label={t('Minutes sehri ends before Fajr')}
                           value={draft.ramadan.sehriMarginMinutes}
                           onChange={(e) => setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, sehriMarginMinutes: Math.max(0, Math.min(MAX_SEHRI_MARGIN_MINUTES, parseInt(e.target.value) || 0)) } }))}
                           className={`${inlineInput} w-16 py-2`}
                         />
-                        <span className={`text-xs ${mutedText}`}>min</span>
+                        <span className={`text-xs ${mutedText}`}>{t('min')}</span>
                       </span>
                     </label>
                     <label className="flex flex-col">
-                      <span className={subLabelCls}>Taraweeh</span>
+                      <span className={subLabelCls}>{t('Taraweeh')}</span>
                       <select
                         value={draft.ramadan.taraweehTime !== undefined ? 'time' : draft.ramadan.taraweehAfterIsha !== undefined ? 'after' : 'none'}
                         onChange={(e) => setDraft((prev) => {
@@ -601,14 +617,14 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                         })}
                         className={`${inputCls} cursor-pointer`}
                       >
-                        <option value="none">Not shown</option>
-                        <option value="time">At a fixed time</option>
-                        <option value="after">After the Isha iqamah</option>
+                        <option value="none">{t('Not shown')}</option>
+                        <option value="time">{t('At a fixed time')}</option>
+                        <option value="after">{t('After the Isha iqamah')}</option>
                       </select>
                     </label>
                     {draft.ramadan.taraweehTime !== undefined && (
                       <label className="flex flex-col col-span-2">
-                        <span className={subLabelCls}>Taraweeh time</span>
+                        <span className={subLabelCls}>{t('Taraweeh time')}</span>
                         <input
                           type="time"
                           value={draft.ramadan.taraweehTime}
@@ -619,7 +635,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                     )}
                     {draft.ramadan.taraweehAfterIsha !== undefined && (
                       <label className="flex flex-col col-span-2">
-                        <span className={subLabelCls}>Minutes after the Isha iqamah</span>
+                        <span className={subLabelCls}>{t('Minutes after the Isha iqamah')}</span>
                         <input
                           type="number"
                           min={0}
@@ -638,22 +654,22 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {/* ── Announcements ── */}
             {activeTab === 'announcements' && (
               <>
-              <SectionCard title="Announcements" isDark={d}>
+              <SectionCard title={t('Announcements')} isDark={d}>
                 <div className="flex gap-2 mb-3">
                   <input
                     type="text"
                     value={announcementInput}
                     onChange={(e) => setAnnouncementInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && addAnnouncement()}
-                    placeholder="Add announcement text..."
+                    placeholder={t('Add announcement text...')}
                     className={inputCls}
                   />
                   <button onClick={addAnnouncement} className="px-4 py-2 bg-[#11999e] text-white text-sm font-medium rounded-lg hover:bg-[#0d7a7f] transition-colors flex-shrink-0">
-                    Add
+                    {t('Add')}
                   </button>
                 </div>
                 {draft.announcements.length === 0 ? (
-                  <p className={`text-xs text-center py-4 italic ${mutedText}`}>No announcements yet</p>
+                  <p className={`text-xs text-center py-4 italic ${mutedText}`}>{t('No announcements yet')}</p>
                 ) : (
                   <ul className="space-y-1.5 max-h-48 overflow-y-auto">
                     {draft.announcements.map((a, i) => (
@@ -668,7 +684,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   </ul>
                 )}
               </SectionCard>
-              <SectionCard title="Scheduled and Janazah Notices" isDark={d}>
+              <SectionCard title={t('Scheduled and Janazah Notices')} isDark={d}>
                 <NoticeSchedule
                   notices={draft.scheduledNotices}
                   onChange={(scheduledNotices) => setDraft((prev) => ({ ...prev, scheduledNotices }))}
@@ -680,11 +696,11 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                 />
               </SectionCard>
               {accountUid && (
-                <SectionCard title="Pictures" isDark={d}>
+                <SectionCard title={t('Pictures')} isDark={d}>
                   <PictureManager uid={accountUid} inputCls={inputCls} rowBg={rowBg} mutedText={mutedText} subLabelCls={subLabelCls} />
                 </SectionCard>
               )}
-              <SectionCard title="Eid Prayer" isDark={d}>
+              <SectionCard title={t('Eid Prayer')} isDark={d}>
                 <EidSchedule
                   announcements={draft.eidAnnouncements}
                   onChange={(eidAnnouncements) => setDraft((prev) => ({ ...prev, eidAnnouncements }))}
@@ -704,40 +720,40 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                 {/* Enable toggle */}
                 <div className={`rounded-xl border shadow-sm p-4 flex items-center justify-between transition-colors ${d ? 'bg-[#1a3538]/40 border-[#11999e]/15' : 'bg-white/60 border-[#11999e]/10'}`}>
                   <div>
-                    <span className="text-xs font-bold text-[#11999e] uppercase tracking-widest block mb-0.5">Daily Hadith</span>
-                    <p className={`text-xs ${mutedText}`}>Show a rotating hadith on the display</p>
+                    <span className="text-xs font-bold text-[#11999e] uppercase tracking-widest block mb-0.5">{t('Daily Hadith')}</span>
+                    <p className={`text-xs ${mutedText}`}>{t('Show a rotating hadith on the display')}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs ${mutedText}`}>{draft.hadith.enabled ? 'On' : 'Off'}</span>
+                    <span className={`text-xs ${mutedText}`}>{draft.hadith.enabled ? t('On') : t('Off')}</span>
                     <Toggle checked={draft.hadith.enabled} onChange={(v) => setDraft((prev) => ({ ...prev, hadith: { ...prev.hadith, enabled: v } }))} />
                   </div>
                 </div>
 
                 {draft.hadith.enabled && (
                   <>
-                    <SectionCard title="Display Options" isDark={d}>
+                    <SectionCard title={t('Display Options')} isDark={d}>
                       <div className="flex items-center justify-between py-1">
                         <div>
-                          <span className={`text-sm font-medium ${bodyText}`}>Show Arabic Text</span>
-                          <p className={`text-xs mt-0.5 ${mutedText}`}>Display original Arabic alongside translation</p>
+                          <span className={`text-sm font-medium ${bodyText}`}>{t('Show Arabic Text')}</span>
+                          <p className={`text-xs mt-0.5 ${mutedText}`}>{t('Display original Arabic alongside translation')}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className={`text-xs ${mutedText}`}>{draft.hadith.showArabic ? 'On' : 'Off'}</span>
+                          <span className={`text-xs ${mutedText}`}>{draft.hadith.showArabic ? t('On') : t('Off')}</span>
                           <Toggle checked={draft.hadith.showArabic} onChange={(v) => setDraft((prev) => ({ ...prev, hadith: { ...prev.hadith, showArabic: v } }))} />
                         </div>
                       </div>
                     </SectionCard>
 
-                    <SectionCard title="API Configuration" isDark={d}>
+                    <SectionCard title={t('API Configuration')} isDark={d}>
                       <div className="space-y-4">
                         <div>
-                          <span className={subLabelCls}>API Key</span>
+                          <span className={subLabelCls}>{t('API Key')}</span>
                           <div className="relative">
                             <input
                               type={showApiKey ? 'text' : 'password'}
                               value={draft.hadith.hadithApiKey}
                               onChange={(e) => setDraft((prev) => ({ ...prev, hadith: { ...prev.hadith, hadithApiKey: e.target.value } }))}
-                              placeholder="Paste your hadithapi.com key..."
+                              placeholder={t('Paste your hadithapi.com key...')}
                               className={`${inputCls} pr-10`}
                             />
                             <button
@@ -749,38 +765,37 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                             </button>
                           </div>
                           <p className={`mt-1.5 text-xs ${mutedText}`}>
-                            Free key at{' '}
-                            <a href="https://hadithapi.com" target="_blank" rel="noreferrer" className="text-[#11999e] hover:underline font-medium">
+                            {tRich('Free key at {site}', { site: <a href="https://hadithapi.com" target="_blank" rel="noreferrer" className="text-[#11999e] hover:underline font-medium">
                               hadithapi.com ↗
-                            </a>
+                            </a> })}
                           </p>
                         </div>
                         <div>
-                          <span className={subLabelCls}>Rotation Interval</span>
+                          <span className={subLabelCls}>{t('Rotation Interval')}</span>
                           <select
                             value={draft.hadith.rotationIntervalMinutes}
                             onChange={(e) => setDraft((prev) => ({ ...prev, hadith: { ...prev.hadith, rotationIntervalMinutes: parseInt(e.target.value) } }))}
                             className={`${inputCls} cursor-pointer`}
                           >
-                            <option value={15}>Every 15 minutes</option>
-                            <option value={30}>Every 30 minutes</option>
-                            <option value={45}>Every 45 minutes</option>
-                            <option value={60}>Every hour</option>
+                            <option value={15}>{t('Every 15 minutes')}</option>
+                            <option value={30}>{t('Every 30 minutes')}</option>
+                            <option value={45}>{t('Every 45 minutes')}</option>
+                            <option value={60}>{t('Every hour')}</option>
                           </select>
                         </div>
                       </div>
                     </SectionCard>
 
-                    <SectionCard title="Pin Specific Hadith" isDark={d} action={
+                    <SectionCard title={t('Pin Specific Hadith')} isDark={d} action={
                       draft.hadith.pinnedHadith ? (
-                        <button onClick={handlePinClear} className="text-xs text-red-400 hover:text-red-500 font-medium transition-colors">Clear pin</button>
+                        <button onClick={handlePinClear} className="text-xs text-red-400 hover:text-red-500 font-medium transition-colors">{t('Clear pin')}</button>
                       ) : undefined
                     }>
                       {draft.hadith.pinnedHadith && (
                         <div className="mb-3 flex items-center gap-2 bg-[#11999e]/8 rounded-lg px-3 py-2 border border-[#11999e]/15">
                           <IconBook size={13} className="text-[#11999e]" />
                           <p className="text-xs text-[#11999e] font-medium">
-                            Pinned: {COLLECTION_LABELS[draft.hadith.pinnedHadith.collection]} #{draft.hadith.pinnedHadith.hadithNumber}
+                            {t('Pinned: {collection} #{number}', { collection: COLLECTION_LABELS[draft.hadith.pinnedHadith.collection], number: draft.hadith.pinnedHadith.hadithNumber })}
                           </p>
                         </div>
                       )}
@@ -809,7 +824,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                           className="px-3 py-1.5 bg-[#11999e]/8 border border-[#11999e]/20 hover:bg-[#11999e]/15 text-[#11999e] text-xs rounded-lg disabled:opacity-50 whitespace-nowrap flex items-center gap-1.5 font-medium transition-colors"
                         >
                           {pinLoading ? <IconLoader2 size={13} className="animate-spin" /> : null}
-                          Preview
+                          {t('Preview')}
                         </button>
                       </div>
                       {pinError && <p className="text-xs text-red-400 mb-2">{pinError}</p>}
@@ -818,14 +833,14 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                           <p className="text-xs text-[#11999e] font-semibold mb-1">{pinPreview.source} #{pinPreview.number}</p>
                           <p className={`text-xs line-clamp-3 leading-relaxed ${d ? 'text-[#f0ebe0]/70' : 'text-[#3c3c3c]/70'}`}>{pinPreview.english}</p>
                           <button onClick={handlePinSave} className="mt-2.5 px-3 py-1.5 bg-[#11999e] text-white text-xs rounded-lg hover:bg-[#0d7a7f] font-medium transition-colors">
-                            Pin this hadith
+                            {t('Pin this hadith')}
                           </button>
                         </div>
                       )}
-                      <p className={`text-xs leading-relaxed ${d ? 'text-[#7ba8ac]/70' : 'text-[#3c3c3c]/35'}`}>When pinned, rotation pauses and this hadith always shows.</p>
+                      <p className={`text-xs leading-relaxed ${d ? 'text-[#7ba8ac]/70' : 'text-[#3c3c3c]/35'}`}>{t('When pinned, rotation pauses and this hadith always shows.')}</p>
                     </SectionCard>
 
-                    <SectionCard title="Enabled Collections" isDark={d}>
+                    <SectionCard title={t('Enabled Collections')} isDark={d}>
                       <div className="grid grid-cols-2 gap-1.5">
                         {(Object.entries(COLLECTION_LABELS) as [HadithCollection, string][]).map(([key, label]) => {
                           const isChecked = draft.hadith.enabledCollections.includes(key)
@@ -845,7 +860,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                                   const next = e.target.checked
                                     ? [...draft.hadith.enabledCollections, key]
                                     : draft.hadith.enabledCollections.filter((c) => c !== key)
-                                  if (next.length === 0) { setCollectionsError('At least one collection must be enabled'); return }
+                                  if (next.length === 0) { setCollectionsError(t('At least one collection must be enabled')); return }
                                   setCollectionsError(null)
                                   setDraft((prev) => ({ ...prev, hadith: { ...prev.hadith, enabledCollections: next } }))
                                 }}
@@ -867,20 +882,20 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {activeTab === 'account' && (
               <>
               {accountUid && (
-                <SectionCard title="Backup" isDark={d}>
+                <SectionCard title={t('Backup')} isDark={d}>
                   <SettingsBackup uid={accountUid} settings={settings} onRestore={setDraft} mutedText={mutedText} rowBg={rowBg} />
                 </SectionCard>
               )}
-              <SectionCard title="Account" isDark={d}>
-                <p className={`text-xs mb-4 -mt-1 ${mutedText}`}>Manage your mosque account</p>
+              <SectionCard title={t('Account')} isDark={d}>
+                <p className={`text-xs mb-4 -mt-1 ${mutedText}`}>{t('Manage your mosque account')}</p>
                 {verification && (
                   <div className="mb-4 text-xs">
-                    <p className="break-all">{verification.email}: <strong>{verification.verified ? 'verified' : 'not verified'}</strong></p>
+                    <p className="break-all">{verification.email}: <strong>{verification.verified ? t('verified') : t('not verified')}</strong></p>
                     {!verification.verified && (
                       <>
                         <div className="mt-2 flex gap-4">
-                          <button type="button" disabled={verification.busy} onClick={() => { void verification.send() }} className="font-semibold underline underline-offset-2">Send verification link</button>
-                          <button type="button" disabled={verification.busy} onClick={() => { void verification.check() }} className="font-semibold underline underline-offset-2">Check again</button>
+                          <button type="button" disabled={verification.busy} onClick={() => { void verification.send() }} className="font-semibold underline underline-offset-2">{t('Send verification link')}</button>
+                          <button type="button" disabled={verification.busy} onClick={() => { void verification.check() }} className="font-semibold underline underline-offset-2">{t('Check again')}</button>
                         </div>
                         {verification.message && <p role="status" className={`mt-2 ${mutedText}`}>{verification.message}</p>}
                       </>
@@ -889,18 +904,18 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                 )}
                 {onSignOut ? (
                   <button onClick={onSignOut} className="w-full py-2.5 rounded-xl text-sm font-semibold text-red-500 border border-red-200/60 bg-red-50/60 hover:bg-red-100/60 hover:border-red-300/60 transition-colors">
-                    Sign Out
+                    {t('Sign Out')}
                   </button>
                 ) : (
-                  <p className={`text-xs text-center py-4 italic ${mutedText}`}>Not signed in</p>
+                  <p className={`text-xs text-center py-4 italic ${mutedText}`}>{t('Not signed in')}</p>
                 )}
                 {onDeleteAccount && <DeleteAccount onDelete={onDeleteAccount} inputCls={inputCls} mutedText={mutedText} />}
                 <p className={`text-xs text-center mt-3 ${mutedText}`}>
-                  <a href={PRIVACY_URL} target="_blank" rel="noopener" className="underline underline-offset-2">Privacy notice</a>
+                  <a href={PRIVACY_URL} target="_blank" rel="noopener" className="underline underline-offset-2">{t('Privacy notice')}</a>
                   {' · '}
-                  <a href={TERMS_URL} target="_blank" rel="noopener" className="underline underline-offset-2">Terms of use</a>
+                  <a href={TERMS_URL} target="_blank" rel="noopener" className="underline underline-offset-2">{t('Terms of use')}</a>
                   {' · '}
-                  <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Send feedback</a>
+                  <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t('Send feedback')}</a>
                 </p>
                 <p className="text-xs text-center mt-2">
                   <SupportButton className="font-semibold text-[#11999e] underline underline-offset-2" />
@@ -920,13 +935,13 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
               d ? 'border-[#11999e]/15 text-[#7ba8ac] hover:text-[#f0ebe0] hover:bg-[#1a3538]/50' : 'border-[#3c3c3c]/15 text-[#3c3c3c]/60 hover:text-[#3c3c3c] hover:bg-white/50'
             }`}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             onClick={() => { onSave(draft); onClose() }}
             className="flex-1 px-4 py-2.5 bg-[#11999e] hover:bg-[#0d7a7f] text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
           >
-            Save Settings
+            {t('Save Settings')}
           </button>
         </div>
 

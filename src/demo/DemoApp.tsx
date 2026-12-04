@@ -12,6 +12,7 @@ import { EidBanner } from '../components/EidBanner'
 import { activeEidAnnouncements } from '../lib/eid'
 import { prayerAlert } from '../lib/alerts'
 import { PrayerAlertScreen } from '../components/PrayerAlertScreen'
+import { isRtl } from '../i18n'
 import './demo.css'
 
 function SampleSettings({ settings, onSave, onClose }: {
@@ -26,7 +27,7 @@ function SampleSettings({ settings, onSave, onClose }: {
     element.showModal()
     return () => { element.close(); opener.current?.focus() }
   }, [])
-  return <dialog ref={dialog} className="demo-settings" aria-labelledby="demo-settings-title" onCancel={(event) => { event.preventDefault(); onClose() }}>
+  return <dialog ref={dialog} dir="ltr" className="demo-settings" aria-labelledby="demo-settings-title" onCancel={(event) => { event.preventDefault(); onClose() }}>
     <form onSubmit={(event) => {
       event.preventDefault()
       onSave({ ...settings, mosqueName: name.trim() || 'Demo Mosque', iqamahOffsets: { ...settings.iqamahOffsets, Dhuhr: offset } })
@@ -71,20 +72,21 @@ export default function DemoApp() {
   // Only the adhan sample turns the full-screen messages on, so other samples stay explorable.
   const alert = prayerAlert(prayers, now, { ...settings.alerts, enabled: scenario === 'adhan' })
   return <div className="guest-demo">
-    <header className="demo-controls">
+    <header className="demo-controls" dir="ltr">
       <div><h1>Guest demo</h1><p>Synthetic prayer times. Explore a sample display without an account.</p></div>
       <div className="demo-actions">
         <label>Sample day<select value={scenario} onChange={(e) => setScenario(e.target.value as keyof typeof scenarios)}>
           {Object.entries(scenarios).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
         </select></label>
         <button onClick={() => { setSettings(createDemoSettings()); setIsDark(true); setScenario('weekday'); setResetVersion((value) => value + 1) }}>Reset demo</button>
+        <a href={isRtl ? '?demo=1&lang=en' : '?demo=1&lang=ur'}>{isRtl ? 'English' : 'اردو (draft)'}</a>
         <a href="./">Account sign-in</a>
         <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">Feedback</a>
         <SupportButton />
       </div>
     </header>
     <MosqueDisplay now={now} prayers={prayers} nextPrayer={next.nextPrayer} countdown={next.countdown}
-      infoContent={<section className={`demo-info ${isDark ? '' : 'demo-info-light'}`} aria-labelledby="demo-info-title">
+      infoContent={<section dir="ltr" className={`demo-info ${isDark ? '' : 'demo-info-light'}`} aria-labelledby="demo-info-title">
         <h2 id="demo-info-title">Explore the daily display</h2>
         <p>Choose Friday to see Jumu'ah, or After Isha for tomorrow's countdown. Open Settings to change the sample display name or iqamah offset.</p>
         <dl><div><dt>Adhan</dt><dd>The scheduled call to prayer. The countdown follows this time.</dd></div>

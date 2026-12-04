@@ -8,6 +8,7 @@ import { HadithCard } from './HadithCard';
 import { FullscreenButton } from './FullscreenButton';
 import { useWakeLock } from '../hooks/useWakeLock';
 import type { PrayerEntry, HijriDate, MosqueSettings, NextHijriHoliday, DisplayHadith } from '../types';
+import { isRtl, locale, t } from '../i18n';
 
 interface MosqueDisplayProps {
   infoContent?: ReactNode;
@@ -90,13 +91,13 @@ export function MosqueDisplay({
                 <p
                   className={`text-[clamp(0.95rem,1.3vw,1.5rem)] font-semibold transition-colors ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}
                 >
-                  {format(now, 'EEEE, d MMMM yyyy')}
+                  {isRtl ? new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now) : format(now, 'EEEE, d MMMM yyyy')}
                 </p>
                 {hijri && (
                   <p
                     className={`text-[clamp(0.8rem,0.95vw,1.1rem)] font-medium mt-0.5 transition-colors ${d ? 'text-[#e8c97e]' : 'text-[#9b6f1a]'}`}
                   >
-                    {hijri.day} {hijri.month.en} {hijri.year} AH
+                    {t('{day} {month} {year} AH', { day: hijri.day, month: t(hijri.month.en), year: hijri.year })}
                   </p>
                 )}
                 {nextHoliday && nextHoliday.daysUntil >= 0 && (
@@ -104,8 +105,8 @@ export function MosqueDisplay({
                     className={`text-[clamp(0.65rem,0.8vw,0.85rem)] font-medium mt-0.5 transition-colors ${d ? 'text-[#e8c97e]/60' : 'text-[#9b6f1a]/60'}`}
                   >
                     {nextHoliday.daysUntil === 0
-                      ? `✦ ${nextHoliday.name} — Today!`
-                      : `✦ ${nextHoliday.name} in ${nextHoliday.daysUntil} day${nextHoliday.daysUntil !== 1 ? 's' : ''}`}
+                      ? t('✦ {name} — Today!', { name: t(nextHoliday.name) })
+                      : t(nextHoliday.daysUntil === 1 ? '✦ {name} in 1 day' : '✦ {name} in {days} days', { name: t(nextHoliday.name), days: nextHoliday.daysUntil })}
                   </p>
                 )}
                 {method && (
@@ -119,7 +120,7 @@ export function MosqueDisplay({
 
               {/* Clock + Countdown */}
               <div className='flex-shrink-0 flex flex-col items-end'>
-                <div className='text-right whitespace-nowrap'>
+                <div dir='ltr' className='text-right whitespace-nowrap'>
                   <span
                     className={`text-[clamp(2rem,3.5vw,4.5rem)] font-bold tracking-tight tabular-nums transition-colors ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}
                     style={{ fontFamily: "'Nunito Sans', sans-serif" }}
@@ -188,7 +189,7 @@ export function MosqueDisplay({
           <span
             className={`text-[0.65rem] whitespace-nowrap transition-colors ${d ? 'text-[#7ba8ac]' : 'text-[#5a8a8e]'}`}
           >
-            Syncing prayer data {syncProgress}/{syncTotal}
+            {t('Syncing prayer data {done}/{total}', { done: syncProgress, total: syncTotal })}
           </span>
         </div>
       )}
@@ -201,7 +202,7 @@ export function MosqueDisplay({
         <button
           onClick={onToggleTheme}
           className={`p-2.5 rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
-          title={d ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={d ? t('Switch to light theme') : t('Switch to dark theme')}
         >
           {d ? <IconSun size={16} /> : <IconMoon size={16} />}
         </button>
@@ -214,7 +215,7 @@ export function MosqueDisplay({
         <button
           onClick={onOpenSettings}
           className={`relative p-2.5 rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
-          title='Settings'
+          title={t('Settings')}
         >
           <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
             <path
