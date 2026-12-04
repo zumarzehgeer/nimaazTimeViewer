@@ -209,6 +209,19 @@ export interface JumuahJamaat {
 }
 export const MAX_EXTRA_JUMUAH = 3
 
+/** An announcement with dates of its own. For a janazah, until is the day of the prayer. */
+export interface ScheduledNotice {
+  id: string
+  kind: 'notice' | 'janazah'
+  text: string
+  /** "yyyy-MM-dd", first and last day shown on the mosque's clock */
+  from: string
+  until: string
+  /** janazah only */
+  time?: string
+  place?: string
+}
+
 export interface MosqueSettings {
   mosqueName: string
   location: LocationState | null
@@ -232,6 +245,7 @@ export interface MosqueSettings {
   jumuahAdhan: string
   extraJumuah: JumuahJamaat[]
   announcements: string[]
+  scheduledNotices: ScheduledNotice[]
   methodId: number | null
   hadith: HadithSettings
 }
@@ -313,6 +327,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
   manualTimes: {},
   jumuahAdhan: '',
   extraJumuah: [],
+  scheduledNotices: [],
   announcements: [],
   methodId: null,
   hadith: {

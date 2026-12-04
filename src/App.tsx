@@ -23,6 +23,8 @@ import { buildPrayerList, filterCongregational, upcomingIqamahNotices } from './
 import { ramadanDisplay } from './lib/ramadan';
 import { RamadanPanel } from './components/RamadanPanel';
 import { EidBanner } from './components/EidBanner';
+import { JanazahBanner } from './components/JanazahBanner';
+import { activeNotices } from './lib/notices';
 import { activeEidAnnouncements } from './lib/eid';
 import { calculationInputs } from './lib/settings';
 import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
@@ -134,7 +136,8 @@ export default function App() {
   const holiday = nextHoliday && { ...nextHoliday, daysUntil: nextHoliday.daysUntil - settings.hijriOffset };
 
   // Iqamah changes in the coming week are announced before the mosque's own notices.
-  const notices = upcomingIqamahNotices(settings.iqamahChanges, date);
+  const scheduled = activeNotices(settings.scheduledNotices, now);
+  const notices = [...upcomingIqamahNotices(settings.iqamahChanges, date), ...scheduled.ticker];
   const displaySettings = notices.length ? { ...settings, announcements: [...notices, ...settings.announcements] } : settings;
 
   const timeOfDay = getTimeOfDay(data?.timings ?? null, now);
@@ -237,8 +240,9 @@ export default function App() {
         countdown={countdown}
         isTomorrow={isTomorrow}
         hijri={hijri}
-        highlights={(ramadan || eids.length > 0) && (
+        highlights={(ramadan || eids.length > 0 || scheduled.janazah.length > 0) && (
           <>
+            <JanazahBanner notices={scheduled.janazah} now={now} isDark={isDark} />
             {ramadan && <RamadanPanel ramadan={ramadan} now={now} isDark={isDark} />}
             <EidBanner announcements={eids} now={now} isDark={isDark} />
           </>
