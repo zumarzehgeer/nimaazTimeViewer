@@ -26,6 +26,23 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.lastSeen == request.time;
     }
+    // Signing a TV in from a phone (docs/TV-PAIRING.md). The id is 128 random bits and cannot be listed,
+    // and the sign-in inside is encrypted to the waiting TV.
+    match /pairings/{pairing} {
+      function fresh() {
+        return request.time < resource.data.createdAt + duration.value(10, 'm');
+      }
+      allow get: if resource == null || fresh();
+      allow create: if pairing.matches('^[0-9a-f]{32}$') && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
+      // One answer, from a signed-in phone.
+      allow update: if request.auth != null && fresh() && resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sender', 'iv', 'data'])
+        && request.resource.data.sender is string && request.resource.data.sender.size() <= 100
+        && request.resource.data.iv is string && request.resource.data.iv.size() <= 24
+        && request.resource.data.data is string && request.resource.data.data.size() <= 8000;
+      allow delete: if true;
+    }
     // All other paths are denied, including sibling configuration documents.
   }
 }

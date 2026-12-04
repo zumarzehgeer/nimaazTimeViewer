@@ -14,7 +14,9 @@ import { SupportButton } from './SupportButton'
 import type { LocationState, SchoolPreset, UserProfile } from '../types'
 import { newAccountSettings, SCHOOL_PRESETS } from '../lib/settings'
 import { clearLocalSettings, createAccountDocuments, writeLocalSettings } from '../lib/accountStore'
-import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
+import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL, TV_PAIRING_ENABLED } from '../lib/links'
+import { readPairingLink } from '../lib/pairing'
+import { PairWithPhone } from './PairWithPhone'
 import { PRIVACY_VERSION, privacySeenKey } from '../lib/privacyVersion'
 import { language, LANGUAGE_LABELS, setLanguage, t } from '../i18n'
 import { tRich } from '../i18n/rich'
@@ -43,6 +45,9 @@ function getErrorMessage(code: string): string {
 
 export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (pending: boolean) => void }) {
   const [mode, setMode] = useState<Mode>('signin')
+  const [pairing, setPairing] = useState(false)
+  // A phone that scanned a TV's code signs in first; the approval follows.
+  const pairingRequest = TV_PAIRING_ENABLED && readPairingLink(window.location.search, window.location.hash) !== null
 
   // Sign-in fields
   const [email, setEmail] = useState('')
@@ -209,6 +214,8 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
 
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8">
+          {pairing ? <PairWithPhone onBack={() => setPairing(false)} /> : (<>
+          {pairingRequest && <p role="status" className="mb-4 rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900">{t('Sign in on this phone to continue with the screen.')}</p>}
           <form onSubmit={mode === 'signin' ? handleSignIn : mode === 'signup' ? handleSignUp : handleReset} noValidate>
             {mode === 'reset' && (
               <p className="mb-4 text-sm text-gray-500">
@@ -386,6 +393,12 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
               </button>
             )}
           </p>
+          {TV_PAIRING_ENABLED && mode === 'signin' && !pairingRequest && (
+            <button type="button" disabled={loading} onClick={() => setPairing(true)} className="mt-4 w-full rounded-xl border border-indigo-200 py-2.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-50">
+              {t('Sign in with a phone')}
+            </button>
+          )}
+          </>)}
         </div>
         <p className="mt-6 text-center text-xs text-gray-400">
           <a href={PRIVACY_URL} className="underline underline-offset-2 hover:text-gray-200">{t('Privacy')}</a>
