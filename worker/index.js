@@ -1,10 +1,14 @@
-// Cloudflare Workers counterpart of api/hadith.js. Static assets are served from dist/;
+// Cloudflare Workers counterpart of api/hadith.js and api/time.js. Static assets are served from dist/;
 // wrangler.jsonc sends only /api/* requests here.
 const UPSTREAM = 'https://hadithapi.com/public/api/hadiths'
 
 export default {
   async fetch(request) {
     const url = new URL(request.url)
+    if (url.pathname === '/api/time') {
+      // The server's clock, so the display can warn when a screen's clock is wrong.
+      return Response.json({ now: Date.now() }, { headers: { 'Cache-Control': 'no-store' } })
+    }
     if (url.pathname !== '/api/hadith') {
       return Response.json({ error: 'Not found' }, { status: 404 })
     }
