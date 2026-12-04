@@ -1,12 +1,7 @@
 import type { PrayerTimesData } from '../types'
+import { minutesOf } from '../shared/clock'
 
 type TimeOfDay = 'night' | 'dawn' | 'morning' | 'day' | 'afternoon' | 'sunset' | 'evening'
-
-function toMinutes(timeStr: string): number {
-  const clean = timeStr.split(' ')[0]
-  const [h, m] = clean.split(':').map(Number)
-  return h * 60 + m
-}
 
 function nowMinutes(d: Date): number {
   return d.getHours() * 60 + d.getMinutes()
@@ -17,12 +12,12 @@ export function getTimeOfDay(timings: PrayerTimesData | null, now: Date): TimeOf
   if (!timings) return 'night'
 
   const minutes = nowMinutes(now)
-  const fajr = toMinutes(timings.Fajr)
-  const sunrise = toMinutes(timings.Sunrise)
-  const dhuhr = toMinutes(timings.Dhuhr)
-  const asr = toMinutes(timings.Asr)
+  const fajr = minutesOf(timings.Fajr)
+  const sunrise = minutesOf(timings.Sunrise)
+  const dhuhr = minutesOf(timings.Dhuhr)
+  const asr = minutesOf(timings.Asr)
   // Far north in summer these two can fall after midnight.
-  const evening = (time: string) => toMinutes(time) + (toMinutes(time) < 720 ? 1440 : 0)
+  const evening = (time: string) => minutesOf(time) + (minutesOf(time) < 720 ? 1440 : 0)
   const maghrib = evening(timings.Maghrib)
   const isha = evening(timings.Isha)
 

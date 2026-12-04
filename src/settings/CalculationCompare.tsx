@@ -4,14 +4,13 @@ import { fetchPrayerTimes } from '../prayer-times/aladhan'
 import { wallClock } from '../prayer-times/time'
 import type { CalculationInputs } from '../types'
 import { prayerLabel, t } from '../i18n'
+import { minutesOf } from '../shared/clock'
 
 const ROWS = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
 
 function difference(online: string | undefined, device: string | undefined) {
   if (!online || !device) return null
-  const [oh, om] = online.split(' ')[0].split(':').map(Number)
-  const [dh, dm] = device.split(':').map(Number)
-  return dh * 60 + dm - (oh * 60 + om)
+  return minutesOf(device) - minutesOf(online)
 }
 
 /** Today's times from AlAdhan beside the on-device calculation, for the settings being edited. */

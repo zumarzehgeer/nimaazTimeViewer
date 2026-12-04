@@ -1,7 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { MosqueDisplay } from './display/MosqueDisplay';
-import { SettingsModal } from './settings/SettingsModal';
-import { SetupWizard } from './settings/SetupWizard';
+import { preloadSettings, SettingsModal, SetupWizard } from './settings/lazySettings';
 import { AuthScreen } from './account/AuthScreen';
 import { getCountdown } from './prayer-times/countdown';
 import { useClock } from './display/useClock';
@@ -55,6 +54,7 @@ export default function App() {
   // Countdowns count real time, also across a clock change.
   const until = (target: Date) => millisecondsUntil(target, instant, timeZone);
   const [showSettings, setShowSettings] = useState(false);
+  useEffect(preloadSettings, []);
   // Today on the mosque's clock; a new object only when the day changes.
   const dayKey = now.toDateString();
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -146,7 +146,9 @@ export default function App() {
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />
       {!settings.setupDone && (
-        <SetupWizard key={accountUid} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
+        <Suspense fallback={null}>
+          <SetupWizard key={accountUid} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
+        </Suspense>
       )}
       {!showSettings && settings.setupDone && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
       <AccountNotices>
@@ -155,7 +157,9 @@ export default function App() {
         {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
       </AccountNotices>
       {showSettings && (
-        <SettingsModal settings={settings} onSave={setSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); forgetThisScreen(accountUid); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
+        <Suspense fallback={null}>
+          <SettingsModal settings={settings} onSave={setSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); forgetThisScreen(accountUid); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
+        </Suspense>
       )}
     </>
   );

@@ -3,7 +3,9 @@ import { IconX } from '@tabler/icons-react'
 import { changesInEffect, dayKey } from '../prayer-times/prayers'
 import { MAX_IQAMAH_OFFSET_MINUTES } from './settings'
 import type { IqamahChange, IqamahPrayer } from '../types'
-import { locale, ltr, t } from '../i18n'
+import { t } from '../i18n'
+import { DAY_KEY } from '../shared/clock'
+import { formatDay, twelveHour } from '../shared/format'
 
 const PRAYERS: [IqamahPrayer, string][] = [['Fajr', 'Fajr'], ['Dhuhr', 'Dhuhr'], ['Jumuah', "Jumu'ah"], ['Asr', 'Asr'], ['Maghrib', 'Maghrib'], ['Isha', 'Isha']]
 const label = (prayer: IqamahPrayer) => t(PRAYERS.find(([key]) => key === prayer)?.[1] ?? prayer)
@@ -20,15 +22,9 @@ interface IqamahScheduleProps {
   subLabelCls: string
 }
 
-function formatDay(key: string) {
-  const [y, m, d] = key.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
-}
-
 function formatValue(change: IqamahChange) {
   if (!change.time) return t('{count} min after adhan', { count: change.offset ?? 0 })
-  const [h, m] = change.time.split(':').map(Number)
-  return ltr(`${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`)
+  return twelveHour(change.time)
 }
 
 /** Settings → Prayers: iqamah times that change from a chosen date. */
@@ -45,7 +41,7 @@ export function IqamahSchedule({ changes, onChange, today, inputCls, inlineInput
   const todayKey = dayKey(today)
 
   const add = () => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) { setError(t('Choose the first day of the new time.')); return }
+    if (!DAY_KEY.test(from)) { setError(t('Choose the first day of the new time.')); return }
     if (mode === 'time' && !time) { setError(t('Enter the new iqamah time.')); return }
     const minutes = Number(offset)
     if (mode === 'offset' && !(Number.isInteger(minutes) && minutes >= 0 && minutes <= MAX_IQAMAH_OFFSET_MINUTES)) {

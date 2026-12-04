@@ -21,6 +21,10 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Upkeep
+- ESLint runs on every push; repeated time formats, time arithmetic and settings lists are written once.
+- The app is split into smaller files, so a release downloads less again.
+
 ### Time zone and calculation
 - Choosing a location fills in the mosque's time zone.
 - New accounts calculate prayer times on the device; existing accounts keep their setting.

@@ -12,7 +12,8 @@ import {
 } from '@tabler/icons-react';
 import type { PrayerEntry } from '../types';
 import { prayerKind } from '../prayer-times/prayers';
-import { ltr, prayerLabel, t } from '../i18n';
+import { prayerLabel, t } from '../i18n';
+import { twelveHour } from '../shared/format';
 
 const NO_ADHAN_KEYS = new Set(['Sunrise', 'Midnight', 'Lastthird']);
 
@@ -32,14 +33,6 @@ interface PrayerColumnProps {
   prayer: PrayerEntry;
   isNext: boolean;
   isDark: boolean;
-}
-
-function to12Hour(timeStr: string): string {
-  const clean = timeStr.split(' ')[0];
-  const [h, m] = clean.split(':').map(Number);
-  const period = h >= 12 ? 'PM' : 'AM';
-  const hour = h % 12 || 12;
-  return ltr(`${hour}:${String(m).padStart(2, '0')} ${period}`);
 }
 
 export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
@@ -112,7 +105,7 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
           }`}
           style={{ fontFamily: "'Nunito Sans', sans-serif" }}
         >
-          {to12Hour(prayer.time)}
+          {twelveHour(prayer.time)}
         </p>
       </div>
 
@@ -135,7 +128,7 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
               }`}
               style={{ fontFamily: "'Nunito Sans', sans-serif" }}
             >
-              {to12Hour(prayer.iqamahTime)}
+              {twelveHour(prayer.iqamahTime)}
             </p>
           </>
         ) : (

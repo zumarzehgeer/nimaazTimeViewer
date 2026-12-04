@@ -5,6 +5,7 @@ import { dayKey } from '../prayer-times/prayers'
 import type { EidAnnouncement } from '../types'
 import { t } from '../i18n'
 import { formatDay, twelveHour } from '../shared/format'
+import { DAY_KEY } from '../shared/clock'
 
 interface EidScheduleProps {
   announcements: EidAnnouncement[]
@@ -34,7 +35,7 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
 
   const add = () => {
     if (!name.trim()) { setError(t('Enter a name, for example Eid al-Fitr.')); return }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError(t('Choose the date of Eid.')); return }
+    if (!DAY_KEY.test(date)) { setError(t('Choose the date of Eid.')); return }
     const filled = times.filter(Boolean)
     if (filled.length === 0) { setError(t('Enter at least one jamaat time.')); return }
     const days = Number(showDays)

@@ -1,7 +1,8 @@
 import type { AdjustablePrayer, IqamahChange, IqamahOffsets, IqamahPrayer, MosqueSettings, PrayerEntry } from '../types/index.ts'
 import { PRAYER_KEYS } from '../types/index.ts'
 import type { PrayerTimesResult } from './aladhan.ts'
-import { locale, ltr, t } from '../i18n/index.ts'
+import { locale, t } from '../i18n/index.ts'
+import { twelveHour } from '../shared/format.ts'
 
 export function addIqamahTime(adhanTime: string, offsetMinutes: number): string {
   const [h, m] = adhanTime.split(' ')[0].split(':').map(Number)
@@ -80,11 +81,6 @@ export function buildPrayerList(data: PrayerTimesResult, settings: MosqueSetting
 }
 
 const PRAYER_NAMES: Record<IqamahPrayer, string> = { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Jumuah: "Jumu'ah", Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' }
-
-function twelveHour(time: string) {
-  const [h, m] = time.split(':').map(Number)
-  return ltr(`${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`)
-}
 
 /** Ticker notices for iqamah changes starting within the next week. */
 export function upcomingIqamahNotices(changes: IqamahChange[] | undefined, date: Date, days = 7): string[] {

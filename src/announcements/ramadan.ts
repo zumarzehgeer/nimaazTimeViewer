@@ -1,5 +1,6 @@
 import type { HijriDate, PrayerEntry, RamadanSettings } from '../types/index.ts'
 import { addIqamahTime } from '../prayer-times/prayers.ts'
+import { CLOCK_TIME, minutesOf } from '../shared/clock.ts'
 
 export const MAX_SEHRI_MARGIN_MINUTES = 30
 export const MAX_TARAWEEH_AFTER_ISHA_MINUTES = 120
@@ -11,7 +12,7 @@ export function cleanRamadan(stored: unknown): RamadanSettings {
   const margin = typeof data.sehriMarginMinutes === 'number' && Number.isInteger(data.sehriMarginMinutes)
     ? Math.max(0, Math.min(MAX_SEHRI_MARGIN_MINUTES, data.sehriMarginMinutes)) : 0
   const result: RamadanSettings = { mode, sehriMarginMinutes: margin }
-  if (typeof data.taraweehTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(data.taraweehTime)) result.taraweehTime = data.taraweehTime
+  if (typeof data.taraweehTime === 'string' && CLOCK_TIME.test(data.taraweehTime)) result.taraweehTime = data.taraweehTime
   else if (typeof data.taraweehAfterIsha === 'number' && Number.isInteger(data.taraweehAfterIsha)
     && data.taraweehAfterIsha >= 0 && data.taraweehAfterIsha <= MAX_TARAWEEH_AFTER_ISHA_MINUTES) result.taraweehAfterIsha = data.taraweehAfterIsha
   return result
@@ -28,11 +29,6 @@ export interface RamadanDisplay {
 
 const find = (prayers: PrayerEntry[], key: string) => prayers.find((p) => p.key === key)
 
-const minutesOf = (time: string) => {
-  const [h, m] = time.split(' ')[0].split(':').map(Number)
-  return h * 60 + m
-}
-
 /**
  * Dawn, for ending sehri: the calculated Fajr, or the mosque's typed adhan time where that is earlier.
  * Many mosques call the adhan well after dawn; counting from that would end sehri too late.
@@ -44,8 +40,7 @@ function dawn({ time, calculatedTime }: PrayerEntry) {
 }
 
 function at(date: Date, time: string) {
-  const [h, m] = time.split(' ')[0].split(':').map(Number)
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m)
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, minutesOf(time))
 }
 
 /**

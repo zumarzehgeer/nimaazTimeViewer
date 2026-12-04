@@ -50,6 +50,7 @@ export function usePrayerTimes(date: Date | null, inputs: CalculationInputs | nu
       clearTimeout(retry);
     };
     // The key covers every input; Date objects are recreated on each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, attempt]);
 
   const retry = useCallback(() => {
