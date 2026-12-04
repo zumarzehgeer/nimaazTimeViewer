@@ -25,6 +25,9 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 - Countdown to the next congregational prayer, including tomorrow's schedule.
 - Announcements that start and end on set dates, janazah notices, and up to five picture announcements stored with the account (no paid file storage).
 - Optional full-screen messages at the adhan, a countdown to the iqamah and a reminder to silence phones.
+- A setup wizard for new accounts (mosque, today's times, iqamah, screen), re-runnable from Settings, and Settings laid out for small phones.
+- Screen status: a device marked as the mosque screen reports every 15 minutes, and Settings → Account shows which screens are online.
+- Built but off until Firestore rules are deployed: [signing a TV in from a phone](docs/TV-PAIRING.md) and [several managers per mosque](docs/MANAGERS.md).
 - A draft Urdu interface with right-to-left layout, chosen per screen; `?demo=1&lang=ur` previews it. It has not been approved by a native reader.
 - Mosque name, announcements, Hijri date/holiday information and optional rotating hadith content.
 - Ramadan mode (Settings → Prayers → Ramadan): sehri end, iftar and taraweeh with a countdown, shown automatically during Ramadan by the Hijri date, from Maghrib on the eve of the first fast.
@@ -167,6 +170,10 @@ The new address is a separate browser origin: users sign in again, and installed
 | `src/lib/notices.ts`, `src/components/NoticeSchedule.tsx`, `src/components/JanazahBanner.tsx` | Scheduled and janazah notices |
 | `src/lib/alerts.ts`, `src/components/PrayerAlertScreen.tsx` | Full-screen messages around each prayer |
 | `src/lib/pictures.ts`, `src/lib/pictureFile.ts`, `src/components/PictureManager.tsx` | Picture announcements: limits, resizing and editor |
+| `src/components/SetupWizard.tsx` | First-run setup steps |
+| `src/lib/screens.ts`, `src/hooks/useScreenHeartbeat.ts`, `src/components/ScreenStatus.tsx` | Mosque screens reporting in, and their status |
+| `src/lib/pairing.ts`, `src/components/PairWithPhone.tsx`, `src/components/PairApproval.tsx` | Signing a TV in from a phone |
+| `src/lib/managers.ts`, `src/hooks/useManagedMosque.ts`, `src/components/ManagersSettings.tsx` | Several managers per mosque |
 | `src/i18n/` | Interface languages: English text is the key, `ur.ts` holds the Urdu; a unit test fails on a missing entry |
 | `src/components/ErrorBoundary.tsx`, `src/errorReporting.ts`, `src/lib/errorReport.ts` | Recovery from a failed screen and scrubbed error reports |
 | `src/lib/appCheck.ts` | Optional Firebase App Check |
@@ -187,9 +194,12 @@ users/{uid}/profile/info
 users/{uid}/config/mosque
 users/{uid}/prayerCache/{YYYY-MM}
 users/{uid}/media/{pictureId}
+users/{uid}/screens/{screenId}
+users/{uid}/managers/{email}     (only with VITE_MANAGERS)
+pairings/{random id}             (only with VITE_TV_PAIRING, a few minutes)
 ```
 
-The browser also stores settings and their daily copies, the screen's theme and language choices, dismissed prompts and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
+The browser also stores settings and their daily copies, the screen's theme and language choices, its screen name if marked as a mosque screen, dismissed prompts and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
 
 ## Build and checks
 
