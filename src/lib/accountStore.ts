@@ -2,6 +2,7 @@ import { doc, onSnapshot, setDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { MosqueSettings, UserProfile } from '../types'
 import { upgradeSettings, withoutUndefined } from './settings'
+import { verifyLaterKey } from './snooze'
 
 // The only module that knows where an account's settings live.
 const configRef = (uid: string) => doc(db, 'users', uid, 'config', 'mosque')
@@ -24,7 +25,10 @@ export function writeLocalSettings(uid: string, settings: MosqueSettings) {
 
 export function clearLocalSettings(uid: string | null, { legacy = false } = {}) {
   try {
-    if (uid) localStorage.removeItem(localKey(uid))
+    if (uid) {
+      localStorage.removeItem(localKey(uid))
+      localStorage.removeItem(verifyLaterKey(uid))
+    }
     if (legacy) localStorage.removeItem(LEGACY_LOCAL_KEY)
   } catch { /* nothing to clear */ }
 }

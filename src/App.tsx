@@ -8,6 +8,9 @@ import { useCountdown } from './hooks/useCountdown';
 import { useClock } from './hooks/useClock';
 import { useSettings } from './hooks/useSettings';
 import { useAuth } from './hooks/useAuth';
+import { useEmailVerification } from './hooks/useEmailVerification';
+import { AccountNotices } from './components/AccountNotices';
+import { VerifyEmailPrompt } from './components/VerifyEmailPrompt';
 import { usePrayerCache } from './hooks/usePrayerCache';
 import { useNextHijriHoliday } from './hooks/useNextHijriHoliday';
 import { useHadith } from './hooks/useHadith';
@@ -30,6 +33,7 @@ export default function App() {
   const { user, authLoading, signOut, deleteAccount } = useAuth();
   const [signupPending, setSignupPending] = useState(false);
   const accountUid = signupPending ? null : user?.uid ?? null;
+  const verification = useEmailVerification(signupPending ? null : user);
   const { settings, status: settingsStatus, setSettings, flush: flushSettings } = useSettings(accountUid);
   const inputs = calculationInputs(settings);
   // Everything below reads the mosque's clock, even on a screen set to another time zone.
@@ -243,8 +247,11 @@ export default function App() {
         isDark={isDark}
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />
+      <AccountNotices>
+        {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
+      </AccountNotices>
       {showSettings && (
-        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
+        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} />
       )}
     </>
   );
