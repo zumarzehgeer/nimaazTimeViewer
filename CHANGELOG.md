@@ -1,0 +1,25 @@
+# Changelog
+
+## Unreleased (towards 1.0)
+
+What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1.md).
+
+### Prayer times
+- School presets, on-device calculation as an option, per-prayer minute adjustments, a Hijri date offset, the mosque's own time zone and iqamah changes scheduled from a date.
+- Fixed: far north in summer, the countdown skipped an Isha or Maghrib that fell after midnight.
+- Fixed: far north in midwinter, the on-device calculation could leave out Asr.
+- Fixed: countdowns could be an hour out around a clock change.
+
+### Mosque screen
+- Ramadan mode, Eid announcements, multiple Jumu'ah congregations, dated and janazah notices, pictures, and full-screen adhan, iqamah and silence messages.
+- Keeps the screen awake, full screen button, clock warning, theme choice and automatic loading of new versions at a quiet moment.
+- Draft Urdu interface.
+
+### Setting up and accounts
+- Setup wizard, password reset, email verification prompt, settings backup and restore, account deletion, privacy notice and terms.
+- Settings usable on a small phone.
+- A list showing when each mosque screen was last seen.
+- Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
+
+### Optional, off unless configured
+- Signing a TV in from a phone, several managers per mosque, a support dialog, web analytics, error reports and Firebase App Check.
