@@ -7,6 +7,8 @@ export const REPO_URL = 'https://github.com/zumarzehgeer/nimaazTimeViewer'
 export const ISSUES_URL = `${REPO_URL}/issues`
 /** Opens the public feedback form (.github/ISSUE_TEMPLATE/feedback.yml). */
 export const FEEDBACK_URL = `${ISSUES_URL}/new?template=feedback.yml`
+/** The person or organisation responsible for the data, as named on the privacy notice. */
+export const OPERATOR_NAME: string = import.meta.env.VITE_OPERATOR_NAME?.trim() ?? ''
 export const CONTACT_EMAIL: string = import.meta.env.VITE_CONTACT_EMAIL?.trim() ?? ''
 /** UPI ID for voluntary support of the developer. Unset, no support option is shown anywhere. */
 export const SUPPORT_UPI_ID: string = import.meta.env.VITE_SUPPORT_UPI_ID?.trim() ?? ''

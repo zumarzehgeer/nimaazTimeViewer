@@ -254,6 +254,14 @@ export interface UserProfile {
   phoneNumber: string
   location: LocationState | null
   createdAt: number
+  /** The privacy notice this account agreed to at sign-up, or was last shown. */
+  privacy?: PrivacyRecord
+}
+
+export interface PrivacyRecord {
+  version: string
+  at: number
+  kind: 'consented' | 'seen'
 }
 
 export const PRAYER_KEYS = [

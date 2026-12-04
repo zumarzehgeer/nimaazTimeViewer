@@ -15,6 +15,7 @@ import type { LocationState, SchoolPreset, UserProfile } from '../types'
 import { newAccountSettings, SCHOOL_PRESETS } from '../lib/settings'
 import { clearLocalSettings, createAccountDocuments, writeLocalSettings } from '../lib/accountStore'
 import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
+import { PRIVACY_VERSION, privacySeenKey } from '../lib/privacyVersion'
 
 type Mode = 'signin' | 'signup' | 'reset'
 
@@ -51,6 +52,8 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
   const [location, setLocation] = useState<LocationState | null>(null)
   const [school, setSchool] = useState<SchoolPreset | ''>('')
 
+  const [consent, setConsent] = useState(false)
+
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -64,6 +67,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
     setPhone('')
     setLocation(null)
     setSchool('')
+    setConsent(false)
     setShowPassword(false)
   }
 
@@ -129,6 +133,10 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
       setError('Please select your mosque location.')
       return
     }
+    if (!consent) {
+      setError('Please tick the box to agree before creating the account.')
+      return
+    }
 
     setLoading(true)
     onSignupPendingChange(true)
@@ -143,6 +151,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
         phoneNumber: phone.trim(),
         location,
         createdAt: Date.now(),
+        privacy: { version: PRIVACY_VERSION, at: Date.now(), kind: 'consented' },
       }
 
       const initialSettings = newAccountSettings({ mosqueName: mosqueName.trim(), location, school })
@@ -166,6 +175,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
       // Local cache is optional; a successful cloud setup must not be rolled back
       // just because browser storage is full or disabled.
       writeLocalSettings(uid, initialSettings)
+      try { localStorage.setItem(privacySeenKey(uid), PRIVACY_VERSION) } catch { /* read from the profile instead */ }
       // The display prompts until the address is verified, with a button to send this again.
       sendEmailVerification(credential.user).catch((err) => console.error('Could not send the verification email', err))
     } catch (err: unknown) {
@@ -324,12 +334,16 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
             )}
 
             {mode === 'signup' && (
-              <p className="mb-4 text-xs text-gray-500">
-                By creating an account you agree to the{' '}
-                <a href={TERMS_URL} target="_blank" rel="noopener" className="text-indigo-600 underline">Terms of use</a>
-                {' '}and confirm you have read the{' '}
-                <a href={PRIVACY_URL} target="_blank" rel="noopener" className="text-indigo-600 underline">Privacy notice</a>.
-              </p>
+              <label className="mb-4 flex items-start gap-2 text-xs text-gray-500">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 flex-shrink-0 accent-indigo-600" />
+                <span>
+                  I am 18 or older, I agree to the{' '}
+                  <a href={TERMS_URL} target="_blank" rel="noopener" className="text-indigo-600 underline">Terms of use</a>
+                  , and I consent to my data being used to run my mosque's display as the{' '}
+                  <a href={PRIVACY_URL} target="_blank" rel="noopener" className="text-indigo-600 underline">Privacy notice</a>
+                  {' '}describes.
+                </span>
+              </label>
             )}
 
             {/* Submit */}
