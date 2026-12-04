@@ -17,6 +17,7 @@ import { EidSchedule } from './EidSchedule'
 import { ExtraJumuah } from './ExtraJumuah'
 import { AlertSettingsFields } from './AlertSettingsFields'
 import { NoticeSchedule } from './NoticeSchedule'
+import { PictureManager } from './PictureManager'
 import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../lib/ramadan'
 import { wallClock } from '../lib/time'
 import { THEME_MODE_LABELS, type ThemeMode } from '../lib/theme'
@@ -678,6 +679,11 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   subLabelCls={subLabelCls}
                 />
               </SectionCard>
+              {accountUid && (
+                <SectionCard title="Pictures" isDark={d}>
+                  <PictureManager uid={accountUid} inputCls={inputCls} rowBg={rowBg} mutedText={mutedText} subLabelCls={subLabelCls} />
+                </SectionCard>
+              )}
               <SectionCard title="Eid Prayer" isDark={d}>
                 <EidSchedule
                   announcements={draft.eidAnnouncements}

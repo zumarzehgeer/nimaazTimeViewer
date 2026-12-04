@@ -74,3 +74,16 @@ test('unknown paths, invalid cache keys and user enumeration are denied', async 
   }
   await assertFails(getDocs(collection(db, 'users')))
 })
+
+test('owners can list, add and remove their own small pictures only', async () => {
+  const db = env.authenticatedContext('owner').firestore()
+  const ref = doc(db, 'users/owner/media/one')
+  await assertSucceeds(setDoc(ref, { image: 'data:image/jpeg;base64,AAAA', caption: '', createdAt: 1 }))
+  await assertSucceeds(getDocs(collection(db, 'users/owner/media')))
+  await assertFails(setDoc(doc(db, 'users/owner/media/big'), { image: 'a'.repeat(350001) }))
+  await assertFails(setDoc(doc(db, 'users/owner/media/none'), { caption: 'x' }))
+  const other = env.authenticatedContext('other').firestore()
+  await assertFails(getDocs(collection(other, 'users/owner/media')))
+  await assertFails(deleteDoc(doc(other, 'users/owner/media/one')))
+  await assertSucceeds(deleteDoc(ref))
+})

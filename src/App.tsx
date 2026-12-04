@@ -26,6 +26,9 @@ import { EidBanner } from './components/EidBanner';
 import { JanazahBanner } from './components/JanazahBanner';
 import { activeNotices } from './lib/notices';
 import { prayerAlert } from './lib/alerts';
+import { usePictures } from './hooks/usePictures';
+import { activePictures, currentPicture } from './lib/pictures';
+import { PictureSlide } from './components/PictureSlide';
 import { PrayerAlertScreen } from './components/PrayerAlertScreen';
 import { activeEidAnnouncements } from './lib/eid';
 import { calculationInputs } from './lib/settings';
@@ -42,6 +45,7 @@ export default function App() {
   const accountUid = signupPending ? null : user?.uid ?? null;
   const verification = useEmailVerification(signupPending ? null : user);
   const privacyNotice = usePrivacyNotice(accountUid);
+  const pictures = usePictures(accountUid);
   const { settings, status: settingsStatus, setSettings, flush: flushSettings } = useSettings(accountUid);
   const inputs = calculationInputs(settings);
   // Everything below reads the mosque's clock, even on a screen set to another time zone.
@@ -141,6 +145,9 @@ export default function App() {
   const scheduled = activeNotices(settings.scheduledNotices, now);
   const notices = [...upcomingIqamahNotices(settings.iqamahChanges, date), ...scheduled.ticker];
   const displaySettings = notices.length ? { ...settings, announcements: [...notices, ...settings.announcements] } : settings;
+
+  // Pictures take turns with the hadith.
+  const picture = currentPicture(activePictures(pictures, date), settings.hadith.enabled, instant.getTime());
 
   const timeOfDay = getTimeOfDay(data?.timings ?? null, now);
   const bgClass = BACKGROUNDS[timeOfDay];
@@ -250,6 +257,7 @@ export default function App() {
           </>
         )}
         nextHoliday={holiday}
+        picture={picture && <PictureSlide picture={picture} isDark={isDark} />}
         hadith={hadith}
         hadithLoading={hadithLoading}
         hadithTransitioning={hadithTransitioning}

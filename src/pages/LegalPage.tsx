@@ -47,6 +47,7 @@ function Privacy() {
           <li>Your email address and password, held by Firebase Authentication (Google). We never see your password.</li>
           <li>The mosque name, location, phone number (if you give one) and the date the account was created.</li>
           <li>Display settings: school of practice, calculation method, iqamah times and announcements.</li>
+          <li>Pictures you upload as announcements.</li>
           <li>The hadith API key, if you choose to add one.</li>
           <li>Cached monthly prayer times, so the screen keeps working without internet.</li>
           <li>Which version of this notice you agreed to or were shown, and when.</li>
@@ -119,7 +120,7 @@ function Privacy() {
       <Section title="Deleting your data">
         <p>
           Sign in, open <strong>Settings → Account</strong> and choose <strong>Delete account</strong>. After you confirm your
-          password, the account, its settings, its profile and its cached prayer times are deleted straight away. Signing out
+          password, the account, its settings, its profile, its pictures and its cached prayer times are deleted straight away. Signing out
           removes the settings copy from this browser.
         </p>
       </Section>
