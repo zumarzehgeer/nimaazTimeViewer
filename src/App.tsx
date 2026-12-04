@@ -63,7 +63,7 @@ export default function App() {
   const cachedTomorrow = inputs ? getTimingsForDate(tomorrow) : null;
 
   // Fall back to live API only when cache doesn't have the day yet
-  const { data: apiData, loading, error } = usePrayerTimes(!cachedData ? date : null, inputs);
+  const { data: apiData, loading, error, retry: retryPrayerTimes } = usePrayerTimes(!cachedData ? date : null, inputs);
   const { data: apiTomorrowData } = usePrayerTimes(!cachedTomorrow ? tomorrow : null, inputs);
 
   const data = cachedData ?? apiData;
@@ -133,8 +133,13 @@ export default function App() {
           <p className="text-sm text-gray-300">
             {settingsStatus === 'loading'
               ? 'Loading your mosque settings…'
-              : 'Your mosque settings could not be loaded. Check the connection, then reload this page.'}
+              : 'Your mosque settings could not be loaded. Check the connection, then try again.'}
           </p>
+          {settingsStatus === 'error' && (
+            <button type="button" onClick={() => window.location.reload()} className="mt-5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300">
+              Try again now
+            </button>
+          )}
         </div>
       </div>
     );
@@ -171,11 +176,15 @@ export default function App() {
   // Error state
   if (error && !data) {
     return (
-      <div className='min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center'>
-        <div className='text-center text-white'>
+      <div className='min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center px-4'>
+        <div className='text-center text-white max-w-md' role='alert'>
           <div className='text-5xl mb-4'>⚠️</div>
-          <p className='text-red-300'>{error}</p>
-          <p className='mt-2 text-sm text-gray-400'>Retrying automatically…</p>
+          <p className='text-lg font-semibold'>Prayer times could not be loaded.</p>
+          <p className='mt-2 text-sm text-gray-300'>Check the internet connection. This screen tries again every 30 seconds.</p>
+          <p className='mt-1 text-xs text-gray-500'>Details: {error}</p>
+          <button type='button' onClick={retryPrayerTimes} className='mt-5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300'>
+            Try again now
+          </button>
         </div>
       </div>
     );

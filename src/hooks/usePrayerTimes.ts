@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { format } from 'date-fns';
 import { fetchPrayerTimes, type PrayerTimesResult } from '../services/aladhan';
 import type { CalculationInputs } from '../types';
@@ -9,6 +9,8 @@ interface UsePrayerTimesResult {
   data: PrayerTimesResult | null;
   loading: boolean;
   error: string | null;
+  /** Tries again now instead of waiting for the automatic retry. */
+  retry: () => void;
 }
 
 interface Outcome {
@@ -50,5 +52,10 @@ export function usePrayerTimes(date: Date | null, inputs: CalculationInputs | nu
     // The key covers every input; Date objects are recreated on each render.
   }, [key, attempt]);
 
-  return { data: current?.data ?? null, loading: key !== null && !current, error: current?.error ?? null };
+  const retry = useCallback(() => {
+    setOutcome(null); // show loading while the new attempt runs
+    setAttempt((n) => n + 1);
+  }, []);
+
+  return { data: current?.data ?? null, loading: key !== null && !current, error: current?.error ?? null, retry };
 }
