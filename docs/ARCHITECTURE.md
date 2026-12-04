@@ -21,7 +21,7 @@ A single-page React app. Firebase holds accounts and settings; a small server ro
 | `prayer-times/` | Times for a day (calculated or from AlAdhan), the prayer list, the countdown, the mosque's clock | `prayers.ts` |
 | `display/` | The mosque screen: layout, theme, full-screen messages, hadith, wake lock, clock warning | `MosqueDisplay.tsx` |
 | `announcements/` | Scheduled and janazah notices, Eid, Ramadan, pictures. Each has its rules, its settings editor and its display | `notices.ts` |
-| `settings/` | What a mosque can configure: rules and upgrades, the Settings window, the setup wizard, backups, location | `settings.ts` |
+| `settings/` | What a mosque can configure: rules and upgrades, the Settings window (`SettingsModal.tsx`, one file per tab in `tabs/`), the setup wizard, backups, location | `settings.ts` |
 | `account/` | Sign-in and sign-up, verification, privacy prompts, account deletion | `AuthScreen.tsx` |
 | `screens/` | Screens reporting in, and showing which are online | `screens.ts` |
 | `cloud/` | Firebase setup and every Firestore read and write | `accountStore.ts` |
@@ -43,7 +43,7 @@ A single-page React app. Firebase holds accounts and settings; a small server ro
 
 | Change | Files |
 |---|---|
-| Add a setting | `types/index.ts` (type and default), `settings/settings.ts` (cleaning in `upgradeSettings`), the matching tab of the Settings window, `i18n/ur.ts` |
+| Add a setting | `types/index.ts` (type and default), `settings/settings.ts` (cleaning in `upgradeSettings`), the matching tab in `settings/tabs/`, `i18n/ur.ts` |
 | Change how the next prayer is chosen | `prayer-times/countdown.ts` |
 | Change calculation | `prayer-times/calculate.ts`; run the year sweep and the AlAdhan comparison tests |
 | Store something new for an account | `cloud/`, `firestore.rules`, account deletion in `cloud/accountStore.ts`, the privacy notice |
