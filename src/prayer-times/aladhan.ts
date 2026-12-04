@@ -1,4 +1,4 @@
-import { format, parse } from 'date-fns'
+import { format } from 'date-fns'
 import type { AladhanResponse, PrayerTimesData, HijriDate, DayCache, CalculationInputs } from '../types'
 import { fetchJson, unreadableReply } from '../shared/fetchJson.ts'
 
@@ -54,11 +54,4 @@ export async function fetchTimeZone(lat: number, lng: number): Promise<string> {
   const timeZone = json?.data?.meta?.timezone
   if (typeof timeZone !== 'string' || !timeZone) throw unreadableReply()
   return timeZone
-}
-
-export async function fetchNextHijriHoliday(): Promise<{ name: string; date: Date }> {
-  const json = await fetchJson(`${BASE_URL}/nextHijriHoliday`)
-  const { hijri, gregorian } = json.data
-  const name: string = hijri.holidays?.[0] ?? 'Islamic Holiday'
-  return { name, date: parse(gregorian.date, 'dd-MM-yyyy', new Date()) }
 }

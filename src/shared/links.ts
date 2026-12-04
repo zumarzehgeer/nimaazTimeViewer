@@ -1,6 +1,7 @@
 // Addresses shown to visitors. The contact email is a build variable so it is never committed.
 const base = import.meta.env.BASE_URL
 
+export const DEMO_URL = `${base}demo`
 export const PRIVACY_URL = `${base}privacy`
 export const TERMS_URL = `${base}terms`
 export const REPO_URL = 'https://github.com/zumarzehgeer/nimaazTimeViewer'
@@ -21,6 +22,18 @@ export const APP_CHECK_SITE_KEY: string = import.meta.env.VITE_RECAPTCHA_SITE_KE
 export const ANALYTICS_ENABLED = Boolean(import.meta.env.VITE_CF_ANALYTICS_TOKEN?.trim())
 
 export type LegalPageName = 'privacy' | 'terms'
+
+/**
+ * Whether this address is the guest demo, and the address it should read. Cloudflare Web Analytics
+ * ignores the query string, so older ?demo=1 links are rewritten to /demo to be counted as the demo.
+ */
+export function demoAddress(url: URL): { isDemo: boolean; rewrite: string | null } {
+  const onPath = url.pathname.slice(base.length).replace(/\/$/, '') === 'demo'
+  if (url.searchParams.get('demo') !== '1') return { isDemo: onPath, rewrite: null }
+  const rest = new URLSearchParams(url.search)
+  rest.delete('demo')
+  return { isDemo: true, rewrite: `${DEMO_URL}${rest.size ? `?${rest}` : ''}${url.hash}` }
+}
 
 /** The legal page for a path such as /privacy, or null for any other path. */
 export function legalPageFor(pathname: string): LegalPageName | null {

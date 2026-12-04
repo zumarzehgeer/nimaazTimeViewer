@@ -21,6 +21,11 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Holidays, feedback and the demo
+- Fixed: with a Hijri offset of −1 or more, a holiday could be skipped on the mosque's own day. Special days are now worked out on the device from the mosque's Hijri date.
+- Feedback can be sent by email where a contact address is set, without a GitHub account.
+- The demo's address is `/demo`, so its visits are counted apart; older `?demo=1` links still work.
+
 ### Error messages
 - Sign-in asks for a missing email or password, and says when an account is disabled or the web address is not allowed, instead of "Something went wrong".
 - Prayer-time failures are described in the app's language; a failed hadith preview says whether the key, the number, the service or the connection is at fault.

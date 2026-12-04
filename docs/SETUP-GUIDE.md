@@ -6,7 +6,7 @@ The app is in early testing. **Check every time against your mosque's timetable 
 
 ## Try it first
 
-Open the [guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1). It uses sample times and needs no account. Use **Sample day** to see Friday (Jumu'ah) and the after-Isha countdown.
+Open the [guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/demo). It uses sample times and needs no account. Use **Sample day** to see Friday (Jumu'ah) and the after-Isha countdown.
 
 ![The signup form, with the school of practice](images/signup-form.png)
 

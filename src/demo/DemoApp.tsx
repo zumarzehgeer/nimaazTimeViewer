@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { MosqueDisplay } from '../display/MosqueDisplay'
 import { SupportButton } from '../shared/SupportButton'
 import { getCountdown } from '../prayer-times/countdown'
-import { FEEDBACK_URL } from '../shared/links'
+import { Feedback } from '../shared/Feedback'
+import { DEMO_URL } from '../shared/links'
 import { buildPrayerList, filterCongregational } from '../prayer-times/prayers'
 import type { MosqueSettings } from '../types'
 import { createDemoSettings, demoHijri, demoSchedule, scenarios } from './fixtures'
@@ -79,9 +80,9 @@ export default function DemoApp() {
           {Object.entries(scenarios).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
         </select></label>
         <button onClick={() => { setSettings(createDemoSettings()); setIsDark(true); setScenario('weekday'); setResetVersion((value) => value + 1) }}>Reset demo</button>
-        <a href={isRtl ? '?demo=1&lang=en' : '?demo=1&lang=ur'}>{isRtl ? 'English' : 'اردو (draft)'}</a>
+        <a href={`${DEMO_URL}?lang=${isRtl ? 'en' : 'ur'}`}>{isRtl ? 'English' : 'اردو (draft)'}</a>
         <a href="./">Account sign-in</a>
-        <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">Feedback</a>
+        <Feedback label="Feedback" />
         <SupportButton />
       </div>
     </header>
