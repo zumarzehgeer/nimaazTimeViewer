@@ -139,10 +139,26 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
   await page.getByRole('button', { name: 'Create Account', exact: true }).click()
   await expect(page.getByText('Synthetic signup mosque', { exact: true })).toBeVisible()
+  // A new account is taken through the setup steps; what is entered there is saved.
+  const setup = page.getByRole('dialog', { name: 'Your mosque' })
+  await expect(setup).toBeVisible()
+  await setup.getByRole('button', { name: 'Continue', exact: true }).click()
+  await expect(page.getByRole('list', { name: "Today's times" }).getByRole('listitem')).toHaveCount(6)
+  await page.getByLabel('Maghrib adjustment (minutes)').fill('2')
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByLabel('Fajr iqamah minutes').fill('25')
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish setup', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   const { user } = await signInWithEmailAndPassword(getAuth(clients[1].app), email, password)
+  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()?.setupDone).toBe(true)
+  // A finished setup stays finished after a reload.
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   // Auth resolves before the asynchronous profile/config writes finish.
   await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'profile', 'info'))).data()).toMatchObject({ uid: user.uid, email, mosqueName: 'Synthetic signup mosque', privacy: { kind: 'consented' } })
-  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 }, school: 'hanafi', asrMethod: 'hanafi', hadith: { enabled: false } })
+  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 }, school: 'hanafi', asrMethod: 'hanafi', hadith: { enabled: false }, setupDone: true, adjustments: { Maghrib: 2 }, iqamahOffsets: { Fajr: 25 } })
 })
 
 test('a forgotten password sends a reset link without revealing whether an account exists', async ({ page, context }) => {
@@ -680,4 +696,18 @@ test('every settings tab fits a small phone and its fields can be used there', a
   await page.getByLabel('Maghrib manual iqamah').fill('18:00')
   await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
   await expect.poll(async () => (await account.stored())?.manualTimes?.Maghrib?.iqamah).toBe('18:00')
+})
+
+test('setup can be run again from Settings and skipped, leaving the settings as they were', async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'setup', { mosqueName: 'Setup mosque' })
+  // An account saved before the setup steps existed is not asked to go through them.
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Run setup again', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Your mosque' })).toBeVisible()
+  await expect.poll(async () => (await account.stored())?.setupDone).toBe(false)
+  await page.getByRole('button', { name: 'Skip setup', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect.poll(async () => (await account.stored())?.setupDone).toBe(true)
+  expect((await account.stored())?.mosqueName).toBe('Setup mosque')
 })

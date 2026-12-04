@@ -1,0 +1,170 @@
+import { useEffect, useRef, useState } from 'react'
+import { ADJUSTABLE_PRAYERS, MAX_ADJUSTMENT_MINUTES } from '../types'
+import type { IqamahOffsets, MosqueSettings, SchoolPreset } from '../types'
+import { applySchool, calculationInputs, SCHOOL_PRESETS, setAdjustment } from '../lib/settings'
+import { automaticMethod, calculateDay, CALCULATION_METHODS, deviceTimeZone } from '../lib/calculate'
+import { buildPrayerList } from '../lib/prayers'
+import { wallClock } from '../lib/time'
+import { THEME_MODE_LABELS, type ThemeMode } from '../lib/theme'
+import { prayerLabel, t } from '../i18n'
+import { LocationPicker } from './LocationPicker'
+import { TimeZoneSetting } from './TimeZoneSetting'
+import { ExtraJumuah } from './ExtraJumuah'
+import { twelveHour } from './EidSchedule'
+
+const STEPS = ['Your mosque', "Check today's times", 'Iqamah and Jumu\'ah', 'This screen'] as const
+const IQAMAH_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
+
+interface SetupWizardProps {
+  settings: MosqueSettings
+  /** Keeps what has been entered, so a reload does not lose it. */
+  onSave: (settings: MosqueSettings) => void
+  isDark: boolean
+  themeMode: ThemeMode
+  onThemeModeChange: (mode: ThemeMode) => void
+}
+
+/** The first run of a new account: the few things a display needs to be right, one step at a time. */
+export function SetupWizard({ settings, onSave, isDark: d, themeMode, onThemeModeChange }: SetupWizardProps) {
+  const [draft, setDraft] = useState(settings)
+  const [step, setStep] = useState(0)
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { heading.current?.focus() }, [step])
+
+  const surface = d ? 'bg-[#132628] border-[#11999e]/15 text-[#f0ebe0]' : 'bg-[#FFF8F0] border-[#11999e]/10 text-[#3c3c3c]'
+  const rowBg = d ? 'bg-[#0d1e20] border-[#11999e]/15' : 'bg-white/70 border-[#11999e]/10'
+  const mutedText = d ? 'text-[#7ba8ac]' : 'text-[#3c3c3c]/60'
+  const field = `border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#11999e]/40 ${d ? 'border-[#11999e]/25 bg-[#0d1e20] text-[#f0ebe0]' : 'border-[#11999e]/20 bg-white text-[#3c3c3c]'}`
+  const inputCls = `w-full px-3 py-2 ${field}`
+  const inlineInput = `px-2 py-1 ${field}`
+  const subLabelCls = `text-xs font-semibold uppercase tracking-wide mb-1.5 block ${mutedText}`
+  const secondary = `rounded-xl border px-4 py-2.5 text-sm font-medium ${d ? 'border-[#11999e]/25 text-[#7ba8ac]' : 'border-[#3c3c3c]/15 text-[#3c3c3c]/70'}`
+
+  // Worked out on this device, so the preview needs no connection and follows every change at once.
+  const timeZone = draft.timeZone ?? deviceTimeZone()
+  const today = wallClock(new Date(), timeZone)
+  const inputs = calculationInputs(draft)
+  const date = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  const prayers = inputs ? buildPrayerList(calculateDay(date, inputs, timeZone), draft, date) : []
+  const find = (key: string) => prayers.find((p) => p.key === key)
+  const shown = (time: string | null | undefined) => (time ? twelveHour(time.split(' ')[0]) : '—')
+
+  const setOffset = (key: keyof IqamahOffsets, minutes: number) =>
+    setDraft((prev) => ({ ...prev, iqamahOffsets: { ...prev.iqamahOffsets, [key]: Math.max(0, Math.min(120, minutes || 0)) } }))
+
+  const finish = () => onSave({ ...draft, mosqueName: draft.mosqueName.trim() || settings.mosqueName, setupDone: true })
+  const next = () => {
+    onSave({ ...draft, setupDone: false })
+    setStep(step + 1)
+  }
+
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="setup-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4">
+      <div className={`settings-window flex h-[100dvh] w-full max-w-[560px] flex-col overflow-hidden shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border ${surface}`}>
+        <div className="flex-shrink-0 bg-gradient-to-r from-[#11999e] to-[#0d7a7f] px-5 py-4 text-white">
+          <p className="text-xs font-semibold text-white/70">{t('Setup · step {number} of {total}', { number: step + 1, total: STEPS.length })}</p>
+          <h2 id="setup-title" ref={heading} tabIndex={-1} className="text-lg font-bold outline-none">{t(STEPS[step])}</h2>
+        </div>
+
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+          {step === 0 && (
+            <>
+              <label className="flex flex-col">
+                <span className={subLabelCls}>{t('Mosque Name')}</span>
+                <input value={draft.mosqueName} onChange={(e) => setDraft((prev) => ({ ...prev, mosqueName: e.target.value }))} className={inputCls} />
+              </label>
+              <label className="flex flex-col">
+                <span className={subLabelCls}>{t('School of practice')}</span>
+                <select value={draft.school ?? ''} onChange={(e) => setDraft((prev) => applySchool(prev, e.target.value as SchoolPreset))} className={inputCls}>
+                  {draft.school === null && <option value="" disabled>{t('Not chosen')}</option>}
+                  {(Object.entries(SCHOOL_PRESETS) as [SchoolPreset, { label: string }][]).map(([key, preset]) => (
+                    <option key={key} value={key}>{t(preset.label)}</option>
+                  ))}
+                </select>
+              </label>
+              <div>
+                <span className={subLabelCls}>{t('Location')}</span>
+                <LocationPicker value={draft.location} onChange={(location) => setDraft((prev) => ({ ...prev, location }))} tone={d ? 'dark' : 'light'} />
+              </div>
+              <TimeZoneSetting value={draft.timeZone} location={draft.location} onChange={(value) => setDraft((prev) => ({ ...prev, timeZone: value }))} inputCls={inputCls} subLabelCls={subLabelCls} mutedText={mutedText} />
+            </>
+          )}
+
+          {step === 1 && (
+            <>
+              <p className={`text-sm ${mutedText}`}>{t("Compare these with your mosque's printed timetable. If a prayer is a minute or two off, change its minutes here.")}</p>
+              <label className="flex flex-col">
+                <span className={subLabelCls}>{t('Calculation method')}</span>
+                <select value={draft.methodId ?? ''} onChange={(e) => setDraft((prev) => ({ ...prev, methodId: e.target.value === '' ? null : Number(e.target.value) }))} className={inputCls}>
+                  <option value="">{draft.location ? t('Automatic (nearest: {name})', { name: automaticMethod(draft.location.lat, draft.location.lng).name }) : t('Automatic')}</option>
+                  {CALCULATION_METHODS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+              </label>
+              <ul className="flex flex-col gap-2" aria-label={t("Today's times")}>
+                {ADJUSTABLE_PRAYERS.map((key) => (
+                  <li key={key} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${rowBg}`}>
+                    <span className="flex-1 text-sm font-semibold text-[#11999e]">{prayerLabel(key)}</span>
+                    <span className="text-sm font-bold tabular-nums">{shown(find(key)?.time)}</span>
+                    <input type="number" min={-MAX_ADJUSTMENT_MINUTES} max={MAX_ADJUSTMENT_MINUTES} aria-label={t('{prayer} adjustment (minutes)', { prayer: prayerLabel(key) })} value={draft.adjustments[key] ?? 0} onChange={(e) => setDraft((prev) => setAdjustment(prev, key, Number(e.target.value)))} className={`${inlineInput} w-16 text-right`} />
+                    <span className={`text-xs ${mutedText}`}>{t('min')}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <p className={`text-sm ${mutedText}`}>{t('How many minutes after each adhan does the congregation start?')}</p>
+              <ul className="flex flex-col gap-2">
+                {IQAMAH_PRAYERS.map((key) => (
+                  <li key={key} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${rowBg}`}>
+                    <span className="flex-1 text-sm font-semibold text-[#11999e]">{prayerLabel(key)}</span>
+                    <span className="text-sm font-bold tabular-nums">{shown(find(key)?.iqamahTime)}</span>
+                    <input type="number" min={0} max={120} aria-label={t('{prayer} iqamah minutes', { prayer: prayerLabel(key) })} value={draft.iqamahOffsets[key]} onChange={(e) => setOffset(key, Number(e.target.value))} className={`${inlineInput} w-16 text-right`} />
+                    <span className={`text-xs ${mutedText}`}>{t('min')}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="flex flex-col">
+                  <span className={subLabelCls}>{t("Jumu'ah adhan")}</span>
+                  <input type="time" value={draft.jumuahAdhan} onChange={(e) => setDraft((prev) => ({ ...prev, jumuahAdhan: e.target.value }))} className={inputCls} />
+                </label>
+                <label className="flex flex-col">
+                  <span className={subLabelCls}>{t("Jumu'ah iqamah (minutes)")}</span>
+                  <input type="number" min={0} max={120} value={draft.iqamahOffsets.Jumuah} onChange={(e) => setOffset('Jumuah', Number(e.target.value))} className={inputCls} />
+                </label>
+              </div>
+              <ExtraJumuah jamaats={draft.extraJumuah} onChange={(extraJumuah) => setDraft((prev) => ({ ...prev, extraJumuah }))} inlineInput={inlineInput} rowBg={rowBg} mutedText={mutedText} />
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <label className="flex flex-col">
+                <span className={subLabelCls}>{t('Theme on this screen')}</span>
+                <select value={themeMode} onChange={(e) => onThemeModeChange(e.target.value as ThemeMode)} className={inputCls}>
+                  {(Object.keys(THEME_MODE_LABELS) as ThemeMode[]).map((mode) => <option key={mode} value={mode}>{t(THEME_MODE_LABELS[mode])}</option>)}
+                </select>
+              </label>
+              <ul className={`list-disc space-y-2 ps-5 text-sm ${mutedText}`}>
+                <li>{t('On the mosque screen, press the full screen button beside the sun and moon button.')}</li>
+                <li>{t("Turn off the device's sleep and screen saver, and keep its date and time automatic.")}</li>
+                <li>{t('Announcements, Eid, Ramadan and more are in Settings, behind the gear button.')}</li>
+              </ul>
+            </>
+          )}
+        </div>
+
+        <div className={`flex flex-shrink-0 flex-wrap items-center gap-2 border-t px-4 py-3 ${d ? 'border-[#11999e]/15' : 'border-[#11999e]/10'}`}>
+          <button type="button" onClick={finish} className={`me-auto text-sm underline underline-offset-2 ${mutedText}`}>{t('Skip setup')}</button>
+          {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className={secondary}>{t('Back')}</button>}
+          {step < STEPS.length - 1
+            ? <button type="button" onClick={next} disabled={!draft.location} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{t('Continue')}</button>
+            : <button type="button" onClick={finish} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white">{t('Finish setup')}</button>}
+        </div>
+      </div>
+    </div>
+  )
+}
