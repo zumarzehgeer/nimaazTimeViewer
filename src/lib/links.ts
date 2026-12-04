@@ -8,6 +8,9 @@ export const ISSUES_URL = `${REPO_URL}/issues`
 /** Opens the public feedback form (.github/ISSUE_TEMPLATE/feedback.yml). */
 export const FEEDBACK_URL = `${ISSUES_URL}/new?template=feedback.yml`
 export const CONTACT_EMAIL: string = import.meta.env.VITE_CONTACT_EMAIL?.trim() ?? ''
+/** UPI ID for voluntary support of the developer. Unset, no support option is shown anywhere. */
+export const SUPPORT_UPI_ID: string = import.meta.env.VITE_SUPPORT_UPI_ID?.trim() ?? ''
+export const SUPPORT_NAME: string = import.meta.env.VITE_SUPPORT_NAME?.trim() ?? ''
 
 export type LegalPageName = 'privacy' | 'terms'
 

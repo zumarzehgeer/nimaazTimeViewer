@@ -9,6 +9,7 @@ import {
 import { IconEye, IconEyeOff } from '@tabler/icons-react'
 import { auth } from '../firebase'
 import { LocationPicker } from './LocationPicker'
+import { SupportButton } from './SupportButton'
 import type { LocationState, SchoolPreset, UserProfile } from '../types'
 import { newAccountSettings, SCHOOL_PRESETS } from '../lib/settings'
 import { clearLocalSettings, createAccountDocuments, writeLocalSettings } from '../lib/accountStore'
@@ -371,6 +372,9 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
           <a href={TERMS_URL} className="underline underline-offset-2 hover:text-gray-200">Terms</a>
           {' · '}
           <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-gray-200">Feedback</a>
+        </p>
+        <p className="mt-3 text-center text-xs">
+          <SupportButton className="text-teal-300 underline underline-offset-2 hover:text-teal-200" />
         </p>
       </div>
     </div>

@@ -5,6 +5,7 @@ import {
 } from '@tabler/icons-react'
 import { LocationPicker } from './LocationPicker'
 import { DeleteAccount } from './DeleteAccount'
+import { SupportButton } from './SupportButton'
 import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
 import { fetchMethods } from '../services/aladhan'
 import { fetchHadith } from '../services/hadith'
@@ -624,6 +625,9 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   <a href={TERMS_URL} target="_blank" rel="noopener" className="underline underline-offset-2">Terms of use</a>
                   {' · '}
                   <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Send feedback</a>
+                </p>
+                <p className="text-xs text-center mt-2">
+                  <SupportButton className="font-semibold text-[#11999e] underline underline-offset-2" />
                 </p>
               </SectionCard>
             )}

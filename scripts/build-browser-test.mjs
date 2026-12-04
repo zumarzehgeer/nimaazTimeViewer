@@ -10,6 +10,8 @@ const env = {
   VITE_FIREBASE_MESSAGING_SENDER_ID: '1234567890',
   VITE_FIREBASE_APP_ID: '1:1234567890:web:synthetic',
   VITE_CONTACT_EMAIL: '', // tests check the page without a published contact address
+  VITE_SUPPORT_UPI_ID: 'example@upi', // synthetic: tests open the support dialog
+  VITE_SUPPORT_NAME: 'Example Developer',
   VITE_USE_FIREBASE_EMULATORS: process.argv.includes('--emulators') ? 'true' : 'false',
 }
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc'], { env, stdio: 'inherit' })
