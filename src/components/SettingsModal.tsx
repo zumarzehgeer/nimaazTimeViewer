@@ -4,6 +4,8 @@ import {
   IconBuildingMosque, IconClock, IconSpeakerphone, IconBook, IconUser
 } from '@tabler/icons-react'
 import { LocationPicker } from './LocationPicker'
+import { DeleteAccount } from './DeleteAccount'
+import { PRIVACY_URL, TERMS_URL } from '../lib/links'
 import { fetchMethods } from '../services/aladhan'
 import { fetchHadith } from '../services/hadith'
 import type { AsrMethod, MosqueSettings, CalculationMethod, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
@@ -46,12 +48,13 @@ interface SettingsModalProps {
   onSave: (settings: MosqueSettings) => void
   onClose: () => void
   onSignOut?: () => void
+  onDeleteAccount?: (password: string) => Promise<void>
   isDark?: boolean
 }
 
 type SettingsTab = 'general' | 'prayers' | 'announcements' | 'hadith' | 'account'
 
-export function SettingsModal({ settings, onSave, onClose, onSignOut, isDark = false }: SettingsModalProps) {
+export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false }: SettingsModalProps) {
   const d = isDark
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
   const [announcementInput, setAnnouncementInput] = useState('')
@@ -614,6 +617,12 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, isDark = f
                 ) : (
                   <p className={`text-xs text-center py-4 italic ${mutedText}`}>Not signed in</p>
                 )}
+                {onDeleteAccount && <DeleteAccount onDelete={onDeleteAccount} inputCls={inputCls} mutedText={mutedText} />}
+                <p className={`text-xs text-center mt-3 ${mutedText}`}>
+                  <a href={PRIVACY_URL} target="_blank" rel="noopener" className="underline underline-offset-2">Privacy notice</a>
+                  {' · '}
+                  <a href={TERMS_URL} target="_blank" rel="noopener" className="underline underline-offset-2">Terms of use</a>
+                </p>
               </SectionCard>
             )}
 

@@ -22,6 +22,8 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 - Mosque name, announcements, Hijri date/holiday information and optional rotating hadith content.
 - Light/dark display themes and automatic switching around Fajr and Maghrib.
 - Firebase email/password authentication and per-user Firestore settings.
+- Password reset, and self-service account deletion (Settings → Account) that removes every document the account owns.
+- Privacy notice and terms of use at `/privacy` and `/terms`, linked from sign-up, sign-in and Settings.
 - Browser-local settings, Firestore IndexedDB persistence and cached monthly prayer calendars.
 - PWA manifest and service-worker caching of the application shell.
 
@@ -82,6 +84,12 @@ Firebase web-app configuration is embedded in the browser bundle; it is not a se
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
 | `VITE_FIREBASE_APP_ID` | `appId` |
 
+Optional, off when unset:
+
+| Variable | Effect |
+|---|---|
+| `VITE_CONTACT_EMAIL` | Contact address on the privacy and terms pages. Unset, they point to GitHub issues and warn against posting personal details there. |
+
 Missing `VITE_FIREBASE_API_KEY` causes the application to stop at runtime with a configuration message. A successful build alone does not validate Firebase configuration, sign-in or database access.
 
 Hadith content is optional and configured in application settings. Its current API key is supplied by the browser to `/api/hadith`; do not use a privileged credential. The Vite development proxy handles that endpoint locally. In production, `worker/index.js` serves it on Cloudflare Workers (`api/hadith.js` is the Vercel equivalent); a static host must provide an equivalent endpoint for that feature.
@@ -114,6 +122,8 @@ The new address is a separate browser origin: users sign in again, and installed
 | `src/components/MosqueDisplay.tsx` | Main display composition |
 | `src/components/SettingsModal.tsx` | Display and schedule configuration |
 | `src/components/AuthScreen.tsx` | Email/password account flows |
+| `src/components/DeleteAccount.tsx`, `src/hooks/useAuth.ts` | Password-confirmed account deletion |
+| `src/pages/LegalPage.tsx`, `src/lib/links.ts` | Privacy and terms pages, chosen by path in `src/main.tsx` without loading Firebase |
 | `src/hooks/useCountdown.ts` | Next-prayer selection and countdown |
 | `src/lib/settings.ts` | Settings rules: defaults, upgrades of stored settings, school presets, calculation inputs |
 | `src/lib/accountStore.ts`, `src/hooks/useSettings.ts` | Where settings are stored, loading state and debounced cloud saves |

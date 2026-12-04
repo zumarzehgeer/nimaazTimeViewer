@@ -18,7 +18,7 @@ import { calculationInputs } from './lib/settings';
 
 export default function App() {
   const now = useClock();
-  const { user, authLoading, signOut } = useAuth();
+  const { user, authLoading, signOut, deleteAccount } = useAuth();
   const [signupPending, setSignupPending] = useState(false);
   const accountUid = signupPending ? null : user?.uid ?? null;
   const { settings, status: settingsStatus, setSettings, flush: flushSettings } = useSettings(accountUid);
@@ -213,7 +213,7 @@ export default function App() {
         onToggleTheme={() => setIsDark(v => !v)}
       />
       {showSettings && (
-        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} isDark={isDark} />
+        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} />
       )}
     </>
   );

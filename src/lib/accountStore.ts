@@ -1,4 +1,4 @@
-import { doc, onSnapshot, setDoc, writeBatch } from 'firebase/firestore'
+import { collection, doc, getDocsFromServer, onSnapshot, setDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { MosqueSettings, UserProfile } from '../types'
 import { upgradeSettings, withoutUndefined } from './settings'
@@ -43,6 +43,19 @@ export async function createAccountDocuments(uid: string, profile: UserProfile, 
   const batch = writeBatch(db)
   batch.set(profileRef(uid), withoutUndefined(profile))
   batch.set(configRef(uid), withoutUndefined(settings))
+  await batch.commit()
+}
+
+/**
+ * Deletes every document the account owns, in one batch. Reads the month list from the
+ * server, so it fails offline instead of leaving months behind.
+ */
+export async function deleteAccountData(uid: string) {
+  const months = await getDocsFromServer(collection(db, 'users', uid, 'prayerCache'))
+  const batch = writeBatch(db)
+  months.forEach((month) => batch.delete(month.ref))
+  batch.delete(configRef(uid))
+  batch.delete(profileRef(uid))
   await batch.commit()
 }
 

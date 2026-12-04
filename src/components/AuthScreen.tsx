@@ -12,6 +12,7 @@ import { LocationPicker } from './LocationPicker'
 import type { LocationState, SchoolPreset, UserProfile } from '../types'
 import { newAccountSettings, SCHOOL_PRESETS } from '../lib/settings'
 import { clearLocalSettings, createAccountDocuments, writeLocalSettings } from '../lib/accountStore'
+import { PRIVACY_URL, TERMS_URL } from '../lib/links'
 
 type Mode = 'signin' | 'signup' | 'reset'
 
@@ -318,6 +319,15 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
               </div>
             )}
 
+            {mode === 'signup' && (
+              <p className="mb-4 text-xs text-gray-500">
+                By creating an account you agree to the{' '}
+                <a href={TERMS_URL} target="_blank" rel="noopener" className="text-indigo-600 underline">Terms of use</a>
+                {' '}and confirm you have read the{' '}
+                <a href={PRIVACY_URL} target="_blank" rel="noopener" className="text-indigo-600 underline">Privacy notice</a>.
+              </p>
+            )}
+
             {/* Submit */}
             <button
               type="submit"
@@ -355,6 +365,11 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
             )}
           </p>
         </div>
+        <p className="mt-6 text-center text-xs text-gray-400">
+          <a href={PRIVACY_URL} className="underline underline-offset-2 hover:text-gray-200">Privacy</a>
+          {' · '}
+          <a href={TERMS_URL} className="underline underline-offset-2 hover:text-gray-200">Terms</a>
+        </p>
       </div>
     </div>
   )

@@ -1,0 +1,16 @@
+// Addresses shown to visitors. The contact email is a build variable so it is never committed.
+const base = import.meta.env.BASE_URL
+
+export const PRIVACY_URL = `${base}privacy`
+export const TERMS_URL = `${base}terms`
+export const REPO_URL = 'https://github.com/zumarzehgeer/nimaazTimeViewer'
+export const ISSUES_URL = `${REPO_URL}/issues`
+export const CONTACT_EMAIL: string = import.meta.env.VITE_CONTACT_EMAIL?.trim() ?? ''
+
+export type LegalPageName = 'privacy' | 'terms'
+
+/** The legal page for a path such as /privacy, or null for any other path. */
+export function legalPageFor(pathname: string): LegalPageName | null {
+  const page = pathname.slice(base.length).replace(/\/$/, '')
+  return page === 'privacy' || page === 'terms' ? page : null
+}
