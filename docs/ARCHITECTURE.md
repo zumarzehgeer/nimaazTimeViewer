@@ -12,7 +12,7 @@ A single-page React app. Firebase holds accounts and settings; a small server ro
 | `/?demo=1` | `demo/DemoApp.tsx` | No |
 | anything else | `App.tsx` | Yes |
 
-`App.tsx` connects the account, the settings, the day's prayer times and the screen.
+`App.tsx` connects the account, the settings, the day's prayer times (`prayer-times/usePrayerSchedule.ts`) and the screen. The full-page states shown before the display (loading, errors, first location) are in `StatusScreens.tsx`.
 
 ## Folders
 
@@ -22,7 +22,7 @@ A single-page React app. Firebase holds accounts and settings; a small server ro
 | `display/` | The mosque screen: layout, theme, full-screen messages, hadith, wake lock, clock warning | `MosqueDisplay.tsx` |
 | `announcements/` | Scheduled and janazah notices, Eid, Ramadan, pictures. Each has its rules, its settings editor and its display | `notices.ts` |
 | `settings/` | What a mosque can configure: rules and upgrades, the Settings window (`SettingsModal.tsx`, one file per tab in `tabs/`), the setup wizard, backups, location | `settings.ts` |
-| `account/` | Sign-in and sign-up, verification, privacy prompts, account deletion | `AuthScreen.tsx` |
+| `account/` | Sign-in and sign-up (`createMosqueAccount.ts`), verification, privacy prompts, account deletion | `AuthScreen.tsx` |
 | `screens/` | Screens reporting in, and showing which are online | `screens.ts` |
 | `cloud/` | Firebase setup and every Firestore read and write | `accountStore.ts` |
 | `shared/` | Small pieces used by several features: build options and links, formatting, updates, error handling | `links.ts` |
