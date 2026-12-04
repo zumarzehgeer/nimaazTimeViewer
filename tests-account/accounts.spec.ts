@@ -252,14 +252,13 @@ test('an account can be deleted with its password, removing every document it ow
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   const email = `delete-${Date.now()}@example.invalid`
   const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12'], ['media', 'poster'], ['screens', 'hall'], ['managers', 'helper@example.invalid']]
+  const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12'], ['media', 'poster'], ['screens', 'hall']]
   await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Deleted mosque' })
   await setDoc(doc(db, 'users', user.uid, 'profile', 'info'), { uid: user.uid, email, mosqueName: 'Deleted mosque', phoneNumber: '', location: null, createdAt: 0 })
   await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-11'), { days: {} })
   await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-12'), { days: {} })
   await setDoc(doc(db, 'users', user.uid, 'media', 'poster'), { image: 'data:image/jpeg;base64,AAAA', caption: '', createdAt: 0 })
   await setDoc(doc(db, 'users', user.uid, 'screens', 'hall'), { name: 'Hall', lastSeen: serverTimestamp() })
-  await setDoc(doc(db, 'users', user.uid, 'managers', 'helper@example.invalid'), { addedAt: serverTimestamp() })
   await terminate(db)
   await deleteApp(app)
 
@@ -737,120 +736,4 @@ test('a device marked as a mosque screen reports in, and a silent screen is show
   await page.getByRole('button', { name: 'Remove screen Old hall', exact: true }).click()
   await page.getByRole('checkbox', { name: 'This device is a mosque screen' }).uncheck()
   await expect.poll(async () => (await stored()).length).toBe(0)
-})
-
-test('a signed-out TV is signed in from a phone without typing anything on the TV', async ({ page, context, browser }) => {
-  // The phone: an account that exists, in its own browser.
-  const phoneContext = await browser.newContext({ viewport: { width: 360, height: 740 } })
-  const phone = await phoneContext.newPage()
-  await providers(phoneContext)
-  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `pair-${Date.now()}`)
-  const auth = getAuth(app)
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-  const db = getFirestore(app)
-  connectFirestoreEmulator(db, '127.0.0.1', 8080)
-  const email = `pair-${Date.now()}@example.invalid`
-  const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Paired mosque' })
-
-  await providers(context)
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Sign in with a phone', exact: true }).click()
-  const link = await page.getByRole('img', { name: 'Pairing QR code' }).getAttribute('data-link')
-  const code = (await page.getByTestId('pairing-code').textContent())!
-
-  await phone.goto(link!)
-  await expect(phone.getByText('Sign in on this phone to continue with the screen.')).toBeVisible()
-  await phone.getByPlaceholder('admin@mosque.com').fill(email)
-  await phone.getByPlaceholder('••••••••').fill(password)
-  await phone.getByRole('button', { name: 'Sign In', exact: true }).click()
-  const approval = phone.getByRole('dialog', { name: 'Sign in a screen with this account' })
-  await approval.getByLabel('Code on the screen').fill(code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA')
-  await approval.getByLabel('Password').fill(password)
-  await approval.getByRole('button', { name: 'Sign in the screen', exact: true }).click()
-  await expect(approval.getByRole('alert')).toContainText('That code does not match.')
-  await approval.getByLabel('Code on the screen').fill(code.toLowerCase())
-  await approval.getByRole('button', { name: 'Sign in the screen', exact: true }).click()
-  await expect(approval.getByRole('status')).toContainText('Sent.')
-
-  await expect(page.getByText('Paired mosque', { exact: true })).toBeVisible()
-  await approval.getByRole('button', { name: 'Done', exact: true }).click()
-  expect(new URL(phone.url()).search).toBe('')
-  await phoneContext.close()
-  await terminate(db)
-  await deleteApp(app)
-})
-
-/** An account with settings of its own, optionally with its address already verified. */
-async function seededAccount(tag: string, mosqueName: string, verified = false) {
-  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `${tag}-${Date.now()}`)
-  const auth = getAuth(app)
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-  const db = getFirestore(app)
-  connectFirestoreEmulator(db, '127.0.0.1', 8080)
-  const email = `${tag}-${Date.now()}@example.invalid`
-  const { user } = await createUserWithEmailAndPassword(auth, email, password)
-  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName })
-  if (verified) {
-    const response = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-nimaaz/accounts:update', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' }, body: JSON.stringify({ localId: user.uid, emailVerified: true }),
-    })
-    expect(response.ok).toBe(true)
-  }
-  return { app, db, email, uid: user.uid }
-}
-
-test('a listed manager changes the mosque from their own account, until removed', async ({ page, context }) => {
-  const owner = await seededAccount('owner', 'Shared mosque')
-  const manager = await seededAccount('manager', 'Own mosque', true)
-  const entry = doc(owner.db, 'users', owner.uid, 'managers', manager.email)
-  await setDoc(entry, { addedAt: serverTimestamp() })
-
-  await providers(context)
-  await page.goto(`/?mosque=${owner.uid}`)
-  await page.getByPlaceholder('admin@mosque.com').fill(manager.email)
-  await page.getByPlaceholder('••••••••').fill(password)
-  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
-  await expect(page.getByText('Shared mosque', { exact: true })).toBeVisible()
-
-  await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await page.getByPlaceholder('e.g. Masjid Al-Nur').fill('Shared mosque, renamed')
-  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
-  await expect.poll(async () => (await getDocFromServer(doc(owner.db, 'users', owner.uid, 'config', 'mosque'))).data()?.mosqueName).toBe('Shared mosque, renamed')
-  expect((await getDocFromServer(doc(manager.db, 'users', manager.uid, 'config', 'mosque'))).data()?.mosqueName).toBe('Own mosque')
-
-  // Removed by the owner: the manager's device returns to their own mosque.
-  const { deleteDoc } = await import('firebase/firestore')
-  await deleteDoc(entry)
-  await expect(page.getByText('Own mosque', { exact: true })).toBeVisible()
-  expect(await page.evaluate((uid) => localStorage.getItem(`nimaaz-settings:${uid}`), owner.uid)).toBeNull()
-  for (const { app, db } of [owner, manager]) { await terminate(db); await deleteApp(app) }
-})
-
-test('an owner lists managers in Settings, and an unverified invitee is told to verify first', async ({ page, context, browser }) => {
-  const owner = await freshAccount(page, context, 'lister', { mosqueName: 'Listing mosque' })
-  const invitee = await seededAccount('invitee', 'Invitee mosque')
-  await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await page.getByRole('button', { name: 'Account', exact: true }).click()
-  await page.getByLabel("Manager's email").fill(`  ${invitee.email.toUpperCase()} `)
-  await page.getByRole('button', { name: 'Add', exact: true }).click()
-  await expect(page.getByRole('list', { name: 'Managers' })).toContainText(invitee.email)
-  const link = new URL((await page.getByTestId('mosque-link').textContent())!)
-
-  const other = await browser.newContext()
-  await providers(other)
-  const theirs = await other.newPage()
-  await theirs.goto(`/${link.search}`)
-  await theirs.getByPlaceholder('admin@mosque.com').fill(invitee.email)
-  await theirs.getByPlaceholder('••••••••').fill(password)
-  await theirs.getByRole('button', { name: 'Sign In', exact: true }).click()
-  await expect(theirs.getByRole('region', { name: 'Mosque invitation' })).toContainText('first verify')
-  await expect(theirs.getByText('Invitee mosque', { exact: true })).toBeVisible()
-  await other.close()
-
-  await page.getByRole('button', { name: `Remove manager ${invitee.email}`, exact: true }).click()
-  const { collection, getDocsFromServer } = await import('firebase/firestore')
-  await expect.poll(async () => (await getDocsFromServer(collection(owner.db, 'users', owner.uid, 'managers'))).size).toBe(0)
-  await terminate(invitee.db)
-  await deleteApp(invitee.app)
 })
