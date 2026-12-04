@@ -56,6 +56,7 @@ export function cachedMonthKeys(now = new Date()) {
   }
   return keys
 }
+
 /**
  * Deletes every document the account owns, in one batch. Months are named rather than
  * listed: the security rules check each month's ID, so they refuse a collection query.

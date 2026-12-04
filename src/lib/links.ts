@@ -11,6 +11,8 @@ export const CONTACT_EMAIL: string = import.meta.env.VITE_CONTACT_EMAIL?.trim() 
 /** UPI ID for voluntary support of the developer. Unset, no support option is shown anywhere. */
 export const SUPPORT_UPI_ID: string = import.meta.env.VITE_SUPPORT_UPI_ID?.trim() ?? ''
 export const SUPPORT_NAME: string = import.meta.env.VITE_SUPPORT_NAME?.trim() ?? ''
+/** Whether the build added Cloudflare Web Analytics (see build/cloudflareAnalytics.ts). */
+export const ANALYTICS_ENABLED = Boolean(import.meta.env.VITE_CF_ANALYTICS_TOKEN?.trim())
 
 export type LegalPageName = 'privacy' | 'terms'
 
