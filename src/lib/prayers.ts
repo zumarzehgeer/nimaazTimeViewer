@@ -1,4 +1,4 @@
-import type { IqamahOffsets, MosqueSettings, PrayerEntry } from '../types/index.ts'
+import type { AdjustablePrayer, IqamahOffsets, MosqueSettings, PrayerEntry } from '../types/index.ts'
 import { PRAYER_KEYS } from '../types/index.ts'
 import type { PrayerTimesResult } from '../services/aladhan.ts'
 
@@ -13,7 +13,10 @@ export function buildPrayerList(data: PrayerTimesResult, settings: MosqueSetting
     .filter((key) => key !== 'Imsak' && data.timings[key] !== undefined)
     .map((key) => {
       const manual = settings.manualTimes?.[key]
-      const adhanTime = manual?.adhan || data.timings[key]
+      const adjustment = settings.adjustments?.[key as AdjustablePrayer] ?? 0
+      const calculated = adjustment ? addIqamahTime(data.timings[key], adjustment) : data.timings[key]
+      // A manual time replaces the calculated one; an adjustment only moves the calculated one.
+      const adhanTime = manual?.adhan || calculated
       const iqamahTime = manual?.iqamah
         ?? (key !== 'Sunrise' && key in settings.iqamahOffsets
           ? addIqamahTime(adhanTime, settings.iqamahOffsets[key as keyof IqamahOffsets])

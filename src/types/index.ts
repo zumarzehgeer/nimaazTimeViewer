@@ -155,6 +155,11 @@ export interface CalculationInputs {
   asrMethod: AsrMethod
 }
 
+/** Calculated times a mosque can move by whole minutes to match its printed timetable. */
+export const ADJUSTABLE_PRAYERS = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
+export type AdjustablePrayer = (typeof ADJUSTABLE_PRAYERS)[number]
+export const MAX_ADJUSTMENT_MINUTES = 60
+
 export interface MosqueSettings {
   mosqueName: string
   location: LocationState | null
@@ -163,6 +168,8 @@ export interface MosqueSettings {
   asrMethod: AsrMethod
   /** online until the mosque switches; on-device calculation is being compared before it becomes the default. */
   calculationSource: CalculationSource
+  /** Minutes added to each calculated time (negative: earlier). Missing means 0. */
+  adjustments: Partial<Record<AdjustablePrayer, number>>
   iqamahOffsets: IqamahOffsets
   manualTimes: Record<string, ManualPrayerTime>
   jumuahAdhan: string
@@ -223,6 +230,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
   school: null,
   asrMethod: 'standard',
   calculationSource: 'online',
+  adjustments: {},
   iqamahOffsets: {
     Fajr: 20,
     Dhuhr: 15,

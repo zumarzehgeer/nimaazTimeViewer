@@ -11,8 +11,8 @@ import { automaticMethod, CALCULATION_METHODS } from '../lib/calculate'
 import { CalculationCompare } from './CalculationCompare'
 import { fetchHadith } from '../services/hadith'
 import type { AsrMethod, MosqueSettings, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
-import { COLLECTION_LABELS, COLLECTION_COUNTS } from '../types'
-import { applySchool, ASR_METHOD_LABELS, calculationInputs, SCHOOL_PRESETS, setAsrMethod, setManualTime } from '../lib/settings'
+import { ADJUSTABLE_PRAYERS, COLLECTION_LABELS, COLLECTION_COUNTS, MAX_ADJUSTMENT_MINUTES } from '../types'
+import { applySchool, ASR_METHOD_LABELS, calculationInputs, SCHOOL_PRESETS, setAdjustment, setAsrMethod, setManualTime } from '../lib/settings'
 
 // Module-level — safe to reference from module-level components
 const sectionLabelCls = 'text-xs font-bold text-[#11999e] uppercase tracking-widest block'
@@ -328,6 +328,41 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {/* ── Prayers ── */}
             {activeTab === 'prayers' && (
               <>
+                <SectionCard title="Adjust Calculated Times" isDark={d} action={
+                  <button
+                    type='button'
+                    onClick={() => setDraft((prev) => ({ ...prev, adjustments: {} }))}
+                    disabled={Object.keys(draft.adjustments).length === 0}
+                    className={`text-xs px-2 py-1 rounded-md border transition-colors disabled:opacity-40 ${d ? 'border-[#11999e]/20 text-[#7ba8ac] hover:text-[#f0ebe0] hover:bg-[#11999e]/10' : 'border-[#11999e]/20 text-[#5a8a8e] hover:text-[#1a3035] hover:bg-[#11999e]/10'}`}
+                  >
+                    Reset all
+                  </button>
+                }>
+                  <p className={`text-xs -mt-1 mb-3 ${mutedText}`}>
+                    Move a calculated time by whole minutes to match your printed timetable, for example +2 for Maghrib. Use a minus sign for earlier. A manual time below replaces the calculated time instead.
+                  </p>
+                  <div className='grid grid-cols-2 sm:grid-cols-3 gap-2'>
+                    {ADJUSTABLE_PRAYERS.map((key) => (
+                      <label key={key} className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 border ${rowBg}`}>
+                        <span className='text-xs font-semibold text-[#11999e]'>{key}</span>
+                        <span className='flex items-center gap-1'>
+                          <input
+                            type='number'
+                            min={-MAX_ADJUSTMENT_MINUTES}
+                            max={MAX_ADJUSTMENT_MINUTES}
+                            step={1}
+                            aria-label={`${key} adjustment (minutes)`}
+                            value={draft.adjustments[key] ?? 0}
+                            onChange={(e) => setDraft((prev) => setAdjustment(prev, key, Number(e.target.value)))}
+                            className={`${inlineInput} w-16 text-right`}
+                          />
+                          <span className={`text-xs ${mutedText}`}>min</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </SectionCard>
+
                 <SectionCard title="Manual Prayer Times" isDark={d}>
                   <div className='flex items-center justify-between -mt-1 mb-3'>
                     <p className={`text-xs ${mutedText}`}>Leave blank to use calculated times</p>
