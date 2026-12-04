@@ -25,6 +25,7 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 - Password reset, and self-service account deletion (Settings → Account) that removes every document the account owns.
 - Privacy notice and terms of use at `/privacy` and `/terms`, linked from sign-up, sign-in and Settings.
 - Feedback links (sign-in, Settings → Account, demo) open a public GitHub issue form that warns against posting personal details.
+- Optional "Support this app" dialog: a UPI QR code with no fixed amount, shown only when configured.
 - Browser-local settings, Firestore IndexedDB persistence and cached monthly prayer calendars.
 - PWA manifest and service-worker caching of the application shell.
 
@@ -90,6 +91,8 @@ Optional, off when unset:
 | Variable | Effect |
 |---|---|
 | `VITE_CONTACT_EMAIL` | Contact address on the privacy and terms pages. Unset, they point to GitHub issues and warn against posting personal details there. |
+| `VITE_SUPPORT_UPI_ID` | Shows "Support this app" (sign-in, Settings → Account, demo) with a UPI QR code for voluntary support of the developer. Unset, no support option appears. Never shown on the mosque display. |
+| `VITE_SUPPORT_NAME` | Optional payee name in that UPI request. |
 
 Missing `VITE_FIREBASE_API_KEY` causes the application to stop at runtime with a configuration message. A successful build alone does not validate Firebase configuration, sign-in or database access.
 

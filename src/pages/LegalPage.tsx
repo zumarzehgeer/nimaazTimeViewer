@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CONTACT_EMAIL, ISSUES_URL, PRIVACY_URL, TERMS_URL, type LegalPageName } from '../lib/links'
+import { CONTACT_EMAIL, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
 
 const UPDATED = '4 December 2026'
 
@@ -58,6 +58,12 @@ function Privacy() {
           <li><strong>Cloudflare</strong>: hosts the app; like any web host it processes IP addresses to deliver pages.</li>
         </ul>
         <p>Your browser asks before sharing your device's location; it is used once to fill in the mosque location and is not tracked.</p>
+        {SUPPORT_UPI_ID && (
+          <p>
+            "Support this app" shows a UPI QR code. Any payment happens in your own UPI app; this app never receives your
+            payment details. The developer receives the details UPI shares with any payee, such as your name and UPI ID.
+          </p>
+        )}
       </Section>
 
       <Section title="The guest demo">
@@ -94,6 +100,16 @@ function Terms() {
       <Section title="A free service">
         <p>The app is free. It may change, pause or stop. If it stops, we will try to give notice on this site first.</p>
       </Section>
+
+      {SUPPORT_UPI_ID && (
+        <Section title="Voluntary support">
+          <p>
+            You can choose to support the developer by UPI. Support is a voluntary gift to the developer, not a donation to
+            a mosque or charity, not zakat and not tax-deductible. It buys no service, feature or priority, and it is not
+            refundable except where the law requires.
+          </p>
+        </Section>
+      )}
 
       <Section title="Check the prayer times">
         <p>
