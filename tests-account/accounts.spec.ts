@@ -150,6 +150,7 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByRole('button', { name: 'Finish setup', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Reloading at once must not lose the finished setup.
   await page.reload()
   await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)

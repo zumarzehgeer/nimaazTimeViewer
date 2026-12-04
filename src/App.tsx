@@ -273,7 +273,7 @@ export default function App() {
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />
       {!settings.setupDone && (
-        <SetupWizard key={accountUid} settings={settings} onSave={handleSaveSettings} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
+        <SetupWizard key={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
       )}
       {!showSettings && settings.setupDone && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
       <AccountNotices>

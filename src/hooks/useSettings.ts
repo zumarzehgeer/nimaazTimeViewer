@@ -70,5 +70,11 @@ export function useSettings(uid: string | null = null) {
     saveSettings(waiting.uid, waiting.settings)
   }, [])
 
+  // Closing or reloading the page must not drop an edit that is still waiting.
+  useEffect(() => {
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [flush])
+
   return { settings: current.settings, status: current.status, setSettings, flush }
 }
