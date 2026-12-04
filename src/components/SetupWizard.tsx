@@ -62,7 +62,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="setup-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4">
-      <div className={`settings-window flex h-[100dvh] w-full max-w-[560px] flex-col overflow-hidden shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border ${surface}`}>
+      <div className={`settings-window flex h-full w-full max-w-[560px] flex-col overflow-hidden shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border ${surface}`}>
         <div className="flex-shrink-0 bg-gradient-to-r from-[#11999e] to-[#0d7a7f] px-5 py-4 text-white">
           <p className="text-xs font-semibold text-white/70">{t('Setup · step {number} of {total}', { number: step + 1, total: STEPS.length })}</p>
           <h2 id="setup-title" ref={heading} tabIndex={-1} className="text-lg font-bold outline-none">{t(STEPS[step])}</h2>

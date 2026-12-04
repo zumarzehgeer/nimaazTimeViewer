@@ -181,7 +181,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4 animate-backdrop-enter">
-      <div className={`settings-window sm:rounded-2xl shadow-2xl w-full max-w-[680px] h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col sm:border animate-modal-enter overflow-hidden transition-colors ${modalBg} ${bodyText}`}>
+      <div className={`settings-window sm:rounded-2xl shadow-2xl w-full max-w-[680px] h-full sm:h-auto sm:max-h-[92vh] flex flex-col sm:border animate-modal-enter overflow-hidden transition-colors ${modalBg} ${bodyText}`}>
 
         {/* Header — always teal gradient, white strokes pattern */}
         <div className="relative overflow-hidden sm:rounded-t-2xl bg-gradient-to-r from-[#11999e] to-[#0d7a7f] px-5 py-4 flex-shrink-0">
