@@ -5,6 +5,7 @@ import {
 } from '@tabler/icons-react'
 import { LocationPicker } from './LocationPicker'
 import { DeleteAccount } from './DeleteAccount'
+import type { EmailVerification } from '../hooks/useEmailVerification'
 import { SupportButton } from './SupportButton'
 import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
 import { automaticMethod, CALCULATION_METHODS, deviceTimeZone, hijriWithOffset } from '../lib/calculate'
@@ -57,6 +58,7 @@ interface SettingsModalProps {
   onClose: () => void
   onSignOut?: () => void
   onDeleteAccount?: (password: string) => Promise<void>
+  verification?: EmailVerification | null
   isDark?: boolean
   /** This screen's theme; applied at once, not saved to the account. */
   themeMode?: ThemeMode
@@ -65,7 +67,7 @@ interface SettingsModalProps {
 
 type SettingsTab = 'general' | 'prayers' | 'announcements' | 'hadith' | 'account'
 
-export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange }: SettingsModalProps) {
+export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange, verification }: SettingsModalProps) {
   const d = isDark
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
   const [announcementInput, setAnnouncementInput] = useState('')
@@ -826,6 +828,20 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {activeTab === 'account' && (
               <SectionCard title="Account" isDark={d}>
                 <p className={`text-xs mb-4 -mt-1 ${mutedText}`}>Manage your mosque account</p>
+                {verification && (
+                  <div className="mb-4 text-xs">
+                    <p className="break-all">{verification.email}: <strong>{verification.verified ? 'verified' : 'not verified'}</strong></p>
+                    {!verification.verified && (
+                      <>
+                        <div className="mt-2 flex gap-4">
+                          <button type="button" disabled={verification.busy} onClick={() => { void verification.send() }} className="font-semibold underline underline-offset-2">Send verification link</button>
+                          <button type="button" disabled={verification.busy} onClick={() => { void verification.check() }} className="font-semibold underline underline-offset-2">Check again</button>
+                        </div>
+                        {verification.message && <p role="status" className={`mt-2 ${mutedText}`}>{verification.message}</p>}
+                      </>
+                    )}
+                  </div>
+                )}
                 {onSignOut ? (
                   <button onClick={onSignOut} className="w-full py-2.5 rounded-xl text-sm font-semibold text-red-500 border border-red-200/60 bg-red-50/60 hover:bg-red-100/60 hover:border-red-300/60 transition-colors">
                     Sign Out

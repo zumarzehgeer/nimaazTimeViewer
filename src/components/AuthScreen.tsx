@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   createUserWithEmailAndPassword,
   deleteUser,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
@@ -165,6 +166,8 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
       // Local cache is optional; a successful cloud setup must not be rolled back
       // just because browser storage is full or disabled.
       writeLocalSettings(uid, initialSettings)
+      // The display prompts until the address is verified, with a button to send this again.
+      sendEmailVerification(credential.user).catch((err) => console.error('Could not send the verification email', err))
     } catch (err: unknown) {
       const code = (err as { code?: string }).code ?? ''
       setError(getErrorMessage(code))
