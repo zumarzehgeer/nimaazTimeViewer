@@ -21,8 +21,10 @@ export function getTimeOfDay(timings: PrayerTimesData | null, now: Date): TimeOf
   const sunrise = toMinutes(timings.Sunrise)
   const dhuhr = toMinutes(timings.Dhuhr)
   const asr = toMinutes(timings.Asr)
-  const maghrib = toMinutes(timings.Maghrib)
-  const isha = toMinutes(timings.Isha)
+  // Far north in summer these two can fall after midnight.
+  const evening = (time: string) => toMinutes(time) + (toMinutes(time) < 720 ? 1440 : 0)
+  const maghrib = evening(timings.Maghrib)
+  const isha = evening(timings.Isha)
 
   if (minutes < fajr) return 'night'
   if (minutes < sunrise) return 'dawn'

@@ -123,17 +123,22 @@ const ASR_ANGLE_DECLINATION_HOURS = 53
 
 function asrTime(date: Date, lat: number, lng: number, transit: Date, asrMethod: CalculationInputs['asrMethod']) {
   const localMidnight = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - lng / 15 * 3_600_000
-  const angleDeclination = declination(julianDay(localMidnight + ASR_ANGLE_DECLINATION_HOURS * 3_600_000))
   const factor = asrMethod === 'hanafi' ? 2 : 1
-  const altitude = Math.atan(1 / (factor + Math.tan(Math.abs(lat - angleDeclination) * DEG)))
-  let decl = angleDeclination
-  let hours = 0
-  for (let i = 0; i < 3; i++) {
-    const cosHour = (Math.sin(altitude) - Math.sin(decl * DEG) * Math.sin(lat * DEG)) / (Math.cos(decl * DEG) * Math.cos(lat * DEG))
-    hours = Math.acos(cosHour) / DEG / 15
-    decl = declination(julianDay(transit.getTime() + hours * 3_600_000))
+  const solve = (angleDeclination: number) => {
+    const altitude = Math.atan(1 / (factor + Math.tan(Math.abs(lat - angleDeclination) * DEG)))
+    let decl = angleDeclination
+    let hours = 0
+    for (let i = 0; i < 3; i++) {
+      const cosHour = (Math.sin(altitude) - Math.sin(decl * DEG) * Math.sin(lat * DEG)) / (Math.cos(decl * DEG) * Math.cos(lat * DEG))
+      hours = Math.acos(cosHour) / DEG / 15
+      decl = declination(julianDay(transit.getTime() + hours * 3_600_000))
+    }
+    return new Date(transit.getTime() + hours * 3_600_000)
   }
-  return new Date(transit.getTime() + hours * 3_600_000)
+  const fitted = solve(declination(julianDay(localMidnight + ASR_ANGLE_DECLINATION_HOURS * 3_600_000)))
+  // Far north in midwinter the Sun barely rises, and the later declination asks for a height it
+  // does not reach that day. The declination at noon always gives a time while the Sun is up.
+  return Number.isFinite(fitted.getTime()) ? fitted : solve(declination(julianDay(transit.getTime())))
 }
 
 const formatters = new Map<string, Intl.DateTimeFormat>()

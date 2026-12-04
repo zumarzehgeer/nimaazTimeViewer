@@ -7,7 +7,7 @@ function twelveHour(time: string) {
 }
 
 /** Sehri end, iftar and taraweeh, with a countdown to the next of sehri or iftar. */
-export function RamadanPanel({ ramadan, now, isDark }: { ramadan: RamadanDisplay; now: Date; isDark: boolean }) {
+export function RamadanPanel({ ramadan, now, isDark, until }: { ramadan: RamadanDisplay; now: Date; isDark: boolean; until?: (target: Date) => number }) {
   const d = isDark
   const item = (label: string, time: string) => (
     <div className="flex flex-col">
@@ -26,7 +26,7 @@ export function RamadanPanel({ ramadan, now, isDark }: { ramadan: RamadanDisplay
         </p>
         {ramadan.next && (
           <p className={`text-[clamp(0.8rem,1.1vw,1.25rem)] font-semibold tabular-nums ${d ? 'text-[#6decb9]' : 'text-[#11999e]'}`}>
-            {t(ramadan.next.isTomorrow ? '{label} (tomorrow) in {time}' : '{label} in {time}', { label: t(ramadan.next.label), time: ltr(countdownTo(ramadan.next.at, now)) })}
+            {t(ramadan.next.isTomorrow ? '{label} (tomorrow) in {time}' : '{label} in {time}', { label: t(ramadan.next.label), time: ltr(countdownTo(ramadan.next.at, now, until?.(ramadan.next.at))) })}
           </p>
         )}
       </div>
