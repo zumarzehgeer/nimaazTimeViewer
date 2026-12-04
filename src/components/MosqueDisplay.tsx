@@ -5,6 +5,8 @@ import { PrayerColumn } from './PrayerColumn';
 import { AnnouncementTicker } from './AnnouncementTicker';
 import { Countdown } from './Countdown';
 import { HadithCard } from './HadithCard';
+import { FullscreenButton } from './FullscreenButton';
+import { useWakeLock } from '../hooks/useWakeLock';
 import type { PrayerEntry, HijriDate, MosqueSettings, NextHijriHoliday, DisplayHadith } from '../types';
 
 interface MosqueDisplayProps {
@@ -55,6 +57,7 @@ export function MosqueDisplay({
 }: MosqueDisplayProps) {
   const d = isDark;
 
+  useWakeLock();
   return (
     <div
       className={`flex flex-col min-h-screen lg:h-screen lg:overflow-hidden pb-[clamp(2.5rem,4vw,4rem)] transition-colors duration-300 ${d ? 'bg-[#0f1c1e] islamic-pattern-dark' : 'bg-[#f2f8f8] islamic-pattern-light'}`}
@@ -197,6 +200,10 @@ export function MosqueDisplay({
         >
           {d ? <IconSun size={16} /> : <IconMoon size={16} />}
         </button>
+
+        <FullscreenButton
+          className={`p-2.5 rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
+        />
 
         {/* Settings */}
         <button
