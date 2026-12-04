@@ -1,4 +1,4 @@
-import { ADJUSTABLE_PRAYERS, DEFAULT_SETTINGS, MAX_ADJUSTMENT_MINUTES } from '../types/index.ts'
+import { ADJUSTABLE_PRAYERS, DEFAULT_SETTINGS, MAX_ADJUSTMENT_MINUTES, MAX_HIJRI_OFFSET_DAYS } from '../types/index.ts'
 import type {
   AdjustablePrayer, AsrMethod, CalculationInputs, LocationState, ManualPrayerTime, MosqueSettings, SchoolPreset,
 } from '../types/index.ts'
@@ -62,6 +62,9 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
     asrMethod: data.asrMethod === 'hanafi' ? 'hanafi' : 'standard',
     calculationSource: data.calculationSource === 'device' ? 'device' : 'online',
     adjustments: cleanAdjustments(data.adjustments),
+    hijriOffset: typeof data.hijriOffset === 'number' && Number.isFinite(data.hijriOffset)
+      ? Math.max(-MAX_HIJRI_OFFSET_DAYS, Math.min(MAX_HIJRI_OFFSET_DAYS, Math.round(data.hijriOffset)))
+      : 0,
   }
 }
 

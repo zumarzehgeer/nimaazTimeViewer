@@ -183,6 +183,18 @@ export function hijriDate(date: Date): HijriDate | null {
   }
 }
 
+/**
+ * The Hijri date a mosque shows: the Umm al-Qura date moved by the mosque's offset (where the
+ * month is sighted a day earlier or later). The weekday stays that of the actual day.
+ */
+export function hijriWithOffset(date: Date, offset: number): HijriDate | null {
+  const shifted = new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12)
+  const hijri = hijriDate(shifted)
+  if (!hijri) return null
+  const [en, ar] = HIJRI_WEEKDAYS[date.getDay()]
+  return { ...hijri, weekday: { en, ar } }
+}
+
 export interface CalculatedDay {
   timings: PrayerTimesData
   hijri: HijriDate | null

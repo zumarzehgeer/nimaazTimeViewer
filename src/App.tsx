@@ -15,7 +15,7 @@ import { getTimeOfDay, BACKGROUNDS } from './hooks/useBackground';
 import type { LocationState, MosqueSettings } from './types';
 import { buildPrayerList, filterCongregational } from './lib/prayers';
 import { calculationInputs } from './lib/settings';
-import { calculateDay, deviceTimeZone } from './lib/calculate';
+import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
 
 export default function App() {
   const now = useClock();
@@ -110,6 +110,12 @@ export default function App() {
       setIsDark(shouldBeDark);
     }
   }, [now, prayers, date]);
+
+  // The mosque's Hijri date: Umm al-Qura moved by its offset. AlAdhan's date is a fallback for
+  // browsers without an Islamic calendar, and only when no offset is set.
+  const hijri = hijriWithOffset(date, settings.hijriOffset) ?? (settings.hijriOffset === 0 ? data?.hijri ?? null : null);
+  // A holiday arrives a day earlier where the month began a day earlier.
+  const holiday = nextHoliday && { ...nextHoliday, daysUntil: nextHoliday.daysUntil - settings.hijriOffset };
 
   const timeOfDay = getTimeOfDay(data?.timings ?? null);
   const bgClass = BACKGROUNDS[timeOfDay];
@@ -210,8 +216,8 @@ export default function App() {
         nextPrayer={nextPrayer}
         countdown={countdown}
         isTomorrow={isTomorrow}
-        hijri={data?.hijri ?? null}
-        nextHoliday={nextHoliday}
+        hijri={hijri}
+        nextHoliday={holiday}
         hadith={hadith}
         hadithLoading={hadithLoading}
         hadithTransitioning={hadithTransitioning}
