@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CONTACT_EMAIL, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
+import { ANALYTICS_ENABLED, CONTACT_EMAIL, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
 
 const UPDATED = '4 December 2026'
 
@@ -66,8 +66,18 @@ function Privacy() {
         )}
       </Section>
 
+      {ANALYTICS_ENABLED && (
+        <Section title="Visit statistics">
+          <p>
+            Cloudflare Web Analytics counts visits to the site. It uses no cookies or local storage and does not identify or
+            follow you across sites. It records the page visited, the referring site, browser and device type, country and
+            how quickly the page loaded.
+          </p>
+        </Section>
+      )}
+
       <Section title="The guest demo">
-        <p>The demo needs no account and stores nothing in the cloud. It uses sample data and does not contact Firebase.</p>
+        <p>The demo needs no account and stores nothing in the cloud. It uses sample data and does not contact Firebase{ANALYTICS_ENABLED ? ' (visits are still counted as described above)' : ''}.</p>
       </Section>
 
       <Section title="Deleting your data">
