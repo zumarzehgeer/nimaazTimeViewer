@@ -119,7 +119,7 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
         </label>
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-red-500">{error}</p>}
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {times.length < MAX_EID_TIMES && (
           <button type="button" onClick={() => setTimes((prev) => [...prev, ''])} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${rowBg}`}>
             {t('Add another jamaat')}

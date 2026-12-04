@@ -175,11 +175,11 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
   ] as const
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-3 sm:p-4 animate-backdrop-enter">
-      <div className={`rounded-2xl shadow-2xl w-full max-w-[680px] max-h-[92vh] flex flex-col border animate-modal-enter overflow-hidden transition-colors ${modalBg}`}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4 animate-backdrop-enter">
+      <div className={`settings-window sm:rounded-2xl shadow-2xl w-full max-w-[680px] h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col sm:border animate-modal-enter overflow-hidden transition-colors ${modalBg} ${bodyText}`}>
 
         {/* Header — always teal gradient, white strokes pattern */}
-        <div className="relative overflow-hidden rounded-t-2xl bg-gradient-to-r from-[#11999e] to-[#0d7a7f] px-5 py-4 flex-shrink-0">
+        <div className="relative overflow-hidden sm:rounded-t-2xl bg-gradient-to-r from-[#11999e] to-[#0d7a7f] px-5 py-4 flex-shrink-0">
           <div className="absolute inset-0 islamic-pattern-dark pointer-events-none" />
           <div className="relative flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -193,6 +193,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             </div>
             <button
               onClick={onClose}
+              aria-label={t('Close settings')}
               className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white/80 hover:text-white transition-colors"
             >
               <IconX size={16} />
@@ -226,26 +227,26 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
 
           {/* Mobile top tab strip */}
           <div className={`md:hidden absolute top-0 left-0 right-0 z-10 border-b transition-colors ${sidebarBg}`}>
-            <div className="flex overflow-x-auto px-3 py-1.5 gap-1" style={{ scrollbarWidth: 'none' }}>
+            <div className="grid grid-cols-5 px-2 py-1.5 gap-1">
               {TABS.map((tab) => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all
+                  className={`min-w-0 min-h-[2.75rem] flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-all
                     ${activeTab === tab.key
                       ? 'bg-[#11999e] text-white'
                       : d ? 'text-[#7ba8ac] hover:text-[#f0ebe0]' : 'text-[#3c3c3c]/50 hover:text-[#3c3c3c]'
                     }`}
                 >
-                  <tab.Icon size={13} />
-                  {tab.label}
+                  <tab.Icon size={16} aria-hidden="true" />
+                  <span className="max-w-full truncate">{tab.label}</span>
                 </button>
               ))}
             </div>
           </div>
 
           {/* Scrollable content */}
-          <div className="flex-1 overflow-y-auto px-4 py-4 md:pt-4 pt-14 min-h-0 flex flex-col gap-4">
+          <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 md:pt-4 pt-[4.5rem] min-h-0 flex flex-col gap-4">
 
             {/* ── General ── */}
             {activeTab === 'general' && (
@@ -424,7 +425,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   <p className={`text-xs -mt-1 mb-3 ${mutedText}`}>
                     {t('Move a calculated time by whole minutes to match your printed timetable, for example +2 for Maghrib. Use a minus sign for earlier. A manual time below replaces the calculated time instead.')}
                   </p>
-                  <div className='grid grid-cols-2 sm:grid-cols-3 gap-2'>
+                  <div className='grid grid-cols-1 min-[430px]:grid-cols-2 sm:grid-cols-3 gap-2'>
                     {ADJUSTABLE_PRAYERS.map((key) => (
                       <label key={key} className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 border ${rowBg}`}>
                         <span className='text-xs font-semibold text-[#11999e]'>{prayerLabel(key)}</span>
@@ -437,7 +438,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                             aria-label={t('{prayer} adjustment (minutes)', { prayer: prayerLabel(key) })}
                             value={draft.adjustments[key] ?? 0}
                             onChange={(e) => setDraft((prev) => setAdjustment(prev, key, Number(e.target.value)))}
-                            className={`${inlineInput} w-16 text-right`}
+                            className={`${inlineInput} w-14 text-right`}
                           />
                           <span className={`text-xs ${mutedText}`}>{t('min')}</span>
                         </span>
@@ -458,23 +459,25 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                     </button>
                   </div>
                   <div className='flex flex-col gap-2'>
-                    <div className='grid grid-cols-[1fr_1fr_1fr_auto] gap-2 px-3 py-1.5'>
-                      <span className={`text-xs font-semibold uppercase tracking-wide ${mutedText}`}>{t('Prayer')}</span>
+                    <div className='grid grid-cols-[1fr_1fr_auto] sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 px-3 py-1.5'>
+                      <span className={`hidden sm:block text-xs font-semibold uppercase tracking-wide ${mutedText}`}>{t('Prayer')}</span>
                       <span className={`text-xs font-semibold uppercase tracking-wide ${mutedText}`}>{t('Adhan')}</span>
                       <span className={`text-xs font-semibold uppercase tracking-wide ${mutedText}`}>{t('Iqamah')}</span>
                       <span />
                     </div>
                     {(['Fajr', 'Dhuhr', 'Jumuah', 'Asr', 'Maghrib', 'Isha'] as const).map((key) => (
-                      <div key={key} className={`grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center rounded-lg px-3 py-2 border ${rowBg}`}>
-                        <span className='text-xs font-semibold text-[#11999e]'>{prayerLabel(key === 'Jumuah' ? "Jumu'ah" : key)}</span>
+                      <div key={key} className={`grid grid-cols-[1fr_1fr_auto] sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center rounded-lg px-3 py-2 border ${rowBg}`}>
+                        <span className='col-span-3 sm:col-span-1 text-xs font-semibold text-[#11999e]'>{prayerLabel(key === 'Jumuah' ? "Jumu'ah" : key)}</span>
                         <input
                           type='time'
+                          aria-label={t('{prayer} manual adhan', { prayer: prayerLabel(key === 'Jumuah' ? "Jumu'ah" : key) })}
                           value={draft.manualTimes?.[key]?.adhan ?? ''}
                           onChange={(e) => updateManualTime(key, 'adhan', e.target.value)}
                           className={inlineInput}
                         />
                         <input
                           type='time'
+                          aria-label={t('{prayer} manual iqamah', { prayer: prayerLabel(key === 'Jumuah' ? "Jumu'ah" : key) })}
                           value={draft.manualTimes?.[key]?.iqamah ?? ''}
                           onChange={(e) => updateManualTime(key, 'iqamah', e.target.value)}
                           className={inlineInput}
@@ -499,7 +502,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
 
                 <SectionCard title={t('Iqamah Offsets')} isDark={d}>
                   <p className={`text-xs mb-3 -mt-1 ${mutedText}`}>{t('Minutes after Adhan for each prayer')}</p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 min-[430px]:grid-cols-2 gap-2">
                     {(['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const).map((key) => (
                       <label key={key} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 border ${rowBg}`}>
                         <span className="text-xs font-semibold text-[#11999e] w-14 flex-shrink-0">{prayerLabel(key)}</span>
@@ -519,7 +522,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
 
                 <SectionCard title={t("Jumu'ah")} isDark={d}>
                   <div className="flex flex-col gap-2.5">
-                    <label className={`flex items-center gap-3 rounded-lg px-3 py-2.5 border ${rowBg}`}>
+                    <label className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2.5 border ${rowBg}`}>
                       <span className="text-xs font-semibold text-[#11999e] w-24 flex-shrink-0">{t('Adhan Time')}</span>
                       <input
                         type="time"
@@ -799,7 +802,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                           </p>
                         </div>
                       )}
-                      <div className="flex gap-2 mb-2">
+                      <div className="flex flex-wrap gap-2 mb-2">
                         <select
                           value={pinCollection}
                           onChange={(e) => { setPinCollection(e.target.value as HadithCollection); setPinPreview(null); setPinError(null) }}
@@ -841,7 +844,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                     </SectionCard>
 
                     <SectionCard title={t('Enabled Collections')} isDark={d}>
-                      <div className="grid grid-cols-2 gap-1.5">
+                      <div className="grid grid-cols-1 min-[430px]:grid-cols-2 gap-1.5">
                         {(Object.entries(COLLECTION_LABELS) as [HadithCollection, string][]).map(([key, label]) => {
                           const isChecked = draft.hadith.enabledCollections.includes(key)
                           return (
@@ -928,7 +931,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
         </div>
 
         {/* Footer */}
-        <div className={`flex-shrink-0 px-4 py-3.5 border-t rounded-b-2xl flex gap-2.5 transition-colors ${footerBg}`}>
+        <div className={`flex-shrink-0 px-4 py-3.5 border-t sm:rounded-b-2xl flex gap-2.5 transition-colors ${footerBg}`}>
           <button
             onClick={onClose}
             className={`flex-1 px-4 py-2.5 border rounded-xl text-sm font-medium transition-colors ${

@@ -72,3 +72,55 @@ html[lang='ur'] .script-hero {
   font-size: clamp(2.5rem, 9vw, 9rem);
   line-height: 2;
 }
+
+/* Settings on a phone: fields large enough that the browser does not zoom in on them, and controls large enough to touch. */
+@media (max-width: 767px) {
+  .settings-window input:not([type='checkbox'], [type='radio'], [type='file']),
+  .settings-window select,
+  .settings-window textarea {
+    min-width: 0;
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .settings-window button:not([role='switch']) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  /* A switch keeps its shape; the area that responds is larger than the drawing. */
+  .settings-window [role='switch']::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem -0.25rem;
+  }
+
+  .settings-window input[type='checkbox'],
+  .settings-window input[type='radio'] {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .settings-window label:has(> input[type='checkbox']),
+  .settings-window label:has(> input[type='radio']),
+  .settings-window input[type='file'] {
+    min-height: 2.75rem;
+  }
+
+  /* Icon-only buttons such as remove keep their icon centred. */
+  .settings-window button:has(> svg:only-child) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .settings-window p > a,
+  .settings-window p > button,
+  .settings-window div > button.underline {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+}
