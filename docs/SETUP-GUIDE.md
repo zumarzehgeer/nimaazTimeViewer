@@ -27,6 +27,8 @@ Open the [guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1)
 
 Forgot the password later? Choose **Forgot password?** on the sign-in screen and a reset link is emailed.
 
+After the account is created, a short **setup** walks through the mosque, today's times, iqamah and Jumu'ah, and the screen. **Skip setup** leaves it at any point, and **Settings → General → Run setup again** brings it back. The sections below explain the same settings in more detail.
+
 ## 2. Check the times
 
 Open **Settings** (the gear button) on the display.
@@ -79,6 +81,8 @@ When everything is set up, open **Settings → Account → Backup → Download b
 - Leave the app open: it updates itself, reloading at a quiet moment away from prayer times.
 
 You can sign in on a phone as well and change settings there. The mosque screen updates on its own when it is online.
+
+To check from your phone that the screen is still running, tick **This device is a mosque screen** on the screen itself (the last setup step, or **Settings → Account → Mosque Screens**) and give it a name. The same list on your phone then shows it as online, or when it was last seen. Nothing alerts you; look when you want to know.
 
 ## Problems
 
