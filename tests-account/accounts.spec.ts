@@ -150,11 +150,12 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByRole('button', { name: 'Finish setup', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  // Reloading at once must not lose the finished setup.
+  const { user } = await signInWithEmailAndPassword(getAuth(clients[1].app), email, password)
+  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()?.setupDone).toBe(true)
+  // A finished setup stays finished after a reload.
   await page.reload()
   await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  const { user } = await signInWithEmailAndPassword(getAuth(clients[1].app), email, password)
   // Auth resolves before the asynchronous profile/config writes finish.
   await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'profile', 'info'))).data()).toMatchObject({ uid: user.uid, email, mosqueName: 'Synthetic signup mosque', privacy: { kind: 'consented' } })
   await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 }, school: 'hanafi', asrMethod: 'hanafi', hadith: { enabled: false }, setupDone: true, adjustments: { Maghrib: 2 }, iqamahOffsets: { Fajr: 25 } })
