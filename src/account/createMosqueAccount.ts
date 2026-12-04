@@ -2,8 +2,11 @@ import { createUserWithEmailAndPassword, deleteUser, sendEmailVerification, sign
 import { auth } from '../cloud/firebase'
 import { clearLocalSettings, createAccountDocuments, writeLocalSettings } from '../cloud/accountStore'
 import { newAccountSettings } from '../settings/settings'
+import { zoneFor } from '../prayer-times/zoneFor'
 import type { LocationState, SchoolPreset, UserProfile } from '../types'
 import { PRIVACY_VERSION, privacySeenKey } from './privacyVersion'
+
+const ZONE_WAIT_MS = 5000
 
 export interface NewMosque {
   email: string
@@ -19,6 +22,8 @@ export interface NewMosque {
  * the new sign-in is removed again; the thrown code says which happened (see authMessages.ts).
  */
 export async function createMosqueAccount({ email, password, mosqueName, phoneNumber, location, school }: NewMosque) {
+  // Asked for alongside the sign-in; without an answer the screen's own time zone is used.
+  const zone = zoneFor(location, ZONE_WAIT_MS)
   const credential = await createUserWithEmailAndPassword(auth, email, password)
   const { uid } = credential.user
 
@@ -32,7 +37,7 @@ export async function createMosqueAccount({ email, password, mosqueName, phoneNu
     privacy: { version: PRIVACY_VERSION, at: Date.now(), kind: 'consented' },
   }
 
-  const initialSettings = newAccountSettings({ mosqueName, location, school })
+  const initialSettings = newAccountSettings({ mosqueName, location, school, timeZone: await zone })
 
   // Firestore commits both documents or neither. Keep the signup screen
   // mounted until setup finishes, even though Auth has already signed in.

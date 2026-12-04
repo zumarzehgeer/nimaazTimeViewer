@@ -208,7 +208,6 @@ export const ur: Record<string, string> = {
   "Looking up…": "معلوم کیا جا رہا ہے…",
   "Use the location’s time zone": "مقام والا ٹائم زون استعمال کریں",
   "This screen is set to {zone}. The clock, times and countdown will follow {mosque} instead.": "یہ اسکرین {zone} پر ہے۔ گھڑی، اوقات اور الٹی گنتی {mosque} کے مطابق چلیں گے۔",
-  "Set this when the screen, or the person setting it up, may be in another time zone.": "یہ اس وقت لگائیں جب اسکرین یا ترتیب دینے والا کسی اور ٹائم زون میں ہو سکتا ہو۔",
 
   // First-time setup
   "Setup · step {number} of {total}": "ابتدائی ترتیب · مرحلہ {number} از {total}",
@@ -272,9 +271,10 @@ export const ur: Record<string, string> = {
   "Automatic": "خودکار",
   "Where times come from": "اوقات کہاں سے آئیں",
   "Online (AlAdhan)": "آن لائن (AlAdhan)",
+  "Calculated on this screen": "اسی اسکرین پر حساب",
+  "Works offline for any date. Usually within a minute of AlAdhan.": "کسی بھی تاریخ کے لیے بغیر انٹرنیٹ کام کرتا ہے۔ عموماً AlAdhan سے ایک منٹ کے اندر۔",
+  "Filled in when you choose the location. Change it here if it is wrong.": "مقام منتخب کرنے پر خود بھر جاتا ہے۔ غلط ہو تو یہاں بدلیں۔",
   "Downloaded a month at a time and kept for offline use.": "ایک ایک مہینہ ڈاؤن لوڈ ہو کر آف لائن استعمال کے لیے محفوظ رہتا ہے۔",
-  "Calculated on this screen (new)": "اسی اسکرین پر حساب (نیا)",
-  "Works offline for any date. Matches AlAdhan to within a minute.": "کسی بھی تاریخ کے لیے آف لائن چلتا ہے۔ AlAdhan سے فرق ایک منٹ کے اندر ہے۔",
   "Language on This Screen": "اس اسکرین کی زبان",
   "Language on this screen": "اس اسکرین کی زبان",
   "Changing the language reloads the screen, so save other changes first. Urdu is a draft still being checked.": "زبان بدلنے سے اسکرین دوبارہ لوڈ ہوتی ہے، اس لیے پہلے باقی تبدیلیاں محفوظ کریں۔ اردو ترجمہ ابھی مسودہ ہے اور جانچ باقی ہے۔",

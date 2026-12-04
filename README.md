@@ -19,7 +19,7 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 ## Features in the implementation
 
 - Location search and Aladhan prayer-time calculation methods.
-- Optional on-device calculation (Settings → General → Calculation Method) with the `adhan` library: works offline for any date and matches AlAdhan to within a minute (see below). A button compares today's times from both.
+- Times calculated on the device with the `adhan` library, the default for new accounts: works offline for any date and is usually within a minute of AlAdhan (see below). AlAdhan online remains a choice in Settings → General → Calculation Method, and older accounts stay on it until they switch.
 - Configurable iqamah offsets, manual time overrides and a separate Friday Jumu'ah entry, with up to three further jamaats.
 - Per-prayer minute adjustments, iqamah changes scheduled from a date (announced in the week before), a Hijri date offset of −2 to +2 days, and the mosque's own time zone for the clock and times.
 - Countdown to the next congregational prayer, including tomorrow's schedule.
@@ -183,14 +183,14 @@ The build checks types and creates `dist/`. Preview serves the static build with
 
 ## On-device calculation and AlAdhan
 
-`tests/unit/calculate.test.mts` compares the on-device times with AlAdhan's published calendars in `tests/unit/fixtures/aladhan-reference.json`: a full 2027 year for Srinagar (Karachi method, standard and Hanafi Asr) and one or two months each for MWL, ISNA, Umm al-Qura (including Ramadan), Egyptian, Tehran, Lisbon, Jordan and Moonsighting. Every time is within one minute of AlAdhan, and the Hijri dates are identical. Refresh the reference with `node tests/unit/fixtures/fetch-aladhan-reference.mjs`.
+`tests/unit/calculate.test.mts` compares the on-device times with AlAdhan's published calendars in `tests/unit/fixtures/aladhan-reference.json`: a full 2027 year for Srinagar (Karachi method, standard and Hanafi Asr) and one or two months each for MWL, ISNA, Umm al-Qura (including Ramadan), Egyptian, Tehran, Lisbon, Jordan and Moonsighting. Every stored time is within one minute of AlAdhan, and the Hijri dates are identical. A wider check on 4 December 2026 (two months of 2027 for each of 30 cities, 10,950 times) matched to the minute on 95% and was never more than a minute out. AlAdhan can change: its Asr figures moved by up to two minutes between two fetches that day. Refresh the reference with `node tests/unit/fixtures/fetch-aladhan-reference.mjs`.
 
 To match AlAdhan rather than adhan's own defaults, `src/prayer-times/calculate.ts`:
 
-- uses AlAdhan's method angles, without adhan's extra minutes (adhan adds one to Dhuhr for Karachi, for example), and AlAdhan's Lisbon and Jordan Maghrib offsets;
-- chooses the automatic method the way AlAdhan does, by the nearest method reference location;
+- uses AlAdhan's method angles, without adhan's extra minutes (adhan adds one to Dhuhr for Karachi, for example), and with the fixed minutes AlAdhan adds for Turkey, Dubai, Morocco, Lisbon and Jordan;
+- chooses the automatic method the way AlAdhan does, by the nearest method reference location, with Umm al-Qura throughout Saudi Arabia;
 - measures midnight and the night thirds from sunset to sunrise, for every method (AlAdhan's default);
-- computes Asr from a model fitted to AlAdhan's output, because adhan's Asr differs from it by up to two minutes in a seasonal pattern.
+- computes Asr from a model fitted to AlAdhan's output, because adhan's Asr differs from it in a seasonal pattern.
 
 Remaining one-minute differences come from rounding and the two libraries' astronomical formulas. Compare with your local printed timetable before relying on either source.
 

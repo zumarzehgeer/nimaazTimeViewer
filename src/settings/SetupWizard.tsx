@@ -13,6 +13,7 @@ import { ExtraJumuah } from './ExtraJumuah'
 import { twelveHour } from '../shared/format'
 import { ScreenStatus } from '../screens/ScreenStatus'
 import { mergeEdits } from './mergeEdits'
+import { chooseLocation } from './chooseLocation'
 
 const STEPS = ['Your mosque', "Check today's times", 'Iqamah and Jumu\'ah', 'This screen'] as const
 const IQAMAH_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
@@ -91,7 +92,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
               </label>
               <div>
                 <span className={subLabelCls}>{t('Location')}</span>
-                <LocationPicker value={draft.location} onChange={(location) => setDraft((prev) => ({ ...prev, location }))} tone={d ? 'dark' : 'light'} />
+                <LocationPicker value={draft.location} onChange={(location) => { void chooseLocation(location, setDraft) }} tone={d ? 'dark' : 'light'} />
               </div>
               <TimeZoneSetting value={draft.timeZone} location={draft.location} onChange={(value) => setDraft((prev) => ({ ...prev, timeZone: value }))} inputCls={inputCls} subLabelCls={subLabelCls} mutedText={mutedText} />
             </>
@@ -103,7 +104,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
               <label className="flex flex-col">
                 <span className={subLabelCls}>{t('Calculation method')}</span>
                 <select value={draft.methodId ?? ''} onChange={(e) => setDraft((prev) => ({ ...prev, methodId: e.target.value === '' ? null : Number(e.target.value) }))} className={inputCls}>
-                  <option value="">{draft.location ? t('Automatic (nearest: {name})', { name: automaticMethod(draft.location.lat, draft.location.lng).name }) : t('Automatic')}</option>
+                  <option value="">{draft.location ? t('Automatic (nearest: {name})', { name: automaticMethod(draft.location.lat, draft.location.lng, timeZone).name }) : t('Automatic')}</option>
                   {CALCULATION_METHODS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                 </select>
               </label>

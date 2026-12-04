@@ -17,8 +17,11 @@ interface MethodDefinition {
   /** Maghrib at this angle below the horizon, or these minutes after sunset. */
   maghribAngle?: number
   maghribMinutes?: number
-  /** Minutes AlAdhan adds to Dhuhr for this method. */
+  /** Minutes AlAdhan adds to these times for this method. */
+  sunriseMinutes?: number
   dhuhrMinutes?: number
+  asrMinutes?: number
+  sunsetMinutes?: number
   /** AlAdhan's reference location, used to choose a method automatically. */
   location?: [number, number]
 }
@@ -37,15 +40,15 @@ export const CALCULATION_METHODS: readonly MethodDefinition[] = [
   { id: 10, name: 'Qatar', fajr: 18, ishaMinutes: 90, location: [25.2854473, 51.5310398] },
   { id: 11, name: 'Majlis Ugama Islam Singapura, Singapore', fajr: 20, isha: 18, location: [1.352083, 103.819836] },
   { id: 12, name: 'Union Organization Islamic de France', fajr: 12, isha: 12, location: [48.856614, 2.3522219] },
-  { id: 13, name: 'Diyanet İşleri Başkanlığı, Turkey (experimental)', fajr: 18, isha: 17, location: [39.9333635, 32.8597419] },
+  { id: 13, name: 'Diyanet İşleri Başkanlığı, Turkey (experimental)', fajr: 18, isha: 17, sunriseMinutes: -7, dhuhrMinutes: 5, asrMinutes: 4, sunsetMinutes: 7, maghribMinutes: 7, location: [39.9333635, 32.8597419] },
   { id: 14, name: 'Spiritual Administration of Muslims of Russia', fajr: 16, isha: 15, location: [54.734791, 55.9578555] },
   { id: 15, name: 'Moonsighting Committee Worldwide (Moonsighting.com)', fajr: 18, isha: 18 },
-  { id: 16, name: 'Dubai (experimental)', fajr: 18.2, isha: 18.2, location: [25.0762677, 55.087404] },
+  { id: 16, name: 'Dubai (experimental)', fajr: 18.2, isha: 18.2, dhuhrMinutes: 3, sunsetMinutes: 3, maghribMinutes: 3, location: [25.0762677, 55.087404] },
   { id: 17, name: 'Jabatan Kemajuan Islam Malaysia (JAKIM)', fajr: 20, isha: 18, location: [3.139003, 101.686855] },
   { id: 18, name: 'Tunisia', fajr: 18, isha: 18, location: [36.8064948, 10.1815316] },
   { id: 19, name: 'Algeria', fajr: 18, isha: 17, location: [36.753768, 3.0587561] },
   { id: 20, name: 'Kementerian Agama Republik Indonesia', fajr: 20, isha: 18, location: [-6.2087634, 106.845599] },
-  { id: 21, name: 'Morocco', fajr: 19, isha: 17, location: [33.9715904, -6.8498129] },
+  { id: 21, name: 'Morocco', fajr: 19, isha: 17, dhuhrMinutes: 5, maghribMinutes: 5, location: [33.9715904, -6.8498129] },
   { id: 22, name: 'Comunidade Islamica de Lisboa', fajr: 18, ishaMinutes: 77, maghribMinutes: 3, dhuhrMinutes: 5, location: [38.7222524, -9.1393366] },
   { id: 23, name: 'Ministry of Awqaf, Islamic Affairs and Holy Places, Jordan', fajr: 18, isha: 18, maghribMinutes: 5, location: [31.9461222, 35.923844] },
 ]
@@ -60,8 +63,12 @@ function distanceKm([lat1, lng1]: [number, number], [lat2, lng2]: [number, numbe
   return 12742 * Math.asin(Math.sqrt(a))
 }
 
-/** The method used when the mosque has not chosen one: like AlAdhan, the one whose reference location is nearest. */
-export function automaticMethod(lat: number, lng: number): MethodDefinition {
+/**
+ * The method used when the mosque has not chosen one: like AlAdhan, the one whose reference location is
+ * nearest, except that AlAdhan uses Umm al-Qura throughout Saudi Arabia (known here by its time zone).
+ */
+export function automaticMethod(lat: number, lng: number, timeZone?: string): MethodDefinition {
+  if (timeZone === 'Asia/Riyadh') return CALCULATION_METHODS.find((m) => m.id === UMM_AL_QURA)!
   let best = CALCULATION_METHODS[1]
   let bestDistance = Infinity
   for (const method of CALCULATION_METHODS) {
@@ -72,8 +79,8 @@ export function automaticMethod(lat: number, lng: number): MethodDefinition {
   return best
 }
 
-export function methodFor(inputs: Pick<CalculationInputs, 'lat' | 'lng' | 'methodId'>): MethodDefinition {
-  return CALCULATION_METHODS.find((m) => m.id === inputs.methodId) ?? automaticMethod(inputs.lat, inputs.lng)
+export function methodFor(inputs: Pick<CalculationInputs, 'lat' | 'lng' | 'methodId'>, timeZone?: string): MethodDefinition {
+  return CALCULATION_METHODS.find((m) => m.id === inputs.methodId) ?? automaticMethod(inputs.lat, inputs.lng, timeZone)
 }
 
 function parametersFor(method: MethodDefinition, inputs: CalculationInputs, ramadan: boolean) {
@@ -88,7 +95,7 @@ function parametersFor(method: MethodDefinition, inputs: CalculationInputs, rama
   // adhan counts Isha minutes from sunset, AlAdhan from Maghrib.
   const maghribMinutes = method.maghribMinutes ?? 0
   params.methodAdjustments = {
-    fajr: 0, sunrise: 0, dhuhr: method.dhuhrMinutes ?? 0, asr: 0, maghrib: maghribMinutes, isha: method.ishaMinutes ? maghribMinutes : 0,
+    fajr: 0, sunrise: method.sunriseMinutes ?? 0, dhuhr: method.dhuhrMinutes ?? 0, asr: 0, maghrib: maghribMinutes, isha: method.ishaMinutes ? maghribMinutes : 0,
   }
   params.madhab = inputs.asrMethod === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi
   params.highLatitudeRule = HighLatitudeRule.TwilightAngle
@@ -114,15 +121,15 @@ const julianDay = (ms: number) => ms / 86_400_000 + 2440587.5
  * Asr: when an object's shadow exceeds its noon shadow by its length (twice for Hanafi).
  *
  * adhan takes the Sun's declination at 0h UT; AlAdhan's published times differ from that by
- * up to 2 minutes, in a seasonal pattern. Fitted against a year of AlAdhan's output
- * (tests/unit/calculate.test.mts), the closest model takes the shadow angle from the
- * declination 53 hours after local midnight, then solves the hour angle with the declination
- * at Asr itself. It matches AlAdhan to the minute on most days and is never more than a minute out.
+ * up to 2 minutes, in a seasonal pattern. Fitted against AlAdhan at twelve places from 86° W to
+ * 140° E, the closest model takes the shadow angle from the declination 30 hours after 0h UT of
+ * the date, then solves the hour angle with the declination at Asr itself. On 1,824 days of 2027
+ * it matched to the minute on 91% and was never more than a minute out.
  */
-const ASR_ANGLE_DECLINATION_HOURS = 53
+const ASR_ANGLE_DECLINATION_HOURS = 30
 
-function asrTime(date: Date, lat: number, lng: number, transit: Date, asrMethod: CalculationInputs['asrMethod']) {
-  const localMidnight = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - lng / 15 * 3_600_000
+function asrTime(date: Date, lat: number, transit: Date, asrMethod: CalculationInputs['asrMethod']) {
+  const midnightUT = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
   const factor = asrMethod === 'hanafi' ? 2 : 1
   const solve = (angleDeclination: number) => {
     const altitude = Math.atan(1 / (factor + Math.tan(Math.abs(lat - angleDeclination) * DEG)))
@@ -135,7 +142,7 @@ function asrTime(date: Date, lat: number, lng: number, transit: Date, asrMethod:
     }
     return new Date(transit.getTime() + hours * 3_600_000)
   }
-  const fitted = solve(declination(julianDay(localMidnight + ASR_ANGLE_DECLINATION_HOURS * 3_600_000)))
+  const fitted = solve(declination(julianDay(midnightUT + ASR_ANGLE_DECLINATION_HOURS * 3_600_000)))
   // Far north in midwinter the Sun barely rises, and the later declination asks for a height it
   // does not reach that day. The declination at noon always gives a time while the Sun is up.
   return Number.isFinite(fitted.getTime()) ? fitted : solve(declination(julianDay(transit.getTime())))
@@ -213,7 +220,7 @@ const valid = (d: Date) => Number.isFinite(d.getTime())
  * on the mosque's clock. Times that do not occur (near the poles) are left out.
  */
 export function calculateDay(date: Date, inputs: CalculationInputs, timeZone: string): CalculatedDay {
-  const method = methodFor(inputs)
+  const method = methodFor(inputs, timeZone)
   const hijri = hijriDate(date)
   const day = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)
   const times = new PrayerTimes(new Coordinates(inputs.lat, inputs.lng), day, parametersFor(method, inputs, hijri?.month.number === 9))
@@ -222,8 +229,8 @@ export function calculateDay(date: Date, inputs: CalculationInputs, timeZone: st
   // Asr from the unadjusted transit: Lisbon's extra Dhuhr minutes do not move it.
   const transit = new Date(times.dhuhr.getTime() - (method.dhuhrMinutes ?? 0) * 60_000)
   const instants: Record<string, Date> = {
-    Fajr: times.fajr, Sunrise: times.sunrise, Dhuhr: times.dhuhr, Asr: asrTime(day, inputs.lat, inputs.lng, transit, inputs.asrMethod),
-    Sunset: times.sunset, Maghrib: times.maghrib, Isha: times.isha,
+    Fajr: times.fajr, Sunrise: times.sunrise, Dhuhr: times.dhuhr, Asr: new Date(asrTime(day, inputs.lat, transit, inputs.asrMethod).getTime() + minutes(method.asrMinutes ?? 0)),
+    Sunset: new Date(times.sunset.getTime() + minutes(method.sunsetMinutes ?? 0)), Maghrib: times.maghrib, Isha: times.isha,
     Imsak: new Date(times.fajr.getTime() - minutes(10)),
   }
   // The night runs from sunset to the next sunrise (AlAdhan's standard midnight, for every method).
