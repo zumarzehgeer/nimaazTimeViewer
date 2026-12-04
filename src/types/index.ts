@@ -138,9 +138,26 @@ export interface DailyHadith {
   chapter: string
 }
 
+/** How Asr is calculated: shadow equal to (standard) or twice (hanafi) an object's length. */
+export type AsrMethod = 'standard' | 'hanafi'
+
+/** A school preset only fills in starting values; every value stays editable. */
+export type SchoolPreset = 'hanafi' | 'ahl-e-hadith' | 'shafii' | 'maliki' | 'hanbali' | 'custom'
+
+/** Everything that changes calculated prayer times. Cached times are valid only for the same inputs. */
+export interface CalculationInputs {
+  lat: number
+  lng: number
+  methodId: number | null
+  asrMethod: AsrMethod
+}
+
 export interface MosqueSettings {
   mosqueName: string
   location: LocationState | null
+  /** null until the mosque chooses; older accounts were created before this setting existed. */
+  school: SchoolPreset | null
+  asrMethod: AsrMethod
   iqamahOffsets: IqamahOffsets
   manualTimes: Record<string, ManualPrayerTime>
   jumuahAdhan: string
@@ -172,6 +189,7 @@ export interface MonthCache {
   lat: number
   lng: number
   methodId: number | null
+  asrMethod?: AsrMethod // missing on months cached before this setting existed: standard
 }
 
 export interface UserProfile {
@@ -195,9 +213,15 @@ export const PRAYER_KEYS = [
   'Lastthird',
 ] as const
 
+/**
+ * Values for fields missing from stored settings, so older accounts keep their behaviour.
+ * New accounts start from newAccountSettings() in lib/settings.ts instead.
+ */
 export const DEFAULT_SETTINGS: MosqueSettings = {
   mosqueName: 'Masjid',
   location: null,
+  school: null,
+  asrMethod: 'standard',
   iqamahOffsets: {
     Fajr: 20,
     Dhuhr: 15,

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { MosqueDisplay } from './components/MosqueDisplay';
 import { SettingsModal } from './components/SettingsModal';
-import { LocationSearch } from './components/LocationSearch';
+import { LocationPicker } from './components/LocationPicker';
 import { AuthScreen } from './components/AuthScreen';
 import { usePrayerTimes } from './hooks/usePrayerTimes';
 import { useCountdown } from './hooks/useCountdown';
@@ -14,13 +14,15 @@ import { useHadith } from './hooks/useHadith';
 import { getTimeOfDay, BACKGROUNDS } from './hooks/useBackground';
 import type { LocationState, MosqueSettings } from './types';
 import { buildPrayerList, filterCongregational } from './lib/prayers';
+import { calculationInputs } from './lib/settings';
 
 export default function App() {
   const now = useClock();
   const { user, authLoading, signOut } = useAuth();
   const [signupPending, setSignupPending] = useState(false);
   const accountUid = signupPending ? null : user?.uid ?? null;
-  const { settings, setSettings } = useSettings(accountUid);
+  const { settings, status: settingsStatus, setSettings, flush: flushSettings } = useSettings(accountUid);
+  const inputs = calculationInputs(settings);
   const [showSettings, setShowSettings] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try { return localStorage.getItem('nimaaz-theme') !== 'light' } catch { return true }
@@ -55,29 +57,14 @@ export default function App() {
     return d;
   }, [date]);
 
-  const { getTimingsForDate, syncing, syncProgress, syncTotal } = usePrayerCache(
-    accountUid,
-    settings.location,
-    settings.methodId,
-  );
+  const { getTimingsForDate, syncing, syncProgress, syncTotal } = usePrayerCache(accountUid, inputs);
 
-  const cachedData = settings.location ? getTimingsForDate(date) : null;
-  const cachedTomorrow = settings.location ? getTimingsForDate(tomorrow) : null;
+  const cachedData = inputs ? getTimingsForDate(date) : null;
+  const cachedTomorrow = inputs ? getTimingsForDate(tomorrow) : null;
 
   // Fall back to live API only when cache doesn't have the day yet
-  const { data: apiData, loading, error } = usePrayerTimes(
-    !cachedData && settings.location ? date : null,
-    settings.location?.lat ?? null,
-    settings.location?.lng ?? null,
-    settings.methodId,
-  );
-
-  const { data: apiTomorrowData } = usePrayerTimes(
-    !cachedTomorrow && settings.location ? tomorrow : null,
-    settings.location?.lat ?? null,
-    settings.location?.lng ?? null,
-    settings.methodId,
-  );
+  const { data: apiData, loading, error } = usePrayerTimes(!cachedData ? date : null, inputs);
+  const { data: apiTomorrowData } = usePrayerTimes(!cachedTomorrow ? tomorrow : null, inputs);
 
   const data = cachedData ?? apiData;
   const tomorrowData = cachedTomorrow ?? apiTomorrowData;
@@ -137,6 +124,22 @@ export default function App() {
     return <AuthScreen onSignupPendingChange={setSignupPending} />;
   }
 
+  // Settings are never guessed: setup must not overwrite settings that have not loaded yet.
+  if (settingsStatus === 'loading' || settingsStatus === 'error') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center px-4">
+        <div className="text-center" role="status">
+          <div className="text-4xl animate-pulse mb-4">🕌</div>
+          <p className="text-sm text-gray-300">
+            {settingsStatus === 'loading'
+              ? 'Loading your mosque settings…'
+              : 'Your mosque settings could not be loaded. Check the connection, then reload this page.'}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   // First-time setup: no location configured
   if (!settings.location) {
     return (
@@ -145,7 +148,7 @@ export default function App() {
           <div className='text-5xl md:text-6xl mb-4'>🕌</div>
           <h1 className='text-2xl md:text-3xl font-bold text-white mb-2'>Nimaaz Time Viewer</h1>
           <p className='text-sm md:text-base text-gray-400 mb-8'>Set your mosque location to get started</p>
-          <LocationSearch onSelect={handleSetupLocation} />
+          <LocationPicker value={null} onChange={handleSetupLocation} tone='dark' />
         </div>
       </div>
     );
@@ -192,7 +195,7 @@ export default function App() {
         hadithLoading={hadithLoading}
         hadithTransitioning={hadithTransitioning}
         settings={settings}
-        method={data?.method ?? null}
+        method={data ? `${data.method}${settings.asrMethod === 'hanafi' ? ' · Hanafi Asr' : ''}` : null}
         onOpenSettings={() => setShowSettings(true)}
         syncing={syncing}
         syncProgress={syncProgress}
@@ -201,7 +204,7 @@ export default function App() {
         onToggleTheme={() => setIsDark(v => !v)}
       />
       {showSettings && (
-        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={signOut} isDark={isDark} />
+        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} isDark={isDark} />
       )}
     </>
   );

@@ -196,7 +196,7 @@ export function MosqueDisplay({
         {/* Settings */}
         <button
           onClick={onOpenSettings}
-          className={`p-2.5 rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
+          className={`relative p-2.5 rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
           title='Settings'
         >
           <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
@@ -208,6 +208,10 @@ export function MosqueDisplay({
             />
             <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M15 12a3 3 0 11-6 0 3 3 0 016 0z' />
           </svg>
+          {/* A school has not been chosen yet; Settings explains. */}
+          {settings.school === null && (
+            <span aria-hidden='true' className='absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400' />
+          )}
         </button>
       </div>
     </div>

@@ -115,11 +115,12 @@ The new address is a separate browser origin: users sign in again, and installed
 | `src/components/SettingsModal.tsx` | Display and schedule configuration |
 | `src/components/AuthScreen.tsx` | Email/password account flows |
 | `src/hooks/useCountdown.ts` | Next-prayer selection and countdown |
-| `src/hooks/useSettings.ts` | Local settings and debounced cloud saves |
-| `src/hooks/useFirestoreSettings.ts` | Firestore subscription and default merging |
+| `src/lib/settings.ts` | Settings rules: defaults, upgrades of stored settings, school presets, calculation inputs |
+| `src/lib/accountStore.ts`, `src/hooks/useSettings.ts` | Where settings are stored, loading state and debounced cloud saves |
+| `src/components/LocationPicker.tsx` | Location search on request and device location |
 | `src/hooks/usePrayerCache.ts` | Monthly calendar caching and refresh/fallback behavior |
 | `src/services/aladhan.ts` | Prayer calendars, methods and Hijri-related requests |
-| `src/services/geocoding.ts` | Nominatim search/reverse lookup |
+| `src/services/geocoding.ts` | Nominatim lookups, cached and limited to one request per second |
 | `src/services/hadith.ts` | Hadith selection and proxy requests |
 | `src/firebase.ts` | Firebase initialization and persistent multi-tab cache |
 | `vite.config.ts`, `worker/index.js`, `api/hadith.js` | PWA caching and development/Cloudflare/Vercel proxy |

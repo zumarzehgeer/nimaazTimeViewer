@@ -7,6 +7,7 @@ export function createDemoSettings(): MosqueSettings {
     ...DEFAULT_SETTINGS,
     mosqueName: 'Demo Mosque',
     location: { label: 'Sample location · device-local time', lat: 0, lng: 0 },
+    school: 'custom',
     iqamahOffsets: { ...DEFAULT_SETTINGS.iqamahOffsets },
     manualTimes: {},
     jumuahAdhan: '13:00',

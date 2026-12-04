@@ -1,14 +1,9 @@
-import type { MonthCache } from '../types/index.ts'
-
-export interface CalculationInputs {
-  lat: number
-  lng: number
-  methodId: number | null
-}
+import type { CalculationInputs, MonthCache } from '../types/index.ts'
 
 /** A cached month is only usable, even as a stale fallback, for the inputs that produced it. */
 export function matchesInputs(month: MonthCache, inputs: CalculationInputs): boolean {
   return month.lat === inputs.lat && month.lng === inputs.lng && month.methodId === inputs.methodId
+    && (month.asrMethod ?? 'standard') === inputs.asrMethod
 }
 
 /**

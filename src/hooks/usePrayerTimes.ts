@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { fetchPrayerTimes, type PrayerTimesResult } from '../services/aladhan';
+import type { CalculationInputs } from '../types';
 
 const RETRY_MS = 30_000;
 
@@ -16,8 +17,10 @@ interface Outcome {
   error: string | null;
 }
 
-export function usePrayerTimes(date: Date | null, lat: number | null, lng: number | null, methodId?: number | null): UsePrayerTimesResult {
-  const key = date && lat !== null && lng !== null ? `${format(date, 'yyyy-MM-dd')}|${lat}|${lng}|${methodId ?? ''}` : null;
+export function usePrayerTimes(date: Date | null, inputs: CalculationInputs | null): UsePrayerTimesResult {
+  const key = date && inputs
+    ? `${format(date, 'yyyy-MM-dd')}|${inputs.lat}|${inputs.lng}|${inputs.methodId ?? ''}|${inputs.asrMethod}`
+    : null;
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -25,12 +28,12 @@ export function usePrayerTimes(date: Date | null, lat: number | null, lng: numbe
   const current = key !== null && outcome?.key === key ? outcome : null;
 
   useEffect(() => {
-    if (key === null || date === null || lat === null || lng === null) return;
+    if (key === null || date === null || inputs === null) return;
 
     let cancelled = false;
     let retry: ReturnType<typeof setTimeout> | undefined;
 
-    fetchPrayerTimes(date, lat, lng, methodId)
+    fetchPrayerTimes(date, inputs)
       .then((data) => {
         if (!cancelled) setOutcome({ key, data, error: null });
       })

@@ -21,11 +21,13 @@ test('documents are cleaned of undefined before saving', () => {
   assert.deepStrictEqual(withoutUndefined({ manualTimes: { Fajr: { adhan: undefined, iqamah: '06:10' } }, methodId: null }),
     { manualTimes: { Fajr: { iqamah: '06:10' } }, methodId: null })
 })
-test('cached months are rejected after a location or method change', () => {
-  const inputs = { lat: 34.08, lng: 74.8, methodId: null }
-  assert.equal(matchesInputs(month, inputs), true)
+test('cached months are rejected after a location, method or Asr change', () => {
+  const inputs = { lat: 34.08, lng: 74.8, methodId: null, asrMethod: 'standard' as const }
+  assert.equal(matchesInputs(month, inputs), true, 'months cached before the Asr setting are standard')
   assert.equal(matchesInputs(month, { ...inputs, lat: 31.5 }), false)
   assert.equal(matchesInputs(month, { ...inputs, methodId: 1 }), false)
+  assert.equal(matchesInputs(month, { ...inputs, asrMethod: 'hanafi' }), false)
+  assert.equal(matchesInputs({ ...month, asrMethod: 'hanafi' }, { ...inputs, asrMethod: 'hanafi' }), true)
 })
 test('a previous-year estimate is labelled and carries no Hijri date', () => {
   const [day] = estimateFromPreviousYear(month, 2027).days
