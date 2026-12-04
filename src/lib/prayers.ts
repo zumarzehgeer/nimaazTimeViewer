@@ -62,10 +62,16 @@ export function buildPrayerList(data: PrayerTimesResult, settings: MosqueSetting
   if (dhuhrIndex !== -1) {
     const manual = settings.manualTimes?.Jumuah
     const adhanTime = manual?.adhan || settings.jumuahAdhan || list[dhuhrIndex].time
-    list.splice(dhuhrIndex + 1, 0, {
+    const first: PrayerEntry = {
       name: "Jumu'ah", key: 'Jumuah', time: adhanTime,
       iqamahTime: manual?.iqamah ?? addIqamahTime(adhanTime, settings.iqamahOffsets.Jumuah),
-    })
+    }
+    const extra = (settings.extraJumuah ?? []).map((j): PrayerEntry => ({ name: "Jumu'ah", key: `Jumuah:${j.id}`, time: j.adhan, iqamahTime: j.iqamah }))
+    // With more than one congregation they are numbered in the order of their times.
+    const jumuah = extra.length
+      ? [first, ...extra].sort((a, b) => a.time.split(' ')[0].localeCompare(b.time.split(' ')[0])).map((p, i) => ({ ...p, name: `Jumu'ah ${i + 1}` }))
+      : [first]
+    list.splice(dhuhrIndex + 1, 0, ...jumuah)
   }
   return list
 }
@@ -96,8 +102,12 @@ export function upcomingIqamahNotices(changes: IqamahChange[] | undefined, date:
 
 const CONGREGATIONAL_KEYS = ['Fajr', 'Dhuhr', 'Jumuah', 'Asr', 'Maghrib', 'Isha']
 
+/** The prayer a list entry belongs to: further Jumu'ah congregations have keys like "Jumuah:abc". */
+export const prayerKind = (key: string) => key.split(':')[0]
+
 export function filterCongregational(prayers: PrayerEntry[], isFriday: boolean): PrayerEntry[] {
-  return prayers.filter((p) => CONGREGATIONAL_KEYS.includes(p.key)
-    && !(p.key === 'Dhuhr' && isFriday)
-    && !(p.key === 'Jumuah' && !isFriday))
+  return prayers.filter((p) => {
+    const kind = prayerKind(p.key)
+    return CONGREGATIONAL_KEYS.includes(kind) && !(kind === 'Dhuhr' && isFriday) && !(kind === 'Jumuah' && !isFriday)
+  })
 }

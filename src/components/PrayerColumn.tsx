@@ -11,6 +11,7 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import type { PrayerEntry } from '../types';
+import { prayerKind } from '../lib/prayers';
 
 const NO_ADHAN_KEYS = new Set(['Sunrise', 'Midnight', 'Lastthird']);
 
@@ -64,7 +65,7 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
       {/* Icon */}
       <div className='w-[clamp(1.25rem,2vw,2.5rem)] flex justify-center flex-shrink-0'>
         {(() => {
-          const IconComp = ICONS[prayer.key];
+          const IconComp = ICONS[prayerKind(prayer.key)];
           return IconComp ? (
             <IconComp
               size={20}

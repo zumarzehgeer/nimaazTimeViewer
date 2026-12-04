@@ -14,6 +14,7 @@ import { CalculationCompare } from './CalculationCompare'
 import { TimeZoneSetting } from './TimeZoneSetting'
 import { IqamahSchedule } from './IqamahSchedule'
 import { EidSchedule } from './EidSchedule'
+import { ExtraJumuah } from './ExtraJumuah'
 import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../lib/ramadan'
 import { wallClock } from '../lib/time'
 import { THEME_MODE_LABELS, type ThemeMode } from '../lib/theme'
@@ -521,6 +522,13 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                       />
                       <span className={`text-xs ${mutedText}`}>min</span>
                     </label>
+                    <ExtraJumuah
+                      jamaats={draft.extraJumuah}
+                      onChange={(extraJumuah) => setDraft((prev) => ({ ...prev, extraJumuah }))}
+                      inlineInput={inlineInput}
+                      rowBg={rowBg}
+                      mutedText={mutedText}
+                    />
                   </div>
                 </SectionCard>
 
