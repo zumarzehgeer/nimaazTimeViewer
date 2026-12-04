@@ -1,4 +1,4 @@
-import type { AdjustablePrayer, IqamahOffsets, MosqueSettings, PrayerEntry } from '../types/index.ts'
+import type { AdjustablePrayer, IqamahChange, IqamahOffsets, IqamahPrayer, MosqueSettings, PrayerEntry } from '../types/index.ts'
 import { PRAYER_KEYS } from '../types/index.ts'
 import type { PrayerTimesResult } from '../services/aladhan.ts'
 
@@ -8,7 +8,42 @@ export function addIqamahTime(adhanTime: string, offsetMinutes: number): string 
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
 
-export function buildPrayerList(data: PrayerTimesResult, settings: MosqueSettings): PrayerEntry[] {
+const pad = (n: number) => String(n).padStart(2, '0')
+/** "yyyy-MM-dd" for a date's local fields (the mosque's clock; see lib/time.ts). */
+export const dayKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+
+/** For each prayer, the latest scheduled change that has started on this date, if any. */
+export function changesInEffect(changes: IqamahChange[] | undefined, date: Date): Partial<Record<IqamahPrayer, IqamahChange>> {
+  const today = dayKey(date)
+  const result: Partial<Record<IqamahPrayer, IqamahChange>> = {}
+  for (const change of changes ?? []) {
+    if (change.from > today) continue
+    const current = result[change.prayer]
+    if (!current || change.from >= current.from) result[change.prayer] = change
+  }
+  return result
+}
+
+/** The settings as they apply on a date: a started change replaces the prayer's usual iqamah. */
+export function settingsOn(settings: MosqueSettings, date: Date): MosqueSettings {
+  const changes = changesInEffect(settings.iqamahChanges, date)
+  if (Object.keys(changes).length === 0) return settings
+  const iqamahOffsets = { ...settings.iqamahOffsets }
+  const manualTimes = { ...settings.manualTimes }
+  for (const [prayer, change] of Object.entries(changes) as [IqamahPrayer, IqamahChange][]) {
+    const manual = { ...manualTimes[prayer] }
+    delete manual.iqamah
+    if (change.time) manual.iqamah = change.time
+    else iqamahOffsets[prayer] = change.offset ?? iqamahOffsets[prayer]
+    if (manual.adhan || manual.iqamah) manualTimes[prayer] = manual
+    else delete manualTimes[prayer]
+  }
+  return { ...settings, iqamahOffsets, manualTimes }
+}
+
+/** The display's prayer list. Pass the date so scheduled iqamah changes apply. */
+export function buildPrayerList(data: PrayerTimesResult, settings: MosqueSettings, date?: Date): PrayerEntry[] {
+  if (date) settings = settingsOn(settings, date)
   const list: PrayerEntry[] = PRAYER_KEYS
     .filter((key) => key !== 'Imsak' && data.timings[key] !== undefined)
     .map((key) => {
@@ -33,6 +68,30 @@ export function buildPrayerList(data: PrayerTimesResult, settings: MosqueSetting
     })
   }
   return list
+}
+
+const PRAYER_NAMES: Record<IqamahPrayer, string> = { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Jumuah: "Jumu'ah", Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' }
+
+function twelveHour(time: string) {
+  const [h, m] = time.split(':').map(Number)
+  return `${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`
+}
+
+/** Ticker notices for iqamah changes starting within the next week. */
+export function upcomingIqamahNotices(changes: IqamahChange[] | undefined, date: Date, days = 7): string[] {
+  const today = dayKey(date)
+  const last = dayKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() + days))
+  return (changes ?? [])
+    .filter((change) => change.from > today && change.from <= last)
+    .sort((a, b) => a.from.localeCompare(b.from))
+    .map((change) => {
+      const [y, m, d] = change.from.split('-').map(Number)
+      const when = new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+      const what = change.time
+        ? `at ${twelveHour(change.time)}`
+        : `${change.offset} minute${change.offset === 1 ? '' : 's'} after adhan`
+      return `From ${when}, ${PRAYER_NAMES[change.prayer]} iqamah will be ${what}.`
+    })
 }
 
 const CONGREGATIONAL_KEYS = ['Fajr', 'Dhuhr', 'Jumuah', 'Asr', 'Maghrib', 'Isha']

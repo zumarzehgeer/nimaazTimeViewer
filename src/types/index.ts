@@ -67,6 +67,20 @@ export interface IqamahOffsets {
   Isha: number
 }
 
+export type IqamahPrayer = keyof IqamahOffsets
+
+/** From a date on, one prayer's iqamah is a fixed time or a number of minutes after adhan. */
+export interface IqamahChange {
+  id: string
+  prayer: IqamahPrayer
+  /** "yyyy-MM-dd", the first day on the mosque's clock */
+  from: string
+  /** "HH:MM" 24h */
+  time?: string
+  /** minutes after adhan */
+  offset?: number
+}
+
 export interface ManualPrayerTime {
   adhan?: string   // "HH:MM" 24h — overrides API time when set
   iqamah?: string  // "HH:MM" 24h — overrides offset calculation when set
@@ -176,6 +190,8 @@ export interface MosqueSettings {
   /** The mosque's IANA time zone, such as Asia/Kolkata. null: this screen's own time zone. */
   timeZone: string | null
   iqamahOffsets: IqamahOffsets
+  /** Scheduled iqamah changes; the latest one that has started replaces the usual iqamah. */
+  iqamahChanges: IqamahChange[]
   manualTimes: Record<string, ManualPrayerTime>
   jumuahAdhan: string
   announcements: string[]
@@ -246,6 +262,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
     Maghrib: 5,
     Isha: 15,
   },
+  iqamahChanges: [],
   manualTimes: {},
   jumuahAdhan: '',
   announcements: [],

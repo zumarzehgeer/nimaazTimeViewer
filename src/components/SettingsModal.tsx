@@ -7,9 +7,11 @@ import { LocationPicker } from './LocationPicker'
 import { DeleteAccount } from './DeleteAccount'
 import { SupportButton } from './SupportButton'
 import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
-import { automaticMethod, CALCULATION_METHODS, hijriWithOffset } from '../lib/calculate'
+import { automaticMethod, CALCULATION_METHODS, deviceTimeZone, hijriWithOffset } from '../lib/calculate'
 import { CalculationCompare } from './CalculationCompare'
 import { TimeZoneSetting } from './TimeZoneSetting'
+import { IqamahSchedule } from './IqamahSchedule'
+import { wallClock } from '../lib/time'
 import { fetchHadith } from '../services/hadith'
 import type { AsrMethod, MosqueSettings, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
 import { ADJUSTABLE_PRAYERS, COLLECTION_LABELS, COLLECTION_COUNTS, MAX_ADJUSTMENT_MINUTES, MAX_HIJRI_OFFSET_DAYS } from '../types'
@@ -493,6 +495,19 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                       <span className={`text-xs ${mutedText}`}>min</span>
                     </label>
                   </div>
+                </SectionCard>
+
+                <SectionCard title="Scheduled Iqamah Changes" isDark={d}>
+                  <IqamahSchedule
+                    changes={draft.iqamahChanges}
+                    onChange={(iqamahChanges) => setDraft((prev) => ({ ...prev, iqamahChanges }))}
+                    today={wallClock(new Date(), draft.timeZone ?? deviceTimeZone())}
+                    inputCls={inputCls}
+                    inlineInput={inlineInput}
+                    rowBg={rowBg}
+                    mutedText={mutedText}
+                    subLabelCls={subLabelCls}
+                  />
                 </SectionCard>
               </>
             )}
