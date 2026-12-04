@@ -201,3 +201,55 @@ test('a denied signup batch leaves no partial settings and can retry the same em
     await denied.cleanup()
   }
 })
+
+test('an account can be deleted with its password, removing every document it owns', async ({ page, context }) => {
+  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `delete-${Date.now()}`)
+  const auth = getAuth(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const email = `delete-${Date.now()}@example.invalid`
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+  const paths = [['config', 'mosque'], ['profile', 'info'], ['prayerCache', '2026-11'], ['prayerCache', '2026-12']]
+  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Deleted mosque' })
+  await setDoc(doc(db, 'users', user.uid, 'profile', 'info'), { uid: user.uid, email, mosqueName: 'Deleted mosque', phoneNumber: '', location: null, createdAt: 0 })
+  await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-11'), { days: {} })
+  await setDoc(doc(db, 'users', user.uid, 'prayerCache', '2026-12'), { days: {} })
+  await terminate(db)
+  await deleteApp(app)
+
+  await providers(context)
+  await page.goto('/')
+  await page.getByPlaceholder('admin@mosque.com').fill(email)
+  await page.getByPlaceholder('••••••••').fill(password)
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await expect(page.getByText('Deleted mosque', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('button', { name: 'Account', exact: true }).click()
+  await page.getByRole('button', { name: 'Delete account…', exact: true }).click()
+
+  await page.getByLabel('Password').fill('not-the-password')
+  await page.getByRole('button', { name: 'Delete permanently', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveText('That password is not correct.')
+
+  await page.getByLabel('Password').fill(password)
+  await page.getByRole('button', { name: 'Delete permanently', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Sign In', exact: true })).toBeVisible()
+  expect(await page.evaluate((uid) => localStorage.getItem(`nimaaz-settings:${uid}`), user.uid)).toBeNull()
+
+  const lookup = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:lookup?key=demo-browser-test-key', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' }, body: JSON.stringify({ localId: [user.uid] }),
+  })
+  expect(((await lookup.json()) as { users?: unknown[] }).users ?? []).toHaveLength(0)
+  const env = await initializeTestEnvironment({ projectId: 'demo-nimaaz', firestore: { host: '127.0.0.1', port: 8080, rules: await readFile('firestore.rules', 'utf8') } })
+  try {
+    await env.withSecurityRulesDisabled(async ctx => {
+      const { getDoc, doc: docRef } = await import('firebase/firestore')
+      for (const [kind, id] of paths) {
+        expect((await getDoc(docRef(ctx.firestore(), 'users', user.uid, kind, id))).exists(), `${kind}/${id}`).toBe(false)
+      }
+    })
+  } finally {
+    await env.cleanup()
+  }
+})

@@ -46,6 +46,28 @@ export async function createAccountDocuments(uid: string, profile: UserProfile, 
   await batch.commit()
 }
 
+const FIRST_CACHED_YEAR = 2024
+
+/** Every month key the app could have cached: from before the first release to next year. */
+export function cachedMonthKeys(now = new Date()) {
+  const keys: string[] = []
+  for (let year = FIRST_CACHED_YEAR; year <= now.getFullYear() + 1; year++) {
+    for (let month = 1; month <= 12; month++) keys.push(`${year}-${String(month).padStart(2, '0')}`)
+  }
+  return keys
+}
+/**
+ * Deletes every document the account owns, in one batch. Months are named rather than
+ * listed: the security rules check each month's ID, so they refuse a collection query.
+ */
+export async function deleteAccountData(uid: string) {
+  const batch = writeBatch(db)
+  for (const key of cachedMonthKeys()) batch.delete(doc(db, 'users', uid, 'prayerCache', key))
+  batch.delete(configRef(uid))
+  batch.delete(profileRef(uid))
+  await batch.commit()
+}
+
 export type StoredSettings =
   | { exists: true; settings: MosqueSettings }
   | { exists: false; confirmed: boolean } // confirmed: the server, not just the offline cache, has no settings

@@ -1,13 +1,20 @@
 import { useState, useEffect } from 'react'
-import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth'
+import {
+  deleteUser,
+  EmailAuthProvider,
+  onAuthStateChanged,
+  reauthenticateWithCredential,
+  signOut as firebaseSignOut,
+} from 'firebase/auth'
 import type { User } from 'firebase/auth'
 import { auth } from '../firebase'
-import { clearLocalSettings } from '../lib/accountStore'
+import { clearLocalSettings, deleteAccountData } from '../lib/accountStore'
 
 interface UseAuthReturn {
   user: User | null
   authLoading: boolean
   signOut: () => Promise<void>
+  deleteAccount: (password: string) => Promise<void>
 }
 
 export function useAuth(): UseAuthReturn {
@@ -30,5 +37,15 @@ export function useAuth(): UseAuthReturn {
     await firebaseSignOut(auth)
   }
 
-  return { user, authLoading, signOut }
+  /** Confirms the password, deletes the account's documents, then the sign-in itself. */
+  const deleteAccount = async (password: string) => {
+    const current = auth.currentUser
+    if (!current?.email) throw Object.assign(new Error('Not signed in'), { code: 'auth/no-current-user' })
+    await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, password))
+    await deleteAccountData(current.uid)
+    await deleteUser(current)
+    clearLocalSettings(current.uid, { legacy: true })
+  }
+
+  return { user, authLoading, signOut, deleteAccount }
 }
