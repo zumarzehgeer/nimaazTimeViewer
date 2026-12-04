@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { PRIVACY_UPDATED } from '../lib/privacyVersion'
-import { ANALYTICS_ENABLED, APP_CHECK_SITE_KEY, CONTACT_EMAIL, ERROR_REPORTS_ENABLED, OPERATOR_NAME, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
+import { ANALYTICS_ENABLED, APP_CHECK_SITE_KEY, CONTACT_EMAIL, ERROR_REPORTS_ENABLED, TV_PAIRING_ENABLED, OPERATOR_NAME, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
 
 const UPDATED = PRIVACY_UPDATED
 
@@ -52,6 +52,7 @@ function Privacy() {
           <li>The hadith API key, if you choose to add one.</li>
           <li>Cached monthly prayer times, so the screen keeps working without internet.</li>
           <li>Which version of this notice you agreed to or were shown, and when.</li>
+          {TV_PAIRING_ENABLED && <li>If you sign a screen in with your phone: your email and password, encrypted so that only that screen can read them, held for a few minutes at most.</li>}
         </ul>
         <p>
           These are stored in Google Cloud Firestore, linked to your account. Google's servers may be outside your country.

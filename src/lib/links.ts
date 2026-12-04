@@ -17,6 +17,8 @@ export const SUPPORT_NAME: string = import.meta.env.VITE_SUPPORT_NAME?.trim() ??
 export const ERROR_REPORTS_ENABLED = import.meta.env.VITE_ERROR_REPORTS === 'true'
 /** reCAPTCHA Enterprise site key for Firebase App Check; unset, App Check is off. */
 export const APP_CHECK_SITE_KEY: string = import.meta.env.VITE_RECAPTCHA_SITE_KEY?.trim() ?? ''
+/** Signing a TV in from a phone. Needs Firestore rules deployed first; see docs/TV-PAIRING.md. */
+export const TV_PAIRING_ENABLED = import.meta.env.VITE_TV_PAIRING === 'true'
 /** Whether the build added Cloudflare Web Analytics (see build/cloudflareAnalytics.ts). */
 export const ANALYTICS_ENABLED = Boolean(import.meta.env.VITE_CF_ANALYTICS_TOKEN?.trim())
 

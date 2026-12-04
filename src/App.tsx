@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { MosqueDisplay } from './components/MosqueDisplay';
 import { SettingsModal } from './components/SettingsModal';
 import { SetupWizard } from './components/SetupWizard';
+import { PairApproval } from './components/PairApproval';
+import { TV_PAIRING_ENABLED } from './lib/links';
 import { LocationPicker } from './components/LocationPicker';
 import { AuthScreen } from './components/AuthScreen';
 import { usePrayerTimes } from './hooks/usePrayerTimes';
@@ -277,6 +279,7 @@ export default function App() {
       {!settings.setupDone && (
         <SetupWizard key={accountUid} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
       )}
+      {TV_PAIRING_ENABLED && <PairApproval />}
       {!showSettings && settings.setupDone && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
       <AccountNotices>
         {privacyNotice.due && <PrivacyNoticePrompt onAcknowledge={privacyNotice.acknowledge} />}

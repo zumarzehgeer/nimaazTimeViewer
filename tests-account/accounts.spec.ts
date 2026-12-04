@@ -737,3 +737,45 @@ test('a device marked as a mosque screen reports in, and a silent screen is show
   await page.getByRole('checkbox', { name: 'This device is a mosque screen' }).uncheck()
   await expect.poll(async () => (await stored()).length).toBe(0)
 })
+
+test('a signed-out TV is signed in from a phone without typing anything on the TV', async ({ page, context, browser }) => {
+  // The phone: an account that exists, in its own browser.
+  const phoneContext = await browser.newContext({ viewport: { width: 360, height: 740 } })
+  const phone = await phoneContext.newPage()
+  await providers(phoneContext)
+  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `pair-${Date.now()}`)
+  const auth = getAuth(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const email = `pair-${Date.now()}@example.invalid`
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Paired mosque' })
+
+  await providers(context)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Sign in with a phone', exact: true }).click()
+  const link = await page.getByRole('img', { name: 'Pairing QR code' }).getAttribute('data-link')
+  const code = (await page.getByTestId('pairing-code').textContent())!
+
+  await phone.goto(link!)
+  await expect(phone.getByText('Sign in on this phone to continue with the screen.')).toBeVisible()
+  await phone.getByPlaceholder('admin@mosque.com').fill(email)
+  await phone.getByPlaceholder('••••••••').fill(password)
+  await phone.getByRole('button', { name: 'Sign In', exact: true }).click()
+  const approval = phone.getByRole('dialog', { name: 'Sign in a screen with this account' })
+  await approval.getByLabel('Code on the screen').fill(code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA')
+  await approval.getByLabel('Password').fill(password)
+  await approval.getByRole('button', { name: 'Sign in the screen', exact: true }).click()
+  await expect(approval.getByRole('alert')).toContainText('That code does not match.')
+  await approval.getByLabel('Code on the screen').fill(code.toLowerCase())
+  await approval.getByRole('button', { name: 'Sign in the screen', exact: true }).click()
+  await expect(approval.getByRole('status')).toContainText('Sent.')
+
+  await expect(page.getByText('Paired mosque', { exact: true })).toBeVisible()
+  await approval.getByRole('button', { name: 'Done', exact: true }).click()
+  expect(new URL(phone.url()).search).toBe('')
+  await phoneContext.close()
+  await terminate(db)
+  await deleteApp(app)
+})

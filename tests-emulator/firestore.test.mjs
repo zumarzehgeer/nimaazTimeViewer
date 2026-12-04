@@ -100,3 +100,21 @@ test('a screen report carries only a short name and the server time, and only it
   await assertFails(getDocs(collection(other, 'users/owner/screens')))
   await assertSucceeds(deleteDoc(ref))
 })
+
+test('a pairing is opened by a signed-out TV, answered once by a signed-in phone and cannot be listed', async () => {
+  const tv = env.unauthenticatedContext().firestore()
+  const id = 'a'.repeat(32)
+  const ref = doc(tv, `pairings/${id}`)
+  await assertFails(setDoc(doc(tv, 'pairings/short'), { createdAt: serverTimestamp() }))
+  await assertFails(setDoc(ref, { createdAt: new Date(0) }))
+  await assertSucceeds(setDoc(ref, { createdAt: serverTimestamp() }))
+  await assertSucceeds(getDoc(ref))
+  await assertFails(getDocs(collection(tv, 'pairings')))
+  const answer = { sender: 'key', iv: 'iv', data: 'sealed' }
+  await assertFails(updateDoc(ref, answer))
+  const phone = env.authenticatedContext('owner').firestore()
+  await assertFails(updateDoc(doc(phone, `pairings/${id}`), { ...answer, extra: 'x' }))
+  await assertSucceeds(updateDoc(doc(phone, `pairings/${id}`), answer))
+  await assertFails(updateDoc(doc(phone, `pairings/${id}`), { data: 'replaced' }))
+  await assertSucceeds(deleteDoc(ref))
+})

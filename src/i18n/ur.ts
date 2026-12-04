@@ -216,6 +216,26 @@ export const ur: Record<string, string> = {
   "Goes through the mosque, the times and the screen again, one step at a time. Changes made here are saved first.": "مسجد، اوقات اور اسکرین کی ترتیب دوبارہ مرحلہ وار دکھاتا ہے۔ یہاں کی تبدیلیاں پہلے محفوظ ہو جاتی ہیں۔",
   "Run setup again": "ترتیب دوبارہ چلائیں",
 
+  // Signing a TV in from a phone
+  "Sign in with a phone": "فون سے داخل ہوں",
+  "Preparing a code…": "کوڈ تیار ہو رہا ہے…",
+  "Scan this with your phone's camera and sign in there. Then type this code on the phone.": "اسے اپنے فون کے کیمرے سے اسکین کریں اور وہاں داخل ہوں۔ پھر یہ کوڈ فون پر لکھیں۔",
+  "Pairing QR code": "جوڑنے کا QR کوڈ",
+  "The code works for {count} minutes.": "یہ کوڈ {count} منٹ تک کام کرتا ہے۔",
+  "New code": "نیا کوڈ",
+  "This code has expired.": "اس کوڈ کی مدت ختم ہو گئی۔",
+  "Signing in did not work. Try a new code.": "داخلہ نہیں ہو سکا۔ نیا کوڈ آزمائیں۔",
+  "Pairing is not available. Sign in with the password instead.": "فون سے جوڑنا دستیاب نہیں۔ پاس ورڈ سے داخل ہوں۔",
+  "Sign in on this phone to continue with the screen.": "اسکرین کا عمل جاری رکھنے کے لیے اس فون پر داخل ہوں۔",
+  "Sign in a screen with this account": "اس اکاؤنٹ سے اسکرین کو داخل کریں",
+  "Sent. The screen signs in within a few seconds.": "بھیج دیا گیا۔ اسکرین چند سیکنڈ میں داخل ہو جائے گی۔",
+  "Done": "ہو گیا",
+  "Continue only if you are standing in front of the screen. Never use a code or link that someone sent you: it would give them your account.": "صرف تب آگے بڑھیں جب آپ خود اسکرین کے سامنے کھڑے ہوں۔ کسی کا بھیجا ہوا کوڈ یا لنک ہرگز استعمال نہ کریں: اس سے آپ کا اکاؤنٹ ان کے ہاتھ لگ جائے گا۔",
+  "Code on the screen": "اسکرین پر دکھایا گیا کوڈ",
+  "That code does not match. Type the code shown on the screen you scanned.": "کوڈ مطابقت نہیں رکھتا۔ اسی اسکرین کا کوڈ لکھیں جسے آپ نے اسکین کیا۔",
+  "The screen could not be signed in. Scan a new code from it and try again.": "اسکرین داخل نہیں ہو سکی۔ اس سے نیا کوڈ اسکین کر کے دوبارہ کوشش کریں۔",
+  "Sign in the screen": "اسکرین کو داخل کریں",
+
   // Mosque screens
   "Mosque Screens": "مسجد کی اسکرینیں",
   "Mosque screens": "مسجد کی اسکرینیں",
