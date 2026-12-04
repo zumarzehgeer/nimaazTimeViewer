@@ -31,6 +31,10 @@ With Node 24, run `npm ci` and `npm run dev`, then open the URL printed by Vite 
 - Warns when the screen's clock is more than two minutes off, using the server's time from `/api/time`; offline, it still flags a date before 2026.
 - An open display checks for a new version every hour and reloads at a quiet moment, at least 15 minutes from any adhan or iqamah and never with Settings open.
 - Firebase email/password authentication and per-user Firestore settings.
+- Email verification: new accounts are sent a link, and unverified accounts are prompted without being blocked.
+- Consent at sign-up, and a one-time notice to existing accounts when the privacy notice changes ([privacy review checklist](docs/PRIVACY-REVIEW.md)).
+- Settings backup (Settings → Account): download and restore a file, or restore one of up to five daily copies kept on the screen.
+- A screen that fails to draw or load says so and reloads itself. Anonymous error reports and Firebase App Check are available but off until configured.
 - Password reset, and self-service account deletion (Settings → Account) that removes every document the account owns.
 - Privacy notice and terms of use at `/privacy` and `/terms`, linked from sign-up, sign-in and Settings.
 - Feedback links (sign-in, Settings → Account, demo) open a public GitHub issue form that warns against posting personal details.
@@ -153,11 +157,15 @@ The new address is a separate browser origin: users sign in again, and installed
 | `src/lib/eid.ts`, `src/components/EidSchedule.tsx`, `src/components/EidBanner.tsx` | Eid prayer announcements: rules, editor and display |
 | `src/lib/clock.ts`, `src/components/ClockWarning.tsx` | Device clock check against `/api/time` |
 | `src/lib/updates.ts`, `src/hooks/useUpdateReady.ts` | Hourly update checks and choosing a quiet moment to reload |
+| `src/hooks/useEmailVerification.ts`, `src/hooks/usePrivacyNotice.ts`, `src/lib/privacyVersion.ts` | Account prompts: email verification and the updated privacy notice |
+| `src/lib/backup.ts`, `src/components/SettingsBackup.tsx` | Backup files, daily copies and restore |
+| `src/components/ErrorBoundary.tsx`, `src/errorReporting.ts`, `src/lib/errorReport.ts` | Recovery from a failed screen and scrubbed error reports |
+| `src/lib/appCheck.ts` | Optional Firebase App Check |
 | `src/lib/theme.ts`, `src/hooks/useWakeLock.ts`, `src/components/FullscreenButton.tsx` | Theme mode, screen wake lock and full screen |
 | `src/services/geocoding.ts` | Nominatim lookups, cached and limited to one request per second |
 | `src/services/hadith.ts` | Hadith selection and proxy requests |
 | `src/firebase.ts` | Firebase initialization and persistent multi-tab cache |
-| `vite.config.ts`, `worker/index.js`, `api/hadith.js`, `api/time.js` | PWA caching, the hadith proxy and server time on Cloudflare and Vercel |
+| `vite.config.ts`, `worker/index.js`, `api/hadith.js`, `api/time.js`, `api/errors.js` | PWA caching, the hadith proxy, server time and error log on Cloudflare and Vercel |
 
 ### Data flow and storage
 
@@ -171,7 +179,7 @@ users/{uid}/config/mosque
 users/{uid}/prayerCache/{YYYY-MM}
 ```
 
-The browser also stores settings, the screen's theme choice and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
+The browser also stores settings and their daily copies, the screen's theme choice, dismissed prompts and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
 
 ## Build and checks
 
@@ -211,4 +219,8 @@ Remaining one-minute differences come from rounding and the two libraries' astro
 
 ## Attribution
 
-Prayer times and calendar metadata come from Aladhan; location lookup uses OpenStreetMap Nominatim; optional hadith content comes from hadithapi.com. Third-party packages retain their respective licenses. This repository does not currently declare a project license.
+Prayer times and calendar metadata come from Aladhan; location lookup uses OpenStreetMap Nominatim; optional hadith content comes from hadithapi.com. Third-party packages retain their respective licenses.
+
+## License
+
+No license has been chosen for this project, so all rights are reserved: the source is public to read, but no permission to copy, change or redistribute it is granted. Open an issue to ask.

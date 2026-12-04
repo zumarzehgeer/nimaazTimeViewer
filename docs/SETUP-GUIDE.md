@@ -22,7 +22,8 @@ Open the [guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1)
 2. Enter the mosque name.
 3. Choose your **school of practice**: Hanafi, Ahl-e-Hadith / Salafi, Shafi'i, Maliki, Hanbali or Custom. This sets the Asr time: Hanafi uses the later Asr, the others use the standard one. You can change it later.
 4. Type your town or area, press Enter or the magnifier button, and pick the right place. On the mosque screen itself you can press the target button (**Use my location**) instead.
-5. Enter the email and a password, then **Create Account**.
+5. Enter the email and a password, tick the box to agree to the terms and privacy notice, then **Create Account**.
+6. Open the verification link emailed to you (check the spam folder), then press **I've verified** on the card on the screen.
 
 Forgot the password later? Choose **Forgot password?** on the sign-in screen and a reset link is emailed.
 
@@ -57,6 +58,10 @@ Compare every prayer, including Sunrise, with your printed timetable for at leas
 
 **Hadith** can show a rotating hadith. It needs a free API key from [hadithapi.com](https://hadithapi.com). Choose the collections you want, or pin one hadith.
 
+## Keep a copy of your settings
+
+When everything is set up, open **Settings → Account → Backup → Download backup** and keep the file somewhere safe, such as a committee member's phone. To bring settings back, choose **Restore from file**, check them, then press **Save Settings**. The screen also keeps a few daily copies of recent settings until you sign out. The hadith API key is not in the file.
+
 ## 6. Prepare the screen
 
 - Check that the screen's **clock** is correct, with automatic date and time turned on. A yellow bar appears at the top when the clock is more than two minutes off. If you set the mosque time zone (step 2), the screen's own time zone does not matter.
@@ -69,6 +74,8 @@ Compare every prayer, including Sunrise, with your printed timetable for at leas
 You can sign in on a phone as well and change settings there. The mosque screen updates on its own when it is online.
 
 ## Problems
+
+- **"Something went wrong on this screen"**: it reloads by itself after a minute, or press **Reload now**. If it keeps happening, send feedback.
 
 - **"Prayer times could not be loaded"**: the screen is offline or the prayer-time service is busy. The app retries every 30 seconds; press **Try again now** to retry at once.
 - **A time is wrong**: check the location, school and calculation method, or enter the time by hand. Please also [tell us](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml), so it can be fixed for everyone.
