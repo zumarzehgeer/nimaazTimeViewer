@@ -41,7 +41,7 @@ export async function fetchHadith(
   hadithNumber: number,
   apiKey: string,
 ): Promise<DisplayHadith> {
-  const url = `${BASE_URL}?apiKey=${apiKey}&book=${collection}&hadithNumber=${hadithNumber}&paginate=1`
+  const url = `${BASE_URL}?${new URLSearchParams({ apiKey, book: collection, hadithNumber: String(hadithNumber), paginate: '1' })}`
   const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const json = await res.json()

@@ -220,6 +220,12 @@ To match AlAdhan rather than adhan's own defaults, `src/lib/calculate.ts`:
 
 Remaining one-minute differences come from rounding and the two libraries' astronomical formulas. Compare with your local printed timetable before relying on either source.
 
+## Security
+
+- Pages are served with a content security policy and related headers from `public/_headers` (repeated in `vercel.json`). A new outside service must be added there, or the browser will block it; browser tests run under the same policy.
+- The app uses email and password sign-in only. Adding pop-up or redirect sign-in needs `getAuth` or a resolver in `src/firebase.ts`.
+- Signing out removes the browser's offline copy of the account's documents, once queued changes have been sent.
+
 ## Current limitations
 
 - The app has not reached version 1.0. The [version 1.0 checklist](docs/RELEASE-V1.md) lists what is still unproven, and the [changelog](CHANGELOG.md) what has changed.
