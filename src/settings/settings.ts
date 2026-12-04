@@ -1,6 +1,6 @@
-import { ADJUSTABLE_PRAYERS, DEFAULT_SETTINGS, MAX_ADJUSTMENT_MINUTES, MAX_EXTRA_JUMUAH, MAX_HIJRI_OFFSET_DAYS } from '../types/index.ts'
+import { ADJUSTABLE_PRAYERS, COLLECTION_COUNTS, DEFAULT_SETTINGS, MAX_ADJUSTMENT_MINUTES, MAX_ANNOUNCEMENTS, MAX_EXTRA_JUMUAH, MAX_HIJRI_OFFSET_DAYS, MAX_MOSQUE_NAME_LENGTH } from '../types/index.ts'
 import type {
-  AdjustablePrayer, AsrMethod, IqamahChange, CalculationInputs, LocationState, JumuahJamaat, ManualPrayerTime, MosqueSettings, SchoolPreset,
+  AdjustablePrayer, AsrMethod, IqamahChange, CalculationInputs, HadithCollection, HadithSettings, IqamahOffsets, LocationState, JumuahJamaat, ManualPrayerTime, MosqueSettings, SchoolPreset,
 } from '../types/index.ts'
 import { isValidTimeZone } from '../prayer-times/time.ts'
 import { cleanRamadan } from '../announcements/ramadan.ts'
@@ -60,10 +60,16 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
   return {
     ...DEFAULT_SETTINGS,
     ...data,
-    iqamahOffsets: { ...DEFAULT_SETTINGS.iqamahOffsets, ...data.iqamahOffsets },
-    manualTimes: { ...data.manualTimes },
-    announcements: Array.isArray(data.announcements) ? data.announcements : [],
-    hadith: { ...DEFAULT_SETTINGS.hadith, ...data.hadith },
+    mosqueName: typeof data.mosqueName === 'string' ? data.mosqueName.slice(0, MAX_MOSQUE_NAME_LENGTH) : DEFAULT_SETTINGS.mosqueName,
+    location: cleanLocation(data.location),
+    methodId: typeof data.methodId === 'number' && Number.isInteger(data.methodId) ? data.methodId : null,
+    jumuahAdhan: isClockTime(data.jumuahAdhan) ? data.jumuahAdhan : '',
+    iqamahOffsets: cleanIqamahOffsets(data.iqamahOffsets),
+    manualTimes: cleanManualTimes(data.manualTimes),
+    announcements: Array.isArray(data.announcements)
+      ? data.announcements.filter((text): text is string => typeof text === 'string').slice(0, MAX_ANNOUNCEMENTS)
+      : [],
+    hadith: cleanHadith(data.hadith),
     school: isSchool(data.school) ? data.school : null,
     asrMethod: data.asrMethod === 'hanafi' ? 'hanafi' : 'standard',
     calculationSource: data.calculationSource === 'device' ? 'device' : 'online',
@@ -84,6 +90,54 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
 }
 
 const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+const isClockTime = (value: unknown): value is string => typeof value === 'string' && CLOCK_TIME.test(value)
+const fields = (value: unknown) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as Record<string, unknown>
+
+function cleanLocation(stored: unknown): LocationState | null {
+  const { lat, lng, label } = fields(stored)
+  if (typeof lat !== 'number' || typeof lng !== 'number' || !(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180)) return null
+  return { lat, lng, label: typeof label === 'string' ? label : '' }
+}
+
+function cleanIqamahOffsets(stored: unknown): IqamahOffsets {
+  const result = { ...DEFAULT_SETTINGS.iqamahOffsets }
+  for (const key of Object.keys(result) as (keyof IqamahOffsets)[]) {
+    const minutes = fields(stored)[key]
+    if (typeof minutes === 'number' && Number.isFinite(minutes)) result[key] = Math.max(0, Math.min(MAX_IQAMAH_OFFSET_MINUTES, Math.round(minutes)))
+  }
+  return result
+}
+
+function cleanManualTimes(stored: unknown): Record<string, ManualPrayerTime> {
+  const result: Record<string, ManualPrayerTime> = {}
+  for (const [prayer, value] of Object.entries(fields(stored))) {
+    const { adhan, iqamah } = fields(value)
+    const entry: ManualPrayerTime = {}
+    if (isClockTime(adhan)) entry.adhan = adhan
+    if (isClockTime(iqamah)) entry.iqamah = iqamah
+    if (entry.adhan || entry.iqamah) result[prayer] = entry
+  }
+  return result
+}
+
+const isCollection = (value: unknown): value is HadithCollection =>
+  typeof value === 'string' && Object.prototype.hasOwnProperty.call(COLLECTION_COUNTS, value)
+
+function cleanHadith(stored: unknown): HadithSettings {
+  const data = fields(stored)
+  const base = DEFAULT_SETTINGS.hadith
+  const pin = fields(data.pinnedHadith)
+  return {
+    enabled: typeof data.enabled === 'boolean' ? data.enabled : base.enabled,
+    showArabic: typeof data.showArabic === 'boolean' ? data.showArabic : base.showArabic,
+    rotationIntervalMinutes: typeof data.rotationIntervalMinutes === 'number' && data.rotationIntervalMinutes >= 1 ? data.rotationIntervalMinutes : base.rotationIntervalMinutes,
+    enabledCollections: Array.isArray(data.enabledCollections) ? data.enabledCollections.filter(isCollection) : base.enabledCollections,
+    hadithApiKey: typeof data.hadithApiKey === 'string' ? data.hadithApiKey : base.hadithApiKey,
+    pinnedHadith: isCollection(pin.collection) && typeof pin.hadithNumber === 'number' && Number.isInteger(pin.hadithNumber) && pin.hadithNumber >= 1
+      ? { collection: pin.collection, hadithNumber: pin.hadithNumber }
+      : null,
+  }
+}
 
 /** Further Jumu'ah congregations with both times set, in order, within the limit. */
 export function cleanExtraJumuah(stored: unknown): JumuahJamaat[] {

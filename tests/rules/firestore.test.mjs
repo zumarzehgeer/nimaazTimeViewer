@@ -15,15 +15,19 @@ before(async () => {
     firestore: { host: '127.0.0.1', port: 8080, rules: await readFile('firestore.rules', 'utf8') },
   })
 })
-beforeEach(async () => env.clearFirestore())
+beforeEach(async () => {
+  await env.clearFirestore()
+  // Cached months and screen reports are accepted only for an account that has settings.
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'users/owner/config/mosque'), { mosqueName: 'Synthetic mosque' }) })
+})
 after(async () => env?.cleanup())
 
 test('owners can create, read, update and delete each supported document', async () => {
   const db = env.authenticatedContext('owner').firestore()
   for (const [path, data] of [
     ['profile/info', { uid: 'owner', email: 'synthetic@example.invalid' }],
-    ['config/mosque', { mosqueName: 'Synthetic mosque' }],
     ['prayerCache/2026-11', { days: [], fetchedAt: Date.now() }],
+    ['config/mosque', { mosqueName: 'Synthetic mosque' }],
   ]) {
     const ref = doc(db, `users/owner/${path}`)
     await assertSucceeds(setDoc(ref, data))
@@ -136,4 +140,12 @@ test('an account cannot store data in shapes the app does not use', async () => 
     ['prayerCache/2027-01', { days: [], extra: 'x' }],
     ['screens/not_allowed_name', { name: 'Hall', lastSeen: serverTimestamp() }],
   ]) await assertFails(setDoc(doc(db, `users/owner/${path}`), data))
+})
+
+test('a deleted account cannot be left with new months or screens', async () => {
+  const db = env.authenticatedContext('owner').firestore()
+  await assertSucceeds(deleteDoc(doc(db, 'users/owner/config/mosque')))
+  await assertFails(setDoc(doc(db, 'users/owner/screens/one'), { name: 'Hall', lastSeen: serverTimestamp() }))
+  await assertFails(setDoc(doc(db, 'users/owner/prayerCache/2027-01'), { days: [] }))
+  await assertSucceeds(deleteDoc(doc(db, 'users/owner/screens/one')))
 })

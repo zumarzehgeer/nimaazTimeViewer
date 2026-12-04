@@ -51,7 +51,7 @@ function nightZone() {
     .find((name) => [2, 3].includes(Number(new Intl.DateTimeFormat('en-GB', { timeZone: name, hour: 'numeric', hourCycle: 'h23' }).format(new Date()))))!
 }
 /** A fresh account with the given settings, signed in on this page. Returns a reader of its stored settings. */
-async function freshAccount(page: Page, context: BrowserContext, tag: string, settings: Record<string, unknown>) {
+async function freshAccount(page: Page, context: BrowserContext, tag: string, settings: Record<string, unknown>, prepare?: (db: ReturnType<typeof getFirestore>, uid: string) => Promise<void>) {
   const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `${tag}-${Date.now()}`)
   const auth = getAuth(app)
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
@@ -62,6 +62,7 @@ async function freshAccount(page: Page, context: BrowserContext, tag: string, se
   const config = doc(db, 'users', user.uid, 'config', 'mosque')
   await setDoc(config, { ...initialSettings, ...settings })
   await providers(context)
+  await prepare?.(db, user.uid)
   await page.goto('/')
   await page.getByPlaceholder('admin@mosque.com').fill(email)
   await page.getByPlaceholder('••••••••').fill(password)
@@ -760,3 +761,31 @@ test('a device marked as a mosque screen reports in, and a silent screen is show
   await page.getByRole('checkbox', { name: 'This device is a mosque screen' }).uncheck()
   await expect.poll(async () => (await stored()).length).toBe(0)
 })
+
+test('stored prayer times show at once, however old, while the prayer-time service never answers', async ({ page, context }) => {
+  const today = new Date()
+  const two = (n: number) => String(n).padStart(2, '0')
+  await freshAccount(page, context, 'stalled', { mosqueName: 'Stalled mosque' }, async (db, uid) => {
+    const day = { date: `${two(today.getDate())}-${two(today.getMonth() + 1)}-${today.getFullYear()}`,
+      timings: { Fajr: '05:11', Sunrise: '06:45', Dhuhr: '12:30', Asr: '15:30', Maghrib: '17:45', Isha: '19:15' }, hijri: null, method: 'Saved' }
+    await setDoc(doc(db, 'users', uid, 'prayerCache', `${today.getFullYear()}-${two(today.getMonth() + 1)}`),
+      { days: [day], fetchedAt: 0, lat: 1, lng: 1, methodId: null, asrMethod: 'standard' })
+    // Registered last, so it runs first: requests are accepted and never answered.
+    await context.route('https://api.aladhan.com/**', () => {})
+  })
+  // freshAccount saw the display within the default few seconds, well before any request gives up.
+  await expect(page.getByText('Stalled mosque', { exact: true })).toBeVisible()
+})
+
+test('saving Settings keeps a change made on another device while it was open', async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'merge', { mosqueName: 'Merge mosque' })
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByPlaceholder('e.g. Masjid Al-Nur').fill('Renamed here')
+  const before = await account.stored()
+  await setDoc(doc(account.db, 'users', account.uid, 'config', 'mosque'), { ...before, announcements: ['Added on the phone'] })
+  await expect.poll(() => page.evaluate((uid) => localStorage.getItem(`nimaaz-settings:${uid}`), account.uid)).toContain('Added on the phone')
+  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+  await expect.poll(async () => (await account.stored())?.mosqueName).toBe('Renamed here')
+  expect((await account.stored())?.announcements).toEqual(['Added on the phone'])
+})
+

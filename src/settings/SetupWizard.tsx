@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ADJUSTABLE_PRAYERS, MAX_ADJUSTMENT_MINUTES } from '../types'
 import type { IqamahOffsets, MosqueSettings, SchoolPreset } from '../types'
-import { applySchool, calculationInputs, SCHOOL_PRESETS, setAdjustment } from './settings'
+import { applySchool, calculationInputs, MAX_IQAMAH_OFFSET_MINUTES, SCHOOL_PRESETS, setAdjustment } from './settings'
 import { automaticMethod, calculateDay, CALCULATION_METHODS, deviceTimeZone } from '../prayer-times/calculate'
 import { buildPrayerList } from '../prayer-times/prayers'
 import { wallClock } from '../prayer-times/time'
@@ -12,6 +12,7 @@ import { TimeZoneSetting } from './TimeZoneSetting'
 import { ExtraJumuah } from './ExtraJumuah'
 import { twelveHour } from '../shared/format'
 import { ScreenStatus } from '../screens/ScreenStatus'
+import { mergeEdits } from './mergeEdits'
 
 const STEPS = ['Your mosque', "Check today's times", 'Iqamah and Jumu\'ah', 'This screen'] as const
 const IQAMAH_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
@@ -29,6 +30,14 @@ interface SetupWizardProps {
 /** The first run of a new account: the few things a display needs to be right, one step at a time. */
 export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode, onThemeModeChange }: SetupWizardProps) {
   const [draft, setDraft] = useState(settings)
+  const [base, setBase] = useState(settings)
+  /** Saves what was entered here, keeping changes made on another device meanwhile. */
+  const keep = (entered: MosqueSettings) => {
+    const merged = mergeEdits(base, entered, settings)
+    setBase(merged)
+    setDraft(merged)
+    onSave(merged)
+  }
   const [step, setStep] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus() }, [step])
@@ -52,11 +61,11 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
   const shown = (time: string | null | undefined) => (time ? twelveHour(time.split(' ')[0]) : '—')
 
   const setOffset = (key: keyof IqamahOffsets, minutes: number) =>
-    setDraft((prev) => ({ ...prev, iqamahOffsets: { ...prev.iqamahOffsets, [key]: Math.max(0, Math.min(120, minutes || 0)) } }))
+    setDraft((prev) => ({ ...prev, iqamahOffsets: { ...prev.iqamahOffsets, [key]: Math.max(0, Math.min(MAX_IQAMAH_OFFSET_MINUTES, minutes || 0)) } }))
 
-  const finish = () => onSave({ ...draft, mosqueName: draft.mosqueName.trim() || settings.mosqueName, setupDone: true })
+  const finish = () => keep({ ...draft, mosqueName: draft.mosqueName.trim() || settings.mosqueName, setupDone: true })
   const next = () => {
-    onSave({ ...draft, setupDone: false })
+    keep({ ...draft, setupDone: false })
     setStep(step + 1)
   }
 
@@ -123,7 +132,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
                   <li key={key} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${rowBg}`}>
                     <span className="flex-1 text-sm font-semibold text-[#11999e]">{prayerLabel(key)}</span>
                     <span className="text-sm font-bold tabular-nums">{shown(find(key)?.iqamahTime)}</span>
-                    <input type="number" min={0} max={120} aria-label={t('{prayer} iqamah minutes', { prayer: prayerLabel(key) })} value={draft.iqamahOffsets[key]} onChange={(e) => setOffset(key, Number(e.target.value))} className={`${inlineInput} w-16 text-right`} />
+                    <input type="number" min={0} max={MAX_IQAMAH_OFFSET_MINUTES} aria-label={t('{prayer} iqamah minutes', { prayer: prayerLabel(key) })} value={draft.iqamahOffsets[key]} onChange={(e) => setOffset(key, Number(e.target.value))} className={`${inlineInput} w-16 text-right`} />
                     <span className={`text-xs ${mutedText}`}>{t('min')}</span>
                   </li>
                 ))}
@@ -135,7 +144,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
                 </label>
                 <label className="flex flex-col">
                   <span className={subLabelCls}>{t("Jumu'ah iqamah (minutes)")}</span>
-                  <input type="number" min={0} max={120} value={draft.iqamahOffsets.Jumuah} onChange={(e) => setOffset('Jumuah', Number(e.target.value))} className={inputCls} />
+                  <input type="number" min={0} max={MAX_IQAMAH_OFFSET_MINUTES} value={draft.iqamahOffsets.Jumuah} onChange={(e) => setOffset('Jumuah', Number(e.target.value))} className={inputCls} />
                 </label>
               </div>
               <ExtraJumuah jamaats={draft.extraJumuah} onChange={(extraJumuah) => setDraft((prev) => ({ ...prev, extraJumuah }))} inlineInput={inlineInput} rowBg={rowBg} mutedText={mutedText} />

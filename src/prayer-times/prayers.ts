@@ -57,7 +57,9 @@ export function buildPrayerList(data: PrayerTimesResult, settings: MosqueSetting
         ?? (key !== 'Sunrise' && key in settings.iqamahOffsets
           ? addIqamahTime(adhanTime, settings.iqamahOffsets[key as keyof IqamahOffsets])
           : null)
-      return { name: key === 'Lastthird' ? 'Last Third' : key, key, time: adhanTime, iqamahTime }
+      const entry: PrayerEntry = { name: key === 'Lastthird' ? 'Last Third' : key, key, time: adhanTime, iqamahTime }
+      if (manual?.adhan) entry.calculatedTime = calculated
+      return entry
     })
   const dhuhrIndex = list.findIndex((p) => p.key === 'Dhuhr')
   if (dhuhrIndex !== -1) {

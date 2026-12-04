@@ -11,7 +11,7 @@ test('a screen is online until it has missed its reports, then shows how long it
   assert.equal(seen(60 * 60_000).text, 'Last seen 1 hour ago')
   assert.equal(seen(47 * 3_600_000).text, 'Last seen 47 hours ago')
   assert.equal(seen(72 * 3_600_000).text, 'Last seen 3 days ago')
-  // A manager's clock that runs behind the server must not make a screen look odd.
+  // A viewing device's clock that runs behind the server must not make a screen look odd.
   assert.equal(seen(-60_000).online, true)
 })
 

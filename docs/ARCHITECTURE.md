@@ -63,6 +63,7 @@ The other files in the root configure the tools and have to stay there.
 |---|---|
 | Add a setting | `types/index.ts` (type and default), `settings/settings.ts` (cleaning in `upgradeSettings`), the matching tab in `settings/tabs/`, `i18n/ur.ts` |
 | Change how the next prayer is chosen | `prayer-times/countdown.ts` |
+| Add a form that saves settings | Save through `settings/mergeEdits.ts`, so changes made on another device are kept |
 | Change calculation | `prayer-times/calculate.ts`; run the year sweep and the AlAdhan comparison tests |
 | Store something new for an account | `cloud/`, `firestore.rules`, account deletion in `cloud/accountStore.ts`, the privacy notice |
 | Call a new outside service | `public/_headers` (otherwise the browser blocks it), the privacy notice |

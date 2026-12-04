@@ -1,4 +1,4 @@
-// Mosque screens that report in, so a manager can tell from elsewhere when one has gone offline.
+// Mosque screens that report in, so the mosque can tell from elsewhere when one has gone offline.
 import { t } from '../i18n/index.ts'
 
 /** How often a screen reports. 96 writes a day for each screen. */

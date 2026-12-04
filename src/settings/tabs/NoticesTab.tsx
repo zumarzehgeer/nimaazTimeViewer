@@ -7,6 +7,7 @@ import { wallClock } from '../../prayer-times/time'
 import { t } from '../../i18n'
 import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
+import { MAX_ANNOUNCEMENT_LENGTH, MAX_ANNOUNCEMENTS } from '../../types'
 
 interface NoticesTabProps extends DraftProps {
   /** The announcement being typed, kept while other tabs are open. */
@@ -20,7 +21,7 @@ export function NoticesTab({ draft, setDraft, styles, announcementInput, setAnno
   const { d, inputCls, subLabelCls, mutedText, bodyText, rowBg } = styles
   const addAnnouncement = () => {
     const text = announcementInput.trim()
-    if (!text) return
+    if (!text || draft.announcements.length >= MAX_ANNOUNCEMENTS) return
     setDraft((prev) => ({ ...prev, announcements: [...prev.announcements, text] }))
     setAnnouncementInput('')
   }
@@ -39,12 +40,14 @@ export function NoticesTab({ draft, setDraft, styles, announcementInput, setAnno
             onChange={(e) => setAnnouncementInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && addAnnouncement()}
             placeholder={t('Add announcement text...')}
+            maxLength={MAX_ANNOUNCEMENT_LENGTH}
             className={inputCls}
           />
           <button onClick={addAnnouncement} className="px-4 py-2 bg-[#11999e] text-white text-sm font-medium rounded-lg hover:bg-[#0d7a7f] transition-colors flex-shrink-0">
             {t('Add')}
           </button>
         </div>
+        {draft.announcements.length >= MAX_ANNOUNCEMENTS && <p role="status" className={`text-xs mb-2 ${mutedText}`}>{t('Remove an announcement to add another.')}</p>}
         {draft.announcements.length === 0 ? (
           <p className={`text-xs text-center py-4 italic ${mutedText}`}>{t('No announcements yet')}</p>
         ) : (

@@ -4,7 +4,7 @@ A React and TypeScript prayer-time display for a mosque screen, with configurabl
 
 **[Try the synthetic guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1)** · [Mosque setup guide](docs/SETUP-GUIDE.md) · [Send feedback](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml) · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaztimeviewer.zumarzehgeer.workers.dev) · [Code tour](#code-tour)
 
-The guest demo uses synthetic prayer times and an example clock. It needs no account, Firebase configuration or prayer-provider connection. Switch between weekday, Friday and overnight scenarios; try the theme toggle or change the sample display name and iqamah offset. Changes remain in memory and reset on reload. The account application still requires sign-in.
+The guest demo uses synthetic prayer times and an example clock. It needs no account, Firebase configuration or prayer-provider connection. Switch between sample days, such as a Friday, Ramadan and Eid; try the theme toggle or change the sample display name and iqamah offset. Changes remain in memory and reset on reload. The account application still requires sign-in.
 
 Guest mode and the account application are available from the same Cloudflare Workers deployment. The guest URL above opens synthetic data without an account; Account sign-in opens the separate authenticated flow. The implementation and its validation are merged into the default branch.
 
@@ -56,7 +56,7 @@ The display and demo share prayer-list, Friday-selection and countdown calculati
 | UI | React 18, TypeScript, Tailwind CSS, Tabler icons |
 | Build | Vite, vite-plugin-pwa |
 | Accounts and persistence | Firebase Authentication, Cloud Firestore |
-| Dates and schedules | date-fns, Aladhan API |
+| Dates and schedules | date-fns, Aladhan API, adhan (on-device calculation) |
 | Location search | OpenStreetMap Nominatim |
 | Optional hadith | hadithapi.com through a Vite/Cloudflare Worker proxy |
 
@@ -166,7 +166,7 @@ users/{uid}/media/{picture-1 … picture-5}
 users/{uid}/screens/{screenId}
 ```
 
-The browser also stores settings and their daily copies, the screen's theme and language choices, its screen name if marked as a mosque screen, dismissed prompts and failed-month bookkeeping. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
+The browser also stores settings and their daily copies, the screen's theme and language choices, its screen name if marked as a mosque screen, and dismissed prompts. Offline operation depends on previously populated caches and an existing session; a first visit without connectivity cannot be assumed to work.
 
 ## Build and checks
 

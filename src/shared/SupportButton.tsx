@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { SUPPORT_UPI_ID } from './links'
+import { t } from '../i18n'
 
 // Loaded on first use, so the QR code library stays out of the display bundle.
 const SupportDialog = lazy(() => import('./SupportDialog'))
@@ -10,7 +11,7 @@ export function SupportButton({ className }: { className?: string }) {
   if (!SUPPORT_UPI_ID) return null
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={className}>Support this app</button>
+      <button type="button" onClick={() => setOpen(true)} className={className}>{t('Support this app')}</button>
       {open && (
         <Suspense fallback={null}>
           <SupportDialog onClose={() => setOpen(false)} />

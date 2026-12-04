@@ -4,7 +4,7 @@ Version 1.0 is released when every row below is met. Last reviewed 4 December 20
 
 | Criterion | Status | What counts as met |
 |---|---|---|
-| No wrong time reported for 30 days | Not met | See [Wrong-time reports](#wrong-time-reports). The earliest possible date is 3 January 2027, because countdown and Asr faults were fixed on 4 December 2026. |
+| No wrong time reported for 30 days | Not met | See [Wrong-time reports](#wrong-time-reports). The earliest possible date is 3 January 2027, because countdown, Asr and sehri faults were fixed on 4 December 2026. |
 | At least 4 mosques in regular use | Not measured | Four mosques confirm that a screen has been in daily use for two weeks or more. |
 | A non-technical person has set it up alone | Not tried | Someone follows the [setup guide](SETUP-GUIDE.md) and the setup wizard without help, up to a working screen. Note where they hesitate and how long it takes. |
 | Account deletion works | Met: passes in emulators, and tried on the live site on 4 December 2026 | Check again before release if account code changes. |

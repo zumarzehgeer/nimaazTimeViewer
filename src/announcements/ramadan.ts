@@ -28,6 +28,21 @@ export interface RamadanDisplay {
 
 const find = (prayers: PrayerEntry[], key: string) => prayers.find((p) => p.key === key)
 
+const minutesOf = (time: string) => {
+  const [h, m] = time.split(' ')[0].split(':').map(Number)
+  return h * 60 + m
+}
+
+/**
+ * Dawn, for ending sehri: the calculated Fajr, or the mosque's typed adhan time where that is earlier.
+ * Many mosques call the adhan well after dawn; counting from that would end sehri too late.
+ */
+function dawn({ time, calculatedTime }: PrayerEntry) {
+  if (!calculatedTime) return time
+  const later = ((minutesOf(time) - minutesOf(calculatedTime) + 2160) % 1440) - 720
+  return later > 0 ? calculatedTime : time
+}
+
 function at(date: Date, time: string) {
   const [h, m] = time.split(' ')[0].split(':').map(Number)
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m)
@@ -35,7 +50,7 @@ function at(date: Date, time: string) {
 
 /**
  * What the Ramadan panel shows, or null. Times come from the display's own prayer lists, so
- * adjustments and manual times apply. All dates are on the mosque's clock (prayer-times/time.ts).
+ * adjustments and manual times apply; sehri follows dawn (see above). All dates are on the mosque's clock (prayer-times/time.ts).
  *
  * The panel appears on Ramadan days and from Maghrib on the eve of the first day (for the
  * first sehri). After iftar on the last day the next sehri is not shown.
@@ -63,7 +78,7 @@ export function ramadanDisplay(input: {
 
   const sehri = (prayerList: PrayerEntry[]) => {
     const f = find(prayerList, 'Fajr')
-    return f ? addIqamahTime(f.time, -settings.sehriMarginMinutes) : null
+    return f ? addIqamahTime(dawn(f), -settings.sehriMarginMinutes) : null
   }
   const sehriToday = sehri(prayers)!
   const sehriTomorrow = sehri(tomorrowPrayers)

@@ -1,5 +1,5 @@
 import { LocationPicker } from '../LocationPicker'
-import { automaticMethod, CALCULATION_METHODS, hijriWithOffset } from '../../prayer-times/calculate'
+import { automaticMethod, CALCULATION_METHODS, deviceTimeZone, hijriWithOffset } from '../../prayer-times/calculate'
 import { CalculationCompare } from '../CalculationCompare'
 import { TimeZoneSetting } from '../TimeZoneSetting'
 import { THEME_MODE_LABELS, type ThemeMode } from '../../display/theme'
@@ -9,6 +9,7 @@ import { applySchool, ASR_METHOD_LABELS, calculationInputs, SCHOOL_PRESETS, setA
 import { language, LANGUAGE_LABELS, setLanguage, t, type Language } from '../../i18n'
 import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
+import { wallClock } from '../../prayer-times/time'
 
 interface GeneralTabProps extends DraftProps {
   /** Starts the setup steps again, saving the changes made so far. */
@@ -59,7 +60,7 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
           className={`${inputCls} cursor-pointer`}
         >
           {(Object.entries(ASR_METHOD_LABELS) as [AsrMethod, string][]).map(([key, label]) => (
-            <option key={key} value={key}>{label}</option>
+            <option key={key} value={key}>{t(label)}</option>
           ))}
         </select>
         <p className={`mt-1.5 text-xs ${mutedText}`}>
@@ -101,7 +102,7 @@ export function GeneralTab({ draft, setDraft, styles, onRunSetup, themeMode, onT
         </select>
         <p className={`mt-1.5 text-xs ${mutedText}`}>
           {(() => {
-            const today = hijriWithOffset(new Date(), draft.hijriOffset)
+            const today = hijriWithOffset(wallClock(new Date(), draft.timeZone ?? deviceTimeZone()), draft.hijriOffset)
             return today ? `${t('Today will show as {date}.', { date: t('{day} {month} {year} AH', { day: today.day, month: t(today.month.en), year: today.year }) })} ` : ''
           })()}
           {t('Choose −1 if your area sights the new moon a day after Saudi Arabia.')}

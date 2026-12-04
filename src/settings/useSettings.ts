@@ -20,6 +20,16 @@ export function useSettings(uid: string | null = null) {
   const [state, setState] = useState(() => initialState(uid))
   const pending = useRef<{ uid: string; settings: MosqueSettings; timer: ReturnType<typeof setTimeout> } | null>(null)
 
+  /** The account whose latest save was refused, for example by the database rules. */
+  const [failedFor, setFailedFor] = useState<string | null>(null)
+  const send = useCallback((account: string, settings: MosqueSettings) => {
+    setFailedFor(null)
+    saveSettings(account, settings).catch((err) => {
+      console.error('Could not save settings', err)
+      setFailedFor(account)
+    })
+  }, [])
+
   // A new account must never render the previous account's in-memory settings.
   const current = state.uid === uid ? state : initialState(uid)
 
@@ -54,11 +64,11 @@ export function useSettings(uid: string | null = null) {
       if (pending.current) clearTimeout(pending.current.timer)
       const timer = setTimeout(() => {
         pending.current = null
-        saveSettings(uid, next)
+        send(uid, next)
       }, 500)
       pending.current = { uid, settings: next, timer }
     },
-    [uid, current.settings],
+    [uid, current.settings, send],
   )
 
   /** Sends a waiting save now, for example before signing out. */
@@ -67,8 +77,8 @@ export function useSettings(uid: string | null = null) {
     if (!waiting) return
     clearTimeout(waiting.timer)
     pending.current = null
-    saveSettings(waiting.uid, waiting.settings)
-  }, [])
+    send(waiting.uid, waiting.settings)
+  }, [send])
 
   // Closing or reloading the page must not drop an edit that is still waiting.
   useEffect(() => {
@@ -76,5 +86,8 @@ export function useSettings(uid: string | null = null) {
     return () => window.removeEventListener('pagehide', flush)
   }, [flush])
 
-  return { settings: current.settings, status: current.status, setSettings, flush }
+  const saveFailed = uid !== null && failedFor === uid
+  const dismissSaveError = useCallback(() => setFailedFor(null), [])
+
+  return { settings: current.settings, status: current.status, setSettings, flush, saveFailed, dismissSaveError }
 }

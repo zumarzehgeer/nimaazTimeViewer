@@ -2,11 +2,10 @@ import { useState, useEffect, useCallback } from 'react'
 import { format } from 'date-fns'
 import { readMonth, writeMonth } from '../cloud/monthStore'
 import { fetchMonthCalendar } from './aladhan'
-import { estimateFromPreviousYear, matchesInputs } from './monthCache'
+import { estimateFromPreviousYear, matchesInputs, startingAt, storedDays } from './monthCache'
 import type { CalculationInputs, DayCache, MonthCache } from '../types'
 import type { PrayerTimesResult } from './aladhan'
 
-const FAILED_MONTHS_KEY = 'nimaaz-failed-months'
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 days
 
 interface UsePrayerCacheReturn {
@@ -18,19 +17,6 @@ interface UsePrayerCacheReturn {
 
 function monthKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, '0')}`
-}
-
-function loadFailedMonths(): Set<string> {
-  try {
-    const stored = localStorage.getItem(FAILED_MONTHS_KEY)
-    return stored ? new Set(JSON.parse(stored)) : new Set()
-  } catch {
-    return new Set()
-  }
-}
-
-function saveFailedMonths(failed: Set<string>) {
-  localStorage.setItem(FAILED_MONTHS_KEY, JSON.stringify([...failed]))
 }
 
 export function usePrayerCache(
@@ -67,85 +53,51 @@ export function usePrayerCache(
     setSyncing(false)
     setSyncProgress(0)
 
-    const failedMonths = loadFailedMonths()
-
-    const allMonths = years.flatMap((year) =>
+    // The current year comes first in the list; download from this month on.
+    const allMonths = startingAt(years.flatMap((year) =>
       Array.from({ length: 12 }, (_, i) => ({ year, month: i + 1, key: monthKey(year, i + 1) })),
-    )
+    ), currentMonth - 1)
+
+    /** Adds days to what is shown, keeping those already loaded for these inputs. */
+    const show = (days: Record<string, DayCache>) =>
+      setCache((prev) => ({ key: inputsKey, days: prev.key === inputsKey ? { ...prev.days, ...days } : days }))
 
     async function ensureYears() {
-      const newCache: Record<string, DayCache> = {}
-      let completed = 0
-
       // Read all months in parallel — hits the browser's copy instantly when offline
       const storedMonths = await Promise.all(allMonths.map(({ key }) => readMonth(uid!, key)))
-
       if (aborted) return
 
-      for (let i = 0; i < allMonths.length; i++) {
-        if (aborted) return
+      // Whatever is stored shows before any download, which may be slow or stall.
+      show(storedDays(storedMonths, inputs!))
 
+      for (let i = 0; i < allMonths.length; i++) {
         const { year, month, key } = allMonths[i]
         const stored = storedMonths[i]
-        let monthData: MonthCache | null = null
-        let staleData: MonthCache | null = null
+        const usable = stored && matchesInputs(stored, inputs!) ? stored : null
 
-        if (stored) {
-          const fresh = Date.now() - stored.fetchedAt < CACHE_TTL_MS
-          if (matchesInputs(stored, { lat, lng, methodId, asrMethod })) {
-            if (fresh) {
-              monthData = stored
-              failedMonths.delete(key)
-            } else if (stored.days?.length) {
-              staleData = stored // keep as offline fallback if refresh fails
-            }
-          }
-        }
-
-        if (!monthData) {
+        if (!usable || Date.now() - usable.fetchedAt >= CACHE_TTL_MS) {
           setSyncing(true)
-
           try {
             const days = await fetchMonthCalendar(year, month, { lat, lng, methodId, asrMethod })
-            monthData = { days, fetchedAt: Date.now(), lat, lng, methodId, asrMethod }
-            writeMonth(uid!, key, monthData)
-            failedMonths.delete(key)
+            if (aborted) return
+            const fetched: MonthCache = { days, fetchedAt: Date.now(), lat, lng, methodId, asrMethod }
+            writeMonth(uid!, key, fetched)
+            show(storedDays([fetched], inputs!))
           } catch {
-            if (staleData) {
-              monthData = staleData // serve stale times rather than nothing
-            } else {
-              // Last resort: try the same month from the previous year.
-              // Prayer times shift ~1-4 min/year — approximate but far better
-              // than a blank screen after a full year offline.
-              const prevData = await readMonth(uid!, monthKey(year - 1, month))
-              if (prevData?.days?.length && matchesInputs(prevData, { lat, lng, methodId, asrMethod })) {
-                monthData = estimateFromPreviousYear(prevData, year)
-              }
-
-              if (!monthData) {
-                failedMonths.add(key)
-                completed++
-                setSyncProgress(completed)
-                continue
-              }
+            // Stale times are already shown. With none, try the same month from the previous year:
+            // prayer times shift ~1-4 min/year, far better than a blank screen after a year offline.
+            if (!usable?.days?.length) {
+              const previous = await readMonth(uid!, monthKey(year - 1, month))
+              if (aborted) return
+              if (previous?.days?.length && matchesInputs(previous, inputs!)) show(storedDays([estimateFromPreviousYear(previous, year)], inputs!))
             }
           }
         }
-
-        for (const day of monthData.days) {
-          newCache[day.date] = day
-        }
-        completed++
-        setSyncProgress(completed)
+        if (aborted) return
+        setSyncProgress(i + 1)
       }
 
-      saveFailedMonths(failedMonths)
-
-      if (!aborted) {
-        // Keep days already loaded for these inputs if this pass could not replace them.
-        setCache((prev) => ({ key: inputsKey, days: prev.key === inputsKey ? { ...prev.days, ...newCache } : newCache }))
-        setSyncing(false)
-      }
+      setSyncing(false)
     }
 
     ensureYears()

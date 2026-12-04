@@ -17,7 +17,7 @@ test('explicit manual adhan and iqamah override the calculated values', () => {
   const settings = createDemoSettings()
   settings.manualTimes.Fajr = { adhan: '05:40', iqamah: '06:10' }
   assert.deepEqual(buildPrayerList(demoSchedule, settings).find((p) => p.key === 'Fajr'),
-    { name: 'Fajr', key: 'Fajr', time: '05:40', iqamahTime: '06:10' })
+    { name: 'Fajr', key: 'Fajr', time: '05:40', iqamahTime: '06:10', calculatedTime: demoSchedule.timings.Fajr })
 })
 test('zero-minute iqamah is retained and sunrise has no iqamah', () => {
   const settings = createDemoSettings()

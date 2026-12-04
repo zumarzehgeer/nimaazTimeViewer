@@ -2,6 +2,7 @@
 import { LocationPicker } from './settings/LocationPicker'
 import type { LocationState } from './types'
 import { t } from './i18n'
+import { useEffect } from 'react'
 
 /** While the sign-in is read from the browser, which takes a moment. */
 export function StartingScreen() {
@@ -12,8 +13,17 @@ export function StartingScreen() {
   )
 }
 
+const SETTINGS_RETRY_MS = 60_000
+
 /** Settings are never guessed: nothing is shown or changed until they have loaded. */
 export function SettingsStatusScreen({ status }: { status: 'loading' | 'error' }) {
+  // Nobody may be standing at a mosque screen, so a failed load is tried again.
+  useEffect(() => {
+    if (status !== 'error') return
+    const timer = setTimeout(() => window.location.reload(), SETTINGS_RETRY_MS)
+    return () => clearTimeout(timer)
+  }, [status])
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center px-4">
       <div className="text-center" role="status">
