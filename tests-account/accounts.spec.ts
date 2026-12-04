@@ -287,9 +287,9 @@ test('on-device calculation shows correct times with the prayer-time service unr
   const expected = calculateDay(today, { lat: 34.08, lng: 74.8, methodId: 1, asrMethod: 'standard' }, 'Asia/Kolkata').timings
   const twelveHour = (t: string) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}` }
   for (const key of ['Fajr', 'Maghrib']) {
-    await expect(page.getByText(twelveHour(expected[key]), { exact: true }).first()).toBeVisible()
+    await expect(page.getByText(twelveHour(expected[key]), { exact: true }).filter({ visible: true }).first()).toBeVisible()
   }
-  await expect(page.getByText('University of Islamic Sciences, Karachi')).toBeVisible()
+  await expect(page.getByText('University of Islamic Sciences, Karachi').filter({ visible: true }).first()).toBeVisible()
   await expect(page.getByText('Prayer times could not be loaded.')).toHaveCount(0)
   expect(aladhan).toEqual([])
   await context.close()
