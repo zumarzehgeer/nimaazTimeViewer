@@ -9,6 +9,8 @@ import type { PrayerEntry, HijriDate, MosqueSettings, NextHijriHoliday, DisplayH
 
 interface MosqueDisplayProps {
   infoContent?: ReactNode;
+  /** Time-limited panels (Ramadan, Eid) shown under the clock. */
+  highlights?: ReactNode;
   now: Date;
   prayers: PrayerEntry[];
   nextPrayer: PrayerEntry | null;
@@ -31,6 +33,7 @@ interface MosqueDisplayProps {
 
 export function MosqueDisplay({
   infoContent,
+  highlights,
   now,
   prayers,
   nextPrayer,
@@ -126,6 +129,8 @@ export function MosqueDisplay({
                 </div>
               </div>
             </div>
+
+            {highlights}
 
             {/* Optional display content; account mode retains the daily hadith. */}
             {infoContent ? (

@@ -175,6 +175,18 @@ export type AdjustablePrayer = (typeof ADJUSTABLE_PRAYERS)[number]
 export const MAX_ADJUSTMENT_MINUTES = 60
 export const MAX_HIJRI_OFFSET_DAYS = 2
 
+/** auto: during Ramadan by the mosque's Hijri date. on: always (for checking it). off: never. */
+export type RamadanMode = 'auto' | 'on' | 'off'
+
+export interface RamadanSettings {
+  mode: RamadanMode
+  /** Sehri ends this many minutes before the Fajr adhan (0: at Fajr). */
+  sehriMarginMinutes: number
+  /** Taraweeh at a fixed "HH:MM", or minutes after the Isha iqamah; neither: not shown. */
+  taraweehTime?: string
+  taraweehAfterIsha?: number
+}
+
 export interface MosqueSettings {
   mosqueName: string
   location: LocationState | null
@@ -192,6 +204,7 @@ export interface MosqueSettings {
   iqamahOffsets: IqamahOffsets
   /** Scheduled iqamah changes; the latest one that has started replaces the usual iqamah. */
   iqamahChanges: IqamahChange[]
+  ramadan: RamadanSettings
   manualTimes: Record<string, ManualPrayerTime>
   jumuahAdhan: string
   announcements: string[]
@@ -263,6 +276,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
     Isha: 15,
   },
   iqamahChanges: [],
+  ramadan: { mode: 'auto', sehriMarginMinutes: 0 },
   manualTimes: {},
   jumuahAdhan: '',
   announcements: [],

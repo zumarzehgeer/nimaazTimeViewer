@@ -11,6 +11,7 @@ import { automaticMethod, CALCULATION_METHODS, deviceTimeZone, hijriWithOffset }
 import { CalculationCompare } from './CalculationCompare'
 import { TimeZoneSetting } from './TimeZoneSetting'
 import { IqamahSchedule } from './IqamahSchedule'
+import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../lib/ramadan'
 import { wallClock } from '../lib/time'
 import { fetchHadith } from '../services/hadith'
 import type { AsrMethod, MosqueSettings, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
@@ -508,6 +509,82 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                     mutedText={mutedText}
                     subLabelCls={subLabelCls}
                   />
+                </SectionCard>
+
+                <SectionCard title="Ramadan" isDark={d}>
+                  <p className={`text-xs -mt-1 mb-3 ${mutedText}`}>
+                    During Ramadan the display shows sehri end, iftar (Maghrib) and taraweeh, with a countdown. It follows the Hijri date, including your offset.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="flex flex-col col-span-2">
+                      <span className={subLabelCls}>Show Ramadan times</span>
+                      <select
+                        value={draft.ramadan.mode}
+                        onChange={(e) => setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, mode: e.target.value as typeof prev.ramadan.mode } }))}
+                        className={`${inputCls} cursor-pointer`}
+                      >
+                        <option value="auto">Automatically during Ramadan</option>
+                        <option value="on">Always (to check how it looks)</option>
+                        <option value="off">Never</option>
+                      </select>
+                    </label>
+                    <label className="flex flex-col">
+                      <span className={subLabelCls}>Sehri ends before Fajr</span>
+                      <span className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          min={0}
+                          max={MAX_SEHRI_MARGIN_MINUTES}
+                          aria-label="Minutes sehri ends before Fajr"
+                          value={draft.ramadan.sehriMarginMinutes}
+                          onChange={(e) => setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, sehriMarginMinutes: Math.max(0, Math.min(MAX_SEHRI_MARGIN_MINUTES, parseInt(e.target.value) || 0)) } }))}
+                          className={`${inlineInput} w-16 py-2`}
+                        />
+                        <span className={`text-xs ${mutedText}`}>min</span>
+                      </span>
+                    </label>
+                    <label className="flex flex-col">
+                      <span className={subLabelCls}>Taraweeh</span>
+                      <select
+                        value={draft.ramadan.taraweehTime !== undefined ? 'time' : draft.ramadan.taraweehAfterIsha !== undefined ? 'after' : 'none'}
+                        onChange={(e) => setDraft((prev) => {
+                          const { taraweehTime: _t, taraweehAfterIsha: _a, ...rest } = prev.ramadan
+                          void _t; void _a
+                          const choice = e.target.value
+                          return { ...prev, ramadan: choice === 'time' ? { ...rest, taraweehTime: '20:30' } : choice === 'after' ? { ...rest, taraweehAfterIsha: 15 } : rest }
+                        })}
+                        className={`${inputCls} cursor-pointer`}
+                      >
+                        <option value="none">Not shown</option>
+                        <option value="time">At a fixed time</option>
+                        <option value="after">After the Isha iqamah</option>
+                      </select>
+                    </label>
+                    {draft.ramadan.taraweehTime !== undefined && (
+                      <label className="flex flex-col col-span-2">
+                        <span className={subLabelCls}>Taraweeh time</span>
+                        <input
+                          type="time"
+                          value={draft.ramadan.taraweehTime}
+                          onChange={(e) => e.target.value && setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, taraweehTime: e.target.value } }))}
+                          className={inputCls}
+                        />
+                      </label>
+                    )}
+                    {draft.ramadan.taraweehAfterIsha !== undefined && (
+                      <label className="flex flex-col col-span-2">
+                        <span className={subLabelCls}>Minutes after the Isha iqamah</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={MAX_TARAWEEH_AFTER_ISHA_MINUTES}
+                          value={draft.ramadan.taraweehAfterIsha}
+                          onChange={(e) => setDraft((prev) => ({ ...prev, ramadan: { ...prev.ramadan, taraweehAfterIsha: Math.max(0, Math.min(MAX_TARAWEEH_AFTER_ISHA_MINUTES, parseInt(e.target.value) || 0)) } }))}
+                          className={`${inlineInput} w-20 py-2`}
+                        />
+                      </label>
+                    )}
+                  </div>
                 </SectionCard>
               </>
             )}
