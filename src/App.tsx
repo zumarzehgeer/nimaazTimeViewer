@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { MosqueDisplay } from './components/MosqueDisplay';
 import { SettingsModal } from './components/SettingsModal';
 import { LocationPicker } from './components/LocationPicker';
@@ -23,6 +23,7 @@ import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
 import { wallClock } from './lib/time';
 import { isQuietMoment } from './lib/updates';
 import { useUpdateReady } from './hooks/useUpdateReady';
+import { isNightTime, LAST_THEME_KEY, readThemeMode, saveThemeMode, type ThemeMode } from './lib/theme';
 
 export default function App() {
   const instant = useClock();
@@ -35,12 +36,12 @@ export default function App() {
   const timeZone = settings.timeZone ?? deviceTimeZone();
   const now = wallClock(instant, timeZone);
   const [showSettings, setShowSettings] = useState(false);
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    try { return localStorage.getItem('nimaaz-theme') !== 'light' } catch { return true }
+  // Theme is a choice for this screen, not the account: automatic, or always light or dark.
+  const [themeMode, setThemeMode] = useState<ThemeMode>(readThemeMode);
+  const [lastDark] = useState<boolean>(() => {
+    try { return localStorage.getItem(LAST_THEME_KEY) !== 'light' } catch { return true }
   });
-  useEffect(() => {
-    try { localStorage.setItem('nimaaz-theme', isDark ? 'dark' : 'light') } catch { /* ignore */ }
-  }, [isDark]);
+  useEffect(() => saveThemeMode(themeMode), [themeMode]);
   // Today on the mosque's clock; a new object only when the day changes.
   const dayKey = now.toDateString();
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -100,24 +101,12 @@ export default function App() {
     if (updateReady && accountUid && !showSettings && isQuietMoment(now, prayers)) window.location.reload();
   }, [updateReady, accountUid, showSettings, minute]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Auto-switch theme: dark after Maghrib, light after Fajr
-  const prevAutoTheme = useRef<boolean | null>(null);
+  // Automatic theme: dark from Maghrib until Fajr; the last theme shown until today's times load.
+  const night = isNightTime(now, prayers.find(p => p.key === 'Fajr')?.time, prayers.find(p => p.key === 'Maghrib')?.time);
+  const isDark = themeMode === 'auto' ? night ?? lastDark : themeMode === 'dark';
   useEffect(() => {
-    const fajr = prayers.find(p => p.key === 'Fajr');
-    const maghrib = prayers.find(p => p.key === 'Maghrib');
-    if (!fajr || !maghrib) return;
-    const parseT = (timeStr: string) => {
-      const [h, m] = timeStr.split(' ')[0].split(':').map(Number);
-      const d = new Date(date);
-      d.setHours(h, m, 0, 0);
-      return d;
-    };
-    const shouldBeDark = now < parseT(fajr.time) || now >= parseT(maghrib.time);
-    if (prevAutoTheme.current !== shouldBeDark) {
-      prevAutoTheme.current = shouldBeDark;
-      setIsDark(shouldBeDark);
-    }
-  }, [now, prayers, date]);
+    try { localStorage.setItem(LAST_THEME_KEY, isDark ? 'dark' : 'light') } catch { /* ignore */ }
+  }, [isDark]);
 
   // The mosque's Hijri date: Umm al-Qura moved by its offset. AlAdhan's date is a fallback for
   // browsers without an Islamic calendar, and only when no offset is set.
@@ -252,10 +241,10 @@ export default function App() {
         syncProgress={syncProgress}
         syncTotal={syncTotal}
         isDark={isDark}
-        onToggleTheme={() => setIsDark(v => !v)}
+        onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />
       {showSettings && (
-        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} />
+        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
       )}
     </>
   );

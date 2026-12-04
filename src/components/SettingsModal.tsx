@@ -14,6 +14,7 @@ import { IqamahSchedule } from './IqamahSchedule'
 import { EidSchedule } from './EidSchedule'
 import { MAX_SEHRI_MARGIN_MINUTES, MAX_TARAWEEH_AFTER_ISHA_MINUTES } from '../lib/ramadan'
 import { wallClock } from '../lib/time'
+import { THEME_MODE_LABELS, type ThemeMode } from '../lib/theme'
 import { fetchHadith } from '../services/hadith'
 import type { AsrMethod, MosqueSettings, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
 import { ADJUSTABLE_PRAYERS, COLLECTION_LABELS, COLLECTION_COUNTS, MAX_ADJUSTMENT_MINUTES, MAX_HIJRI_OFFSET_DAYS } from '../types'
@@ -57,11 +58,14 @@ interface SettingsModalProps {
   onSignOut?: () => void
   onDeleteAccount?: (password: string) => Promise<void>
   isDark?: boolean
+  /** This screen's theme; applied at once, not saved to the account. */
+  themeMode?: ThemeMode
+  onThemeModeChange?: (mode: ThemeMode) => void
 }
 
 type SettingsTab = 'general' | 'prayers' | 'announcements' | 'hadith' | 'account'
 
-export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false }: SettingsModalProps) {
+export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange }: SettingsModalProps) {
   const d = isDark
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
   const [announcementInput, setAnnouncementInput] = useState('')
@@ -360,6 +364,22 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                   </fieldset>
                   <CalculationCompare inputs={calculationInputs(draft)} timeZone={draft.timeZone} mutedText={mutedText} />
                 </SectionCard>
+
+                {themeMode && onThemeModeChange && (
+                  <SectionCard title="Theme on This Screen" isDark={d}>
+                    <label className="flex flex-col">
+                      <span className={`text-xs -mt-1 mb-2 ${mutedText}`}>Applies now, on this screen only. The sun and moon button switches to always light or always dark.</span>
+                      <select
+                        value={themeMode}
+                        onChange={(e) => onThemeModeChange(e.target.value as ThemeMode)}
+                        className={`${inputCls} cursor-pointer`}
+                        aria-label="Theme on this screen"
+                      >
+                        {(Object.keys(THEME_MODE_LABELS) as ThemeMode[]).map((mode) => <option key={mode} value={mode}>{THEME_MODE_LABELS[mode]}</option>)}
+                      </select>
+                    </label>
+                  </SectionCard>
+                )}
               </>
             )}
 
