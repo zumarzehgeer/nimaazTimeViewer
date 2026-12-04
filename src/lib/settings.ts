@@ -2,6 +2,7 @@ import { ADJUSTABLE_PRAYERS, DEFAULT_SETTINGS, MAX_ADJUSTMENT_MINUTES, MAX_HIJRI
 import type {
   AdjustablePrayer, AsrMethod, CalculationInputs, LocationState, ManualPrayerTime, MosqueSettings, SchoolPreset,
 } from '../types/index.ts'
+import { isValidTimeZone } from './time.ts'
 
 export const SCHOOL_PRESETS: Record<SchoolPreset, { label: string; asrMethod: AsrMethod | null }> = {
   hanafi: { label: 'Hanafi', asrMethod: 'hanafi' },
@@ -65,6 +66,7 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
     hijriOffset: typeof data.hijriOffset === 'number' && Number.isFinite(data.hijriOffset)
       ? Math.max(-MAX_HIJRI_OFFSET_DAYS, Math.min(MAX_HIJRI_OFFSET_DAYS, Math.round(data.hijriOffset)))
       : 0,
+    timeZone: isValidTimeZone(data.timeZone) ? data.timeZone : null,
   }
 }
 

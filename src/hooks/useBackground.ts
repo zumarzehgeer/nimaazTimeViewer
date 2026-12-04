@@ -8,15 +8,15 @@ function toMinutes(timeStr: string): number {
   return h * 60 + m
 }
 
-function nowMinutes(): number {
-  const d = new Date()
+function nowMinutes(d: Date): number {
   return d.getHours() * 60 + d.getMinutes()
 }
 
-export function getTimeOfDay(timings: PrayerTimesData | null): TimeOfDay {
+/** now: the mosque's wall clock (see lib/time.ts). */
+export function getTimeOfDay(timings: PrayerTimesData | null, now: Date): TimeOfDay {
   if (!timings) return 'night'
 
-  const now = nowMinutes()
+  const minutes = nowMinutes(now)
   const fajr = toMinutes(timings.Fajr)
   const sunrise = toMinutes(timings.Sunrise)
   const dhuhr = toMinutes(timings.Dhuhr)
@@ -24,12 +24,12 @@ export function getTimeOfDay(timings: PrayerTimesData | null): TimeOfDay {
   const maghrib = toMinutes(timings.Maghrib)
   const isha = toMinutes(timings.Isha)
 
-  if (now < fajr) return 'night'
-  if (now < sunrise) return 'dawn'
-  if (now < dhuhr) return 'morning'
-  if (now < asr) return 'day'
-  if (now < maghrib) return 'afternoon'
-  if (now < isha) return 'sunset'
+  if (minutes < fajr) return 'night'
+  if (minutes < sunrise) return 'dawn'
+  if (minutes < dhuhr) return 'morning'
+  if (minutes < asr) return 'day'
+  if (minutes < maghrib) return 'afternoon'
+  if (minutes < isha) return 'sunset'
   return 'evening'
 }
 

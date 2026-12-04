@@ -173,6 +173,8 @@ export interface MosqueSettings {
   adjustments: Partial<Record<AdjustablePrayer, number>>
   /** Days added to the Umm al-Qura Hijri date, −2 to +2, to match local moon sighting. */
   hijriOffset: number
+  /** The mosque's IANA time zone, such as Asia/Kolkata. null: this screen's own time zone. */
+  timeZone: string | null
   iqamahOffsets: IqamahOffsets
   manualTimes: Record<string, ManualPrayerTime>
   jumuahAdhan: string
@@ -235,6 +237,7 @@ export const DEFAULT_SETTINGS: MosqueSettings = {
   calculationSource: 'online',
   adjustments: {},
   hijriOffset: 0,
+  timeZone: null,
   iqamahOffsets: {
     Fajr: 20,
     Dhuhr: 15,

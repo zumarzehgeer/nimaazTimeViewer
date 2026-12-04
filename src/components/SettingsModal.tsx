@@ -9,6 +9,7 @@ import { SupportButton } from './SupportButton'
 import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
 import { automaticMethod, CALCULATION_METHODS, hijriWithOffset } from '../lib/calculate'
 import { CalculationCompare } from './CalculationCompare'
+import { TimeZoneSetting } from './TimeZoneSetting'
 import { fetchHadith } from '../services/hadith'
 import type { AsrMethod, MosqueSettings, HadithCollection, DisplayHadith, SchoolPreset } from '../types'
 import { ADJUSTABLE_PRAYERS, COLLECTION_LABELS, COLLECTION_COUNTS, MAX_ADJUSTMENT_MINUTES, MAX_HIJRI_OFFSET_DAYS } from '../types'
@@ -280,6 +281,16 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                     onChange={(location) => setDraft((prev) => ({ ...prev, location }))}
                     tone={d ? 'dark' : 'light'}
                   />
+                  <div className="mt-4">
+                    <TimeZoneSetting
+                      value={draft.timeZone}
+                      location={draft.location}
+                      onChange={(timeZone) => setDraft((prev) => ({ ...prev, timeZone }))}
+                      inputCls={inputCls}
+                      subLabelCls={subLabelCls}
+                      mutedText={mutedText}
+                    />
+                  </div>
                 </SectionCard>
 
                 <SectionCard title="Hijri Date" isDark={d}>
@@ -343,7 +354,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                       </label>
                     ))}
                   </fieldset>
-                  <CalculationCompare inputs={calculationInputs(draft)} mutedText={mutedText} />
+                  <CalculationCompare inputs={calculationInputs(draft)} timeZone={draft.timeZone} mutedText={mutedText} />
                 </SectionCard>
               </>
             )}

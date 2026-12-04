@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { calculateDay, deviceTimeZone } from '../lib/calculate'
 import { fetchPrayerTimes } from '../services/aladhan'
+import { wallClock } from '../lib/time'
 import type { CalculationInputs } from '../types'
 
 const ROWS = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
@@ -13,7 +14,7 @@ function difference(online: string | undefined, device: string | undefined) {
 }
 
 /** Today's times from AlAdhan beside the on-device calculation, for the settings being edited. */
-export function CalculationCompare({ inputs, mutedText }: { inputs: CalculationInputs | null; mutedText: string }) {
+export function CalculationCompare({ inputs, timeZone, mutedText }: { inputs: CalculationInputs | null; timeZone: string | null; mutedText: string }) {
   const [result, setResult] = useState<{ online: Record<string, string>; device: Record<string, string> } | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
 
@@ -21,10 +22,11 @@ export function CalculationCompare({ inputs, mutedText }: { inputs: CalculationI
 
   const compare = async () => {
     setStatus('loading')
-    const today = new Date()
+    const zone = timeZone ?? deviceTimeZone()
+    const today = wallClock(new Date(), zone)
     try {
       const online = await fetchPrayerTimes(today, inputs)
-      setResult({ online: online.timings, device: calculateDay(today, inputs, deviceTimeZone()).timings })
+      setResult({ online: online.timings, device: calculateDay(today, inputs, zone).timings })
       setStatus('idle')
     } catch {
       setStatus('error')
