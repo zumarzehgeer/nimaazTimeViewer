@@ -1,0 +1,73 @@
+# Setting up Nimaaz Time Viewer at your mosque
+
+Nimaaz Time Viewer shows the day's prayer times, iqamah times, a countdown to the next prayer and your announcements on a screen in the mosque. It is free. This guide takes about 15 minutes.
+
+The app is in early testing. **Check every time against your mosque's timetable before you rely on it.**
+
+## Try it first
+
+Open the [guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1). It uses sample times and needs no account. Use **Sample day** to see Friday (Jumu'ah) and the after-Isha countdown.
+
+![The signup form, with the school of practice](signup-form.png)
+
+## What you need
+
+- A screen with a web browser: a smart TV, a TV with a streaming stick, a small PC or an old laptop. A tablet also works.
+- Internet for the first setup. After that the screen keeps working through short outages using the times it has saved.
+- An email address for the mosque account, ideally one that more than one committee member can reach.
+
+## 1. Create the mosque account
+
+1. Open [the app](https://nimaaztimeviewer.zumarzehgeer.workers.dev) and choose **Create account**.
+2. Enter the mosque name.
+3. Choose your **school of practice**: Hanafi, Ahl-e-Hadith / Salafi, Shafi'i, Maliki, Hanbali or Custom. This sets the Asr time: Hanafi uses the later Asr, the others use the standard one. You can change it later.
+4. Type your town or area, press Enter or the magnifier button, and pick the right place. On the mosque screen itself you can press the target button (**Use my location**) instead.
+5. Enter the email and a password, then **Create Account**.
+
+Forgot the password later? Choose **Forgot password?** on the sign-in screen and a reset link is emailed.
+
+## 2. Check the times
+
+Open **Settings** (the gear button) on the display.
+
+- **General → School of Practice**: confirm the school and the Asr method.
+- **General → Location**: confirm the place. Times are calculated from it.
+- **General → Calculation Method**: choose the method your area follows. If you are unsure, ask your imam which timetable the mosque uses and compare a few days.
+- **Prayers → Manual Prayer Times**: if one prayer still differs from your timetable, enter it by hand.
+
+Compare every prayer, including Sunrise, with your printed timetable for at least two days.
+
+## 3. Set the iqamah and Jumu'ah times
+
+- **Prayers → Iqamah Offsets**: minutes between adhan and iqamah for each prayer, for example 15 for Fajr.
+- **Prayers → Jumu'ah**: the Friday adhan time (left empty, it uses Dhuhr) and the minutes until iqamah. On Fridays the display shows Jumu'ah in place of Dhuhr.
+
+## 4. Add announcements (optional)
+
+**Notices → Announcements**: add short messages, such as a class or a fundraiser. They scroll across the display.
+
+## 5. Hadith (optional)
+
+**Hadith** can show a rotating hadith. It needs a free API key from [hadithapi.com](https://hadithapi.com). Choose the collections you want, or pin one hadith.
+
+## 6. Prepare the screen
+
+- Check that the screen's **time and time zone** are correct for your mosque. The clock and countdown use the device's own clock.
+- Open the app in the browser and sign in. The screen stays signed in.
+- Make the browser full screen (usually **F11** on a PC, or the browser's full-screen or kiosk option on a TV).
+- Turn off the screen's sleep or screen saver in the device's settings.
+- Use the sun/moon button to choose a light or dark theme.
+
+You can sign in on a phone as well and change settings there. The mosque screen updates on its own when it is online.
+
+## Problems
+
+- **"Prayer times could not be loaded"**: the screen is offline or the prayer-time service is busy. The app retries every 30 seconds; press **Try again now** to retry at once.
+- **A time is wrong**: check the location, school and calculation method, or enter the time by hand. Please also [tell us](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml), so it can be fixed for everyone.
+- **The countdown is off by an hour or more**: the screen's time zone is wrong.
+
+## Feedback, privacy and leaving
+
+- Feedback links are on the sign-in screen, in **Settings → Account** and in the demo. Feedback is public, so never include an email address, phone number or password.
+- The [privacy notice](https://nimaaztimeviewer.zumarzehgeer.workers.dev/privacy) explains what is stored.
+- To leave, open **Settings → Account → Delete account…**. This deletes the account and all its data.

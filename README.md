@@ -2,13 +2,15 @@
 
 A React and TypeScript prayer-time display for a mosque screen, with configurable adhan/iqamah times, a next-prayer countdown, announcements and account-synced settings.
 
-**[Try the synthetic guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1)** · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaztimeviewer.zumarzehgeer.workers.dev) · [Code tour](#code-tour)
+**[Try the synthetic guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/?demo=1)** · [Mosque setup guide](docs/SETUP-GUIDE.md) · [Send feedback](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml) · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaztimeviewer.zumarzehgeer.workers.dev) · [Code tour](#code-tour)
 
 The guest demo uses synthetic prayer times and an example clock. It needs no account, Firebase configuration or prayer-provider connection. Switch between weekday, Friday and overnight scenarios; try the theme toggle or change the sample display name and iqamah offset. Changes remain in memory and reset on reload. The account application still requires sign-in.
 
 Guest mode and the account application are available from the same Cloudflare Workers deployment. The guest URL above opens synthetic data without an account; Account sign-in opens the separate authenticated flow. The implementation and its validation are merged into the default branch.
 
 ![Nimaaz guest demo on desktop](docs/nimaaz-guest-desktop.png)
+
+Setting it up at a mosque? Follow the [setup guide](docs/SETUP-GUIDE.md): it covers the account, school of practice, checking times, iqamah, and preparing the screen. Every feature is free. The app is in early testing, so check times against your mosque's timetable.
 
 ## Try the guest demo locally
 
