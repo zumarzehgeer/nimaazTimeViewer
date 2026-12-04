@@ -13,7 +13,7 @@ import { useNextHijriHoliday } from './hooks/useNextHijriHoliday';
 import { useHadith } from './hooks/useHadith';
 import { getTimeOfDay, BACKGROUNDS } from './hooks/useBackground';
 import type { LocationState, MosqueSettings } from './types';
-import { buildPrayerList, filterCongregational } from './lib/prayers';
+import { buildPrayerList, filterCongregational, upcomingIqamahNotices } from './lib/prayers';
 import { calculationInputs } from './lib/settings';
 import { calculateDay, deviceTimeZone, hijriWithOffset } from './lib/calculate';
 import { wallClock } from './lib/time';
@@ -76,13 +76,13 @@ export default function App() {
   const data = deviceDays?.today ?? cachedData ?? apiData;
   const tomorrowData = deviceDays?.tomorrow ?? cachedTomorrow ?? apiTomorrowData;
 
-  const prayers = data ? buildPrayerList(data, settings) : [];
+  const prayers = data ? buildPrayerList(data, settings, date) : [];
   const isFriday = date.getDay() === 5;
   const congregationalPrayers = filterCongregational(prayers, isFriday);
 
   const tomorrowIsFriday = tomorrow.getDay() === 5;
   const tomorrowCongregationalPrayers = tomorrowData
-    ? filterCongregational(buildPrayerList(tomorrowData, settings), tomorrowIsFriday)
+    ? filterCongregational(buildPrayerList(tomorrowData, settings, tomorrow), tomorrowIsFriday)
     : [];
 
   const { nextPrayer, countdown, isTomorrow } = useCountdown(congregationalPrayers, date, now, tomorrowCongregationalPrayers, tomorrow);
@@ -111,6 +111,10 @@ export default function App() {
   const hijri = hijriWithOffset(date, settings.hijriOffset) ?? (settings.hijriOffset === 0 ? data?.hijri ?? null : null);
   // A holiday arrives a day earlier where the month began a day earlier.
   const holiday = nextHoliday && { ...nextHoliday, daysUntil: nextHoliday.daysUntil - settings.hijriOffset };
+
+  // Iqamah changes in the coming week are announced before the mosque's own notices.
+  const notices = upcomingIqamahNotices(settings.iqamahChanges, date);
+  const displaySettings = notices.length ? { ...settings, announcements: [...notices, ...settings.announcements] } : settings;
 
   const timeOfDay = getTimeOfDay(data?.timings ?? null, now);
   const bgClass = BACKGROUNDS[timeOfDay];
@@ -216,7 +220,7 @@ export default function App() {
         hadith={hadith}
         hadithLoading={hadithLoading}
         hadithTransitioning={hadithTransitioning}
-        settings={settings}
+        settings={displaySettings}
         method={data ? `${data.method}${settings.asrMethod === 'hanafi' ? ' · Hanafi Asr' : ''}` : null}
         onOpenSettings={() => setShowSettings(true)}
         syncing={syncing}

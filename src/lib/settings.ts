@@ -1,6 +1,6 @@
 import { ADJUSTABLE_PRAYERS, DEFAULT_SETTINGS, MAX_ADJUSTMENT_MINUTES, MAX_HIJRI_OFFSET_DAYS } from '../types/index.ts'
 import type {
-  AdjustablePrayer, AsrMethod, CalculationInputs, LocationState, ManualPrayerTime, MosqueSettings, SchoolPreset,
+  AdjustablePrayer, AsrMethod, IqamahChange, CalculationInputs, LocationState, ManualPrayerTime, MosqueSettings, SchoolPreset,
 } from '../types/index.ts'
 import { isValidTimeZone } from './time.ts'
 
@@ -67,6 +67,7 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
       ? Math.max(-MAX_HIJRI_OFFSET_DAYS, Math.min(MAX_HIJRI_OFFSET_DAYS, Math.round(data.hijriOffset)))
       : 0,
     timeZone: isValidTimeZone(data.timeZone) ? data.timeZone : null,
+    iqamahChanges: cleanIqamahChanges(data.iqamahChanges),
   }
 }
 
@@ -84,6 +85,25 @@ function cleanAdjustments(stored: unknown): Partial<Record<AdjustablePrayer, num
     if (minutes) result[key] = minutes
   }
   return result
+}
+
+export const MAX_IQAMAH_OFFSET_MINUTES = 120
+const IQAMAH_PRAYERS = Object.keys(DEFAULT_SETTINGS.iqamahOffsets)
+
+/** Valid changes only, each with exactly one of a time or an offset, in date order. */
+export function cleanIqamahChanges(stored: unknown): IqamahChange[] {
+  if (!Array.isArray(stored)) return []
+  const result: IqamahChange[] = []
+  for (const item of stored) {
+    if (!item || typeof item !== 'object') continue
+    const { id, prayer, from, time, offset } = item as Record<string, unknown>
+    if (typeof id !== 'string' || typeof prayer !== 'string' || !IQAMAH_PRAYERS.includes(prayer)) continue
+    if (typeof from !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(from)) continue
+    const change = { id, prayer: prayer as IqamahChange['prayer'], from }
+    if (typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time)) result.push({ ...change, time })
+    else if (typeof offset === 'number' && Number.isInteger(offset) && offset >= 0 && offset <= MAX_IQAMAH_OFFSET_MINUTES) result.push({ ...change, offset })
+  }
+  return result.sort((a, b) => a.from.localeCompare(b.from))
 }
 
 export function setAdjustment(settings: MosqueSettings, prayer: AdjustablePrayer, minutes: number): MosqueSettings {
