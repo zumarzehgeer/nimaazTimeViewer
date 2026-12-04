@@ -1,6 +1,6 @@
-import { DEFAULT_SETTINGS } from '../types/index.ts'
+import { ADJUSTABLE_PRAYERS, DEFAULT_SETTINGS, MAX_ADJUSTMENT_MINUTES } from '../types/index.ts'
 import type {
-  AsrMethod, CalculationInputs, LocationState, ManualPrayerTime, MosqueSettings, SchoolPreset,
+  AdjustablePrayer, AsrMethod, CalculationInputs, LocationState, ManualPrayerTime, MosqueSettings, SchoolPreset,
 } from '../types/index.ts'
 
 export const SCHOOL_PRESETS: Record<SchoolPreset, { label: string; asrMethod: AsrMethod | null }> = {
@@ -61,7 +61,28 @@ export function upgradeSettings(stored: unknown): MosqueSettings {
     school: isSchool(data.school) ? data.school : null,
     asrMethod: data.asrMethod === 'hanafi' ? 'hanafi' : 'standard',
     calculationSource: data.calculationSource === 'device' ? 'device' : 'online',
+    adjustments: cleanAdjustments(data.adjustments),
   }
+}
+
+const clampAdjustment = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(-MAX_ADJUSTMENT_MINUTES, Math.min(MAX_ADJUSTMENT_MINUTES, Math.round(value)))
+    : 0
+
+/** Keeps whole minutes within the limit for known prayers; zero is stored as absent. */
+function cleanAdjustments(stored: unknown): Partial<Record<AdjustablePrayer, number>> {
+  const result: Partial<Record<AdjustablePrayer, number>> = {}
+  if (!stored || typeof stored !== 'object') return result
+  for (const key of ADJUSTABLE_PRAYERS) {
+    const minutes = clampAdjustment((stored as Record<string, unknown>)[key])
+    if (minutes) result[key] = minutes
+  }
+  return result
+}
+
+export function setAdjustment(settings: MosqueSettings, prayer: AdjustablePrayer, minutes: number): MosqueSettings {
+  return { ...settings, adjustments: cleanAdjustments({ ...settings.adjustments, [prayer]: minutes }) }
 }
 
 export function calculationInputs(settings: MosqueSettings): CalculationInputs | null {
