@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { ANALYTICS_ENABLED, CONTACT_EMAIL, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
+import { PRIVACY_UPDATED } from '../lib/privacyVersion'
+import { ANALYTICS_ENABLED, CONTACT_EMAIL, OPERATOR_NAME, ISSUES_URL, PRIVACY_URL, SUPPORT_UPI_ID, TERMS_URL, type LegalPageName } from '../lib/links'
 
-const UPDATED = '4 December 2026'
+const UPDATED = PRIVACY_UPDATED
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -34,6 +35,13 @@ function Privacy() {
         when you use it, and how to remove your data. It has no advertising and sells no data.
       </p>
 
+      <Section title="Who is responsible">
+        <p>
+          {OPERATOR_NAME || 'The developer of Nimaaz Time Viewer'} decides how account data is used, and is the "Data
+          Fiduciary" under India's Digital Personal Data Protection Act, 2023.
+        </p>
+      </Section>
+
       <Section title="What your mosque account stores">
         <ul className="list-disc pl-5 space-y-1">
           <li>Your email address and password, held by Firebase Authentication (Google). We never see your password.</li>
@@ -41,10 +49,24 @@ function Privacy() {
           <li>Display settings: school of practice, calculation method, iqamah times and announcements.</li>
           <li>The hadith API key, if you choose to add one.</li>
           <li>Cached monthly prayer times, so the screen keeps working without internet.</li>
+          <li>Which version of this notice you agreed to or were shown, and when.</li>
         </ul>
         <p>
           These are stored in Google Cloud Firestore, linked to your account. Google's servers may be outside your country.
           A copy is also kept in this browser (local storage and IndexedDB) so the display works offline.
+        </p>
+      </Section>
+
+      <Section title="Why it is used">
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong>Email and password</strong>: to sign you in, verify the address, reset a forgotten password and protect the account.</li>
+          <li><strong>Mosque name and location</strong>: to show the mosque's name and calculate its prayer times.</li>
+          <li><strong>Phone number</strong> (optional): so the developer can reach the mosque about its account. Leave it empty if you prefer.</li>
+          <li><strong>Display settings and announcements</strong>: to show your screen as you set it up, on every device you sign in on.</li>
+        </ul>
+        <p>
+          You give consent for this when you create the account. The data is not used for advertising or profiling, and is not
+          sold. Please do not put other people's private details in announcements.
         </p>
       </Section>
 
@@ -86,6 +108,25 @@ function Privacy() {
           password, the account, its settings, its profile and its cached prayer times are deleted straight away. Signing out
           removes the settings copy from this browser.
         </p>
+      </Section>
+
+      <Section title="How long it is kept, and how it is protected">
+        <p>
+          Account data is kept until you delete the account. Google may keep copies in its own backups and logs for a limited
+          time after that. Data travels over encrypted connections, and the database rules let an account read only its own
+          data. No system is perfectly secure; if a breach affects your data, we will tell you and the Data Protection Board
+          of India as the law requires.
+        </p>
+      </Section>
+
+      <Section title="Your rights">
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong>See</strong> your data: your settings are all shown in Settings. Ask for a summary of anything else.</li>
+          <li><strong>Correct or complete</strong> it: change it in Settings, or ask for help.</li>
+          <li><strong>Erase</strong> it, or <strong>withdraw consent</strong>: delete the account (below). The app cannot run an account without this data.</li>
+          <li><strong>Nominate</strong> someone to use these rights for you if you die or become unable to: tell us using the contact below.</li>
+          <li><strong>Complain</strong>: raise it with us first; we answer within 90 days at the latest. If you are not satisfied, you can complain to the Data Protection Board of India.</li>
+        </ul>
       </Section>
 
       <Section title="Children">

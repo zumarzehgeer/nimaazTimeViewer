@@ -11,6 +11,8 @@ import { useAuth } from './hooks/useAuth';
 import { useEmailVerification } from './hooks/useEmailVerification';
 import { AccountNotices } from './components/AccountNotices';
 import { VerifyEmailPrompt } from './components/VerifyEmailPrompt';
+import { PrivacyNoticePrompt } from './components/PrivacyNoticePrompt';
+import { usePrivacyNotice } from './hooks/usePrivacyNotice';
 import { usePrayerCache } from './hooks/usePrayerCache';
 import { useNextHijriHoliday } from './hooks/useNextHijriHoliday';
 import { useHadith } from './hooks/useHadith';
@@ -34,6 +36,7 @@ export default function App() {
   const [signupPending, setSignupPending] = useState(false);
   const accountUid = signupPending ? null : user?.uid ?? null;
   const verification = useEmailVerification(signupPending ? null : user);
+  const privacyNotice = usePrivacyNotice(accountUid);
   const { settings, status: settingsStatus, setSettings, flush: flushSettings } = useSettings(accountUid);
   const inputs = calculationInputs(settings);
   // Everything below reads the mosque's clock, even on a screen set to another time zone.
@@ -248,6 +251,7 @@ export default function App() {
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />
       <AccountNotices>
+        {privacyNotice.due && <PrivacyNoticePrompt onAcknowledge={privacyNotice.acknowledge} />}
         {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
       </AccountNotices>
       {showSettings && (

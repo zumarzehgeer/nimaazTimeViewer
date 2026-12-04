@@ -117,11 +117,12 @@ test('sign-up persists a profile and settings under the new authenticated UID', 
   const email = `signup-${Date.now()}@example.invalid`
   await page.getByPlaceholder('admin@mosque.com').fill(email)
   await page.getByPlaceholder('At least 6 characters').fill(password)
+  await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
   await page.getByRole('button', { name: 'Create Account', exact: true }).click()
   await expect(page.getByText('Synthetic signup mosque', { exact: true })).toBeVisible()
   const { user } = await signInWithEmailAndPassword(getAuth(clients[1].app), email, password)
   // Auth resolves before the asynchronous profile/config writes finish.
-  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'profile', 'info'))).data()).toMatchObject({ uid: user.uid, email, mosqueName: 'Synthetic signup mosque' })
+  await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'profile', 'info'))).data()).toMatchObject({ uid: user.uid, email, mosqueName: 'Synthetic signup mosque', privacy: { kind: 'consented' } })
   await expect.poll(async () => (await getDocFromServer(doc(clients[1].db, 'users', user.uid, 'config', 'mosque'))).data()).toMatchObject({ mosqueName: 'Synthetic signup mosque', location: { lat: 1, lng: 1 }, school: 'hanafi', asrMethod: 'hanafi', hadith: { enabled: false } })
 })
 
@@ -184,6 +185,7 @@ test('a denied signup batch leaves no partial settings and can retry the same em
     await page.getByText('Synthetic City, Example', { exact: true }).click()
     await page.getByPlaceholder('admin@mosque.com').fill(email)
     await page.getByPlaceholder('At least 6 characters').fill(password)
+    await page.getByRole('checkbox', { name: /I am 18 or older/ }).check()
     await page.getByRole('button', { name: 'Create Account', exact: true }).click()
     await expect(page.getByText('Setup could not be saved. No account was kept; please try again.', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Create Account', exact: true })).toBeEnabled()
@@ -458,4 +460,42 @@ test('"Later" hides the verification prompt on that screen, across reloads', asy
   await page.reload()
   await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible()
   await expect(prompt).toHaveCount(0)
+})
+
+test('an existing account is shown the updated privacy notice once, and it is recorded on the account', async ({ page, context, browser }) => {
+  const app = initializeApp({ projectId: 'demo-nimaaz', apiKey: 'demo-browser-test-key' }, `privacy-${Date.now()}`)
+  const auth = getAuth(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const email = `privacy-${Date.now()}@example.invalid`
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+  await setDoc(doc(db, 'users', user.uid, 'config', 'mosque'), { ...initialSettings, mosqueName: 'Privacy mosque' })
+  await setDoc(doc(db, 'users', user.uid, 'profile', 'info'), { uid: user.uid, email, mosqueName: 'Privacy mosque', phoneNumber: '', location: null, createdAt: 0 })
+
+  const signInHere = async (target: Page) => {
+    await target.goto('/')
+    await target.getByPlaceholder('admin@mosque.com').fill(email)
+    await target.getByPlaceholder('••••••••').fill(password)
+    await target.getByRole('button', { name: 'Sign In', exact: true }).click()
+    await expect(target.getByText('Privacy mosque', { exact: true })).toBeVisible()
+  }
+  await providers(context)
+  await signInHere(page)
+  const notice = page.getByRole('region', { name: 'Privacy notice update' })
+  await notice.getByRole('button', { name: "OK, I've seen it", exact: true }).click()
+  await expect(notice).toHaveCount(0)
+  await expect.poll(async () => (await getDocFromServer(doc(db, 'users', user.uid, 'profile', 'info'))).data()?.privacy?.kind).toBe('seen')
+  expect((await getDocFromServer(doc(db, 'users', user.uid, 'profile', 'info'))).data()?.mosqueName).toBe('Privacy mosque')
+
+  // Another browser reads the record from the account and does not ask again.
+  const second = await browser.newContext()
+  await providers(second)
+  const other = await second.newPage()
+  await signInHere(other)
+  await other.waitForTimeout(1500)
+  await expect(other.getByRole('region', { name: 'Privacy notice update' })).toHaveCount(0)
+  await second.close()
+  await terminate(db)
+  await deleteApp(app)
 })
