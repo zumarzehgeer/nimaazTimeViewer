@@ -7,6 +7,7 @@ import { PRIVACY_VERSION, privacySeenKey } from './privacyVersion'
 import { backupsKey } from './backup'
 import { cleanPicture, type Picture } from './pictures'
 import { cleanScreen, thisScreenKey, type Screen, type ThisScreen } from './screens'
+import { managingKey } from './managers'
 
 // The only module that knows where an account's settings live.
 const configRef = (uid: string) => doc(db, 'users', uid, 'config', 'mosque')
@@ -35,6 +36,7 @@ export function clearLocalSettings(uid: string | null, { legacy = false } = {}) 
       localStorage.removeItem(privacySeenKey(uid))
       localStorage.removeItem(backupsKey(uid))
       localStorage.removeItem(thisScreenKey(uid))
+      localStorage.removeItem(managingKey(uid))
     }
     if (legacy) localStorage.removeItem(LEGACY_LOCAL_KEY)
   } catch { /* nothing to clear */ }
@@ -73,9 +75,9 @@ export function cachedMonthKeys(now = new Date()) {
  * listed: the security rules check each month's ID, so they refuse a collection query.
  */
 export async function deleteAccountData(uid: string) {
-  const [pictures, screens] = await Promise.all([getDocsFromServer(picturesRef(uid)), getDocsFromServer(screensRef(uid))])
+  const listed = await Promise.all([picturesRef(uid), screensRef(uid), managersRef(uid)].map((ref) => getDocsFromServer(ref)))
   const batch = writeBatch(db)
-  for (const stored of [...pictures.docs, ...screens.docs]) batch.delete(stored.ref)
+  for (const stored of listed.flatMap((snapshot) => snapshot.docs)) batch.delete(stored.ref)
   for (const key of cachedMonthKeys()) batch.delete(doc(db, 'users', uid, 'prayerCache', key))
   batch.delete(configRef(uid))
   batch.delete(profileRef(uid))
@@ -84,6 +86,19 @@ export async function deleteAccountData(uid: string) {
 
 const picturesRef = (uid: string) => collection(db, 'users', uid, 'media')
 const screensRef = (uid: string) => collection(db, 'users', uid, 'screens')
+const managersRef = (uid: string) => collection(db, 'users', uid, 'managers')
+
+export const addManager = (uid: string, email: string) => setDoc(doc(managersRef(uid), email), { addedAt: serverTimestamp() })
+export const removeManager = (uid: string, email: string) => deleteDoc(doc(managersRef(uid), email))
+
+export function watchManagers(uid: string, onChange: (emails: string[]) => void, onError: (err: Error) => void) {
+  return onSnapshot(managersRef(uid), (snapshot) => onChange(snapshot.docs.map((d) => d.id).sort()), onError)
+}
+
+/** Whether an address is on a mosque's list; fromServer is false for an answer from this device's cache. */
+export function watchManagerAccess(mosque: string, email: string, onChange: (listed: boolean, fromServer: boolean) => void, onError: (err: Error) => void) {
+  return onSnapshot(doc(managersRef(mosque), email), { includeMetadataChanges: true }, (snapshot) => onChange(snapshot.exists(), !snapshot.metadata.fromCache), onError)
+}
 
 /** Records that a mosque screen is running now, by the server's clock. */
 export function reportScreen(uid: string, screen: ThisScreen) {

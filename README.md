@@ -113,6 +113,7 @@ Optional, off when unset:
 | `VITE_RECAPTCHA_SITE_KEY` | Turns on Firebase App Check with that reCAPTCHA Enterprise key, and adds it to the privacy notice. Follow [docs/APP-CHECK.md](docs/APP-CHECK.md), which also covers a separate development project. |
 | `VITE_ERROR_REPORTS` | `true` sends anonymous error reports (message, code location and page path, with emails, keys and account ids removed) to `/api/errors`, which writes them to the Cloudflare Worker log, and says so on the privacy notice. |
 | `VITE_TV_PAIRING` | `true` adds "Sign in with a phone" to the sign-in screen. Needs Firestore rules deployed first, and has a risk to understand: [docs/TV-PAIRING.md](docs/TV-PAIRING.md). |
+| `VITE_MANAGERS` | `true` lets an owner list other accounts that may manage the mosque. Needs Firestore rules deployed first: [docs/MANAGERS.md](docs/MANAGERS.md). |
 | `VITE_CF_ANALYTICS_TOKEN` | Site token from Cloudflare Web Analytics (no cookies). Adds the beacon to `index.html` at build time and a "Visit statistics" section to the privacy notice. Unset, no analytics. |
 
 Missing `VITE_FIREBASE_API_KEY` causes the application to stop at runtime with a configuration message. A successful build alone does not validate Firebase configuration, sign-in or database access.

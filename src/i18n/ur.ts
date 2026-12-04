@@ -216,6 +216,22 @@ export const ur: Record<string, string> = {
   "Goes through the mosque, the times and the screen again, one step at a time. Changes made here are saved first.": "مسجد، اوقات اور اسکرین کی ترتیب دوبارہ مرحلہ وار دکھاتا ہے۔ یہاں کی تبدیلیاں پہلے محفوظ ہو جاتی ہیں۔",
   "Run setup again": "ترتیب دوبارہ چلائیں",
 
+  // Several managers
+  "Managers": "منتظمین",
+  "Let others change this mosque from their own accounts. They can change settings, pictures and screens, and can see the hadith API key. They cannot see your profile or delete your account. Changes here apply at once.": "دوسروں کو ان کے اپنے اکاؤنٹ سے یہ مسجد سنبھالنے دیں۔ وہ ترتیبات، تصاویر اور اسکرینیں بدل سکتے ہیں اور حدیث کی API کلید دیکھ سکتے ہیں۔ وہ آپ کی پروفائل نہیں دیکھ سکتے اور نہ آپ کا اکاؤنٹ حذف کر سکتے ہیں۔ یہاں کی تبدیلیاں فوراً لاگو ہوتی ہیں۔",
+  "A mosque can have up to {max} managers.": "ایک مسجد کے زیادہ سے زیادہ {max} منتظمین ہو سکتے ہیں۔",
+  "Remove manager {email}": "منتظم ہٹائیں: {email}",
+  "Manager's email": "منتظم کی ای میل",
+  "Send each of them this link. They sign in, or create an account, with the email listed here and verify it.": "ہر ایک کو یہ لنک بھیجیں۔ وہ یہاں درج ای میل سے داخل ہوں یا اکاؤنٹ بنائیں اور اس کی تصدیق کریں۔",
+  "Copied": "کاپی ہو گیا",
+  "Copy link": "لنک کاپی کریں",
+  "Mosque invitation": "مسجد کی دعوت",
+  "To manage that mosque, first verify {email} using the link emailed to you.": "اس مسجد کا انتظام سنبھالنے کے لیے پہلے ای میل میں بھیجے گئے لنک سے {email} کی تصدیق کریں۔",
+  "{email} is not on that mosque's list of managers. Ask them to add exactly this address.": "{email} اس مسجد کے منتظمین کی فہرست میں نہیں۔ ان سے بالکل یہی پتا شامل کرنے کو کہیں۔",
+  "Dismiss invitation": "دعوت ہٹائیں",
+  "You are managing {mosque} for someone else. Your own account is separate.": "آپ {mosque} کا انتظام کسی اور کی طرف سے سنبھال رہے ہیں۔ آپ کا اپنا اکاؤنٹ الگ ہے۔",
+  "Stop managing": "انتظام چھوڑیں",
+
   // Signing a TV in from a phone
   "Sign in with a phone": "فون سے داخل ہوں",
   "Preparing a code…": "کوڈ تیار ہو رہا ہے…",

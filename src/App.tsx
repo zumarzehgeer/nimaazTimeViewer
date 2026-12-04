@@ -3,6 +3,8 @@ import { MosqueDisplay } from './components/MosqueDisplay';
 import { SettingsModal } from './components/SettingsModal';
 import { SetupWizard } from './components/SetupWizard';
 import { PairApproval } from './components/PairApproval';
+import { useManagedMosque } from './hooks/useManagedMosque';
+import { ManagerInvitePrompt } from './components/ManagerInvitePrompt';
 import { TV_PAIRING_ENABLED } from './lib/links';
 import { LocationPicker } from './components/LocationPicker';
 import { AuthScreen } from './components/AuthScreen';
@@ -47,9 +49,12 @@ export default function App() {
   const instant = useClock();
   const { user, authLoading, signOut, deleteAccount } = useAuth();
   const [signupPending, setSignupPending] = useState(false);
-  const accountUid = signupPending ? null : user?.uid ?? null;
+  const ownUid = signupPending ? null : user?.uid ?? null;
   const verification = useEmailVerification(signupPending ? null : user);
-  const privacyNotice = usePrivacyNotice(accountUid);
+  const privacyNotice = usePrivacyNotice(ownUid);
+  // The mosque on screen: this account's own, or one it manages for someone else.
+  const managed = useManagedMosque(signupPending ? null : user, verification?.verified ?? false);
+  const accountUid = managed.dataUid;
   const pictures = usePictures(accountUid);
   useScreenHeartbeat(accountUid);
   const { settings, status: settingsStatus, setSettings, flush: flushSettings } = useSettings(accountUid);
@@ -276,17 +281,18 @@ export default function App() {
         isDark={isDark}
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />
-      {!settings.setupDone && (
+      {!settings.setupDone && !managed.waiting && (
         <SetupWizard key={accountUid} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
       )}
       {TV_PAIRING_ENABLED && <PairApproval />}
       {!showSettings && settings.setupDone && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
       <AccountNotices>
         {privacyNotice.due && <PrivacyNoticePrompt onAcknowledge={privacyNotice.acknowledge} />}
-        {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
+        {managed.waiting && verification && <ManagerInvitePrompt reason={managed.waiting} verification={verification} onDismiss={managed.stop} />}
+        {ownUid && verification && !managed.waiting && <VerifyEmailPrompt key={ownUid} uid={ownUid} verification={verification} />}
       </AccountNotices>
       {showSettings && (
-        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); forgetThisScreen(accountUid); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
+        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); forgetThisScreen(accountUid); if (managed.managing) managed.stop(); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} ownUid={ownUid} onStopManaging={managed.managing ? () => { flushSettings(); forgetThisScreen(accountUid); managed.stop(); setShowSettings(false); } : undefined} />
       )}
     </>
   );
