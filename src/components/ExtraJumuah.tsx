@@ -1,6 +1,7 @@
 import { IconX } from '@tabler/icons-react'
 import { MAX_EXTRA_JUMUAH, type JumuahJamaat } from '../types'
 import { t } from '../i18n'
+import { newId } from '../lib/id'
 
 interface ExtraJumuahProps {
   jamaats: JumuahJamaat[]
@@ -36,7 +37,7 @@ export function ExtraJumuah({ jamaats, onChange, inlineInput, rowBg, mutedText }
       {jamaats.length < MAX_EXTRA_JUMUAH && (
         <button
           type="button"
-          onClick={() => onChange([...jamaats, { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, adhan: '14:00', iqamah: '14:15' }])}
+          onClick={() => onChange([...jamaats, { id: newId(), adhan: '14:00', iqamah: '14:15' }])}
           className="self-start px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10"
         >
           {t("Add another Jumu'ah")}

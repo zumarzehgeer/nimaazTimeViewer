@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { IconX } from '@tabler/icons-react'
 import { removeScreen, reportScreen, watchScreens } from '../lib/accountStore'
 import { MAX_SCREEN_NAME, readThisScreen, screenName, screenStatus, thisScreenKey, type Screen, type ThisScreen } from '../lib/screens'
+import { newId } from '../lib/id'
 import { t } from '../i18n'
 
 interface Props {
@@ -46,7 +47,7 @@ export function ScreenStatus({ uid, inputCls, rowBg, mutedText }: Props) {
         <input
           type="checkbox"
           checked={mine !== null}
-          onChange={(e) => (e.target.checked ? keep({ id: crypto.randomUUID(), name: screenName(name) || t('Main screen') }) : forget())}
+          onChange={(e) => (e.target.checked ? keep({ id: newId(), name: screenName(name) || t('Main screen') }) : forget())}
           className="accent-[#11999e]"
         />
         {t('This device is a mosque screen')}
