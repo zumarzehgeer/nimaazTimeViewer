@@ -12,7 +12,7 @@ import { LocationPicker } from './LocationPicker'
 import type { LocationState, SchoolPreset, UserProfile } from '../types'
 import { newAccountSettings, SCHOOL_PRESETS } from '../lib/settings'
 import { clearLocalSettings, createAccountDocuments, writeLocalSettings } from '../lib/accountStore'
-import { PRIVACY_URL, TERMS_URL } from '../lib/links'
+import { FEEDBACK_URL, PRIVACY_URL, TERMS_URL } from '../lib/links'
 
 type Mode = 'signin' | 'signup' | 'reset'
 
@@ -369,6 +369,8 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
           <a href={PRIVACY_URL} className="underline underline-offset-2 hover:text-gray-200">Privacy</a>
           {' · '}
           <a href={TERMS_URL} className="underline underline-offset-2 hover:text-gray-200">Terms</a>
+          {' · '}
+          <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-gray-200">Feedback</a>
         </p>
       </div>
     </div>

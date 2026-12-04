@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MosqueDisplay } from '../components/MosqueDisplay'
 import { getCountdown } from '../lib/countdown'
+import { FEEDBACK_URL } from '../lib/links'
 import { buildPrayerList, filterCongregational } from '../lib/prayers'
 import type { MosqueSettings } from '../types'
 import { createDemoSettings, demoSchedule, scenarios } from './fixtures'
@@ -63,6 +64,7 @@ export default function DemoApp() {
         </select></label>
         <button onClick={() => { setSettings(createDemoSettings()); setIsDark(true); setScenario('weekday'); setResetVersion((value) => value + 1) }}>Reset demo</button>
         <a href="./">Account sign-in</a>
+        <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">Feedback</a>
       </div>
     </header>
     <MosqueDisplay now={now} prayers={prayers} nextPrayer={next.nextPrayer} countdown={next.countdown}
