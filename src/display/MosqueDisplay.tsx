@@ -1,7 +1,9 @@
 import { format } from 'date-fns';
-import type { ReactNode } from 'react';
+import { clockText } from '../shared/format';
+import { useRef, type ReactNode } from 'react';
 import { IconMapPin, IconSun, IconMoon } from '@tabler/icons-react';
-import { PrayerColumn } from './PrayerColumn';
+import { PrayerColumn, PrayerColumnHeadings } from './PrayerColumn';
+import { useFit } from './useFit';
 import { AnnouncementTicker } from './AnnouncementTicker';
 import { Countdown } from './Countdown';
 import { HadithCard } from './HadithCard';
@@ -62,6 +64,11 @@ export function MosqueDisplay({
   const d = isDark;
 
   useWakeLock();
+  // A column too short for every card drops to one line a card, then leaves out the night times,
+  // then closes the gaps and the margins around them.
+  const column = useRef<HTMLDivElement>(null);
+  const fit = useFit(column, prayers.map((p) => p.key).join(), 3);
+  const listed = fit < 2 ? prayers : prayers.filter((p) => p.key !== 'Midnight' && p.key !== 'Lastthird');
   return (
     <div
       className={`flex flex-col min-h-screen wide:h-screen wide:overflow-hidden pb-[clamp(2.5rem,4vw,4rem)] transition-colors duration-300 ${d ? 'bg-[#0f1c1e] islamic-pattern-dark' : 'bg-[#f2f8f8] islamic-pattern-light'}`}
@@ -105,7 +112,7 @@ export function MosqueDisplay({
                     className={`text-[clamp(0.65rem,0.8vw,0.85rem)] font-medium mt-0.5 transition-colors ${d ? 'text-[#e8c97e]/60' : 'text-[#9b6f1a]/60'}`}
                   >
                     {nextHoliday.daysUntil === 0
-                      ? t('✦ {name} — Today!', { name: t(nextHoliday.name) })
+                      ? t(nextHoliday.night ? '✦ {name} — Tonight' : '✦ {name} — Today!', { name: t(nextHoliday.name) })
                       : t(nextHoliday.daysUntil === 1 ? '✦ {name} in 1 day' : '✦ {name} in {days} days', { name: t(nextHoliday.name), days: nextHoliday.daysUntil })}
                   </p>
                 )}
@@ -125,10 +132,10 @@ export function MosqueDisplay({
                     className={`text-[clamp(1.75rem,min(3.5vw,8vh),4.5rem)] font-bold tracking-tight tabular-nums transition-colors ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}
                     style={{ fontFamily: "'Nunito Sans', sans-serif" }}
                   >
-                    {format(now, 'hh:mm:ss')}
+                    {clockText(now).time}
                   </span>
                   <span className='text-[clamp(0.8rem,1.1vw,1.3rem)] font-semibold text-[#11999e] ml-1.5 align-baseline'>
-                    {format(now, 'a')}
+                    {clockText(now).period}
                   </span>
                 </div>
                 <div className='mt-[clamp(0.25rem,min(1vw,1.2vh),1.5rem)] w-full'>
@@ -204,10 +211,12 @@ export function MosqueDisplay({
 
         {/* Right column — prayer times (desktop) */}
         <div
-          className={`hidden wide:flex w-full wide:w-[45%] flex-col justify-center gap-[clamp(0.2rem,min(1vw,1.1vh),1rem)] px-[clamp(1rem,2vw,3rem)] py-[clamp(0.5rem,min(2vw,2vh),2rem)] min-h-0 transition-colors ${d ? 'border-[#11999e]/15' : 'border-[#11999e]/12'}`}
+          ref={column}
+          className={`hidden wide:flex w-full wide:w-[45%] flex-col justify-center ${fit < 3 ? 'gap-[clamp(0.2rem,min(1vw,1.1vh),1rem)]' : 'gap-px'} px-[clamp(1rem,2vw,3rem)] ${fit < 3 ? 'py-[clamp(0.5rem,min(2vw,2vh),2rem)]' : 'py-0.5'} min-h-0 transition-colors ${d ? 'border-[#11999e]/15' : 'border-[#11999e]/12'}`}
         >
-          {prayers.map((prayer) => (
-            <PrayerColumn key={prayer.key} prayer={prayer} isNext={prayer.key === nextPrayer?.key} isDark={d} />
+          {fit > 0 && <PrayerColumnHeadings isDark={d} />}
+          {listed.map((prayer) => (
+            <PrayerColumn key={prayer.key} prayer={prayer} isNext={prayer.key === nextPrayer?.key} isDark={d} dense={fit > 0} tight={fit > 2} />
           ))}
         </div>
       </div>

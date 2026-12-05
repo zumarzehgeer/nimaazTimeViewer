@@ -5,6 +5,8 @@ import { MAX_IQAMAH_OFFSET_MINUTES } from './settings'
 import type { IqamahChange, IqamahPrayer } from '../types'
 import { t } from '../i18n'
 import { DAY_KEY } from '../shared/clock'
+import { newId } from '../shared/id'
+import { useEntry } from './entries'
 import { formatDay, twelveHour } from '../shared/format'
 
 const PRAYERS: [IqamahPrayer, string][] = [['Fajr', 'Fajr'], ['Dhuhr', 'Dhuhr'], ['Jumuah', "Jumu'ah"], ['Asr', 'Asr'], ['Maghrib', 'Maghrib'], ['Isha', 'Isha']]
@@ -30,11 +32,9 @@ function formatValue(change: IqamahChange) {
 /** Settings → Prayers: iqamah times that change from a chosen date. */
 export function IqamahSchedule({ changes, onChange, today, inputCls, inlineInput, rowBg, mutedText, subLabelCls }: IqamahScheduleProps) {
   const tomorrow = dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1))
-  const [prayer, setPrayer] = useState<IqamahPrayer>('Fajr')
-  const [from, setFrom] = useState(tomorrow)
-  const [mode, setMode] = useState<'time' | 'offset'>('time')
-  const [time, setTime] = useState('')
-  const [offset, setOffset] = useState('15')
+  const form = useEntry('iqamah', { prayer: 'Fajr' as IqamahPrayer, from: tomorrow, mode: 'time' as 'time' | 'offset', time: '', offset: '15' },
+    (v) => ((v.mode === 'time' ? v.time : v.offset !== '15') ? t('Scheduled iqamah change') : null))
+  const { prayer, from, mode, time, offset } = form.value
   const [error, setError] = useState<string | null>(null)
 
   const inEffect = new Set(Object.values(changesInEffect(changes, today)).map((c) => c.id))
@@ -48,13 +48,13 @@ export function IqamahSchedule({ changes, onChange, today, inputCls, inlineInput
       setError(t('Enter whole minutes from 0 to {max}.', { max: MAX_IQAMAH_OFFSET_MINUTES })); return
     }
     const change: IqamahChange = {
-      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      id: newId(),
       prayer, from, ...(mode === 'time' ? { time } : { offset: minutes }),
     }
     // One change per prayer and day: a new one replaces the old.
     onChange([...changes.filter((c) => !(c.prayer === prayer && c.from === from)), change].sort((a, b) => a.from.localeCompare(b.from)))
     setError(null)
-    setTime('')
+    form.set({ time: '', offset: '15' })
   }
 
   return (
@@ -91,17 +91,17 @@ export function IqamahSchedule({ changes, onChange, today, inputCls, inlineInput
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col">
           <span className={subLabelCls}>{t('Prayer')}</span>
-          <select value={prayer} onChange={(e) => setPrayer(e.target.value as IqamahPrayer)} className={`${inputCls} cursor-pointer`}>
+          <select value={prayer} onChange={(e) => form.set({ prayer: e.target.value as IqamahPrayer })} className={`${inputCls} cursor-pointer`}>
             {PRAYERS.map(([key, name]) => <option key={key} value={key}>{t(name)}</option>)}
           </select>
         </label>
         <label className="flex flex-col">
           <span className={subLabelCls}>{t('From')}</span>
-          <input type="date" value={from} min={todayKey} onChange={(e) => setFrom(e.target.value)} className={inputCls} />
+          <input type="date" value={from} min={todayKey} onChange={(e) => form.set({ from: e.target.value })} className={inputCls} />
         </label>
         <label className="flex flex-col">
           <span className={subLabelCls}>{t('New iqamah')}</span>
-          <select value={mode} onChange={(e) => setMode(e.target.value as 'time' | 'offset')} className={`${inputCls} cursor-pointer`}>
+          <select value={mode} onChange={(e) => form.set({ mode: e.target.value as 'time' | 'offset' })} className={`${inputCls} cursor-pointer`}>
             <option value="time">{t('At a fixed time')}</option>
             <option value="offset">{t('Minutes after adhan')}</option>
           </select>
@@ -109,8 +109,8 @@ export function IqamahSchedule({ changes, onChange, today, inputCls, inlineInput
         <label className="flex flex-col">
           <span className={subLabelCls}>{mode === 'time' ? t('Time') : t('Minutes')}</span>
           {mode === 'time'
-            ? <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={inputCls} aria-label={t('New iqamah time')} />
-            : <input type="number" min={0} max={MAX_IQAMAH_OFFSET_MINUTES} value={offset} onChange={(e) => setOffset(e.target.value)} className={`${inlineInput} py-2`} aria-label={t('Minutes after adhan')} />}
+            ? <input type="time" value={time} onChange={(e) => form.set({ time: e.target.value })} className={inputCls} aria-label={t('New iqamah time')} />
+            : <input type="number" min={0} max={MAX_IQAMAH_OFFSET_MINUTES} value={offset} onChange={(e) => form.set({ offset: e.target.value })} className={`${inlineInput} py-2`} aria-label={t('Minutes after adhan')} />}
         </label>
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-red-500">{error}</p>}

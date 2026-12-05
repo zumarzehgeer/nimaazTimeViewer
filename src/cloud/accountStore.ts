@@ -100,9 +100,9 @@ export async function createAccountDocuments(uid: string, profile: UserProfile, 
   await batch.commit()
 }
 
-const FIRST_CACHED_YEAR = 2024
+const FIRST_CACHED_YEAR = 2020
 
-/** Every month key the app could have cached: from before the first release to next year. */
+/** Every month key the app could have cached: from the rules' earliest, for a clock set wrong, to next year. */
 export function cachedMonthKeys(now = new Date()) {
   const keys: string[] = []
   for (let year = FIRST_CACHED_YEAR; year <= now.getFullYear() + 1; year++) {

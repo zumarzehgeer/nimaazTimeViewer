@@ -6,6 +6,8 @@ import type { EidAnnouncement } from '../types'
 import { t } from '../i18n'
 import { formatDay, twelveHour } from '../shared/format'
 import { DAY_KEY } from '../shared/clock'
+import { newId } from '../shared/id'
+import { useEntry } from '../settings/entries'
 
 interface EidScheduleProps {
   announcements: EidAnnouncement[]
@@ -26,11 +28,9 @@ function addDays(key: string, days: number) {
 /** Settings → Notices: Eid prayer times, shown on the display in the days before Eid. */
 export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, mutedText, subLabelCls }: EidScheduleProps) {
   const todayKey = dayKey(today)
-  const [name, setName] = useState<string>(EID_NAMES[0])
-  const [date, setDate] = useState('')
-  const [times, setTimes] = useState<string[]>(['', ''])
-  const [showDays, setShowDays] = useState('7')
-  const [note, setNote] = useState('')
+  const form = useEntry('eid', { name: EID_NAMES[0] as string, date: '', times: ['', ''], showDays: '7', note: '' },
+    (v) => (v.date || v.times.some(Boolean) || v.note.trim() ? t('Eid announcement') : null))
+  const { name, date, times, showDays, note } = form.value
   const [error, setError] = useState<string | null>(null)
 
   const add = () => {
@@ -41,14 +41,12 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
     const days = Number(showDays)
     if (!(Number.isInteger(days) && days >= 0 && days <= 30)) { setError(t('Show it from 0 to 30 days before.')); return }
     const announcement: EidAnnouncement = {
-      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      id: newId(),
       name: name.trim(), date, times: filled, showFrom: addDays(date, -days), ...(note.trim() ? { note: note.trim() } : {}),
     }
     onChange(cleanEidAnnouncements([...announcements.filter((a) => !(a.name === announcement.name && a.date === date)), announcement]))
     setError(null)
-    setDate('')
-    setTimes(['', ''])
-    setNote('')
+    form.set({ date: '', times: ['', ''], note: '' })
   }
 
   return (
@@ -82,12 +80,12 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col">
           <span className={subLabelCls}>{t('Eid')}</span>
-          <input list="eid-names" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} aria-label={t('Eid name')} />
+          <input list="eid-names" value={name} onChange={(e) => form.set({ name: e.target.value })} className={inputCls} aria-label={t('Eid name')} />
           <datalist id="eid-names">{EID_NAMES.map((n) => <option key={n} value={n} />)}</datalist>
         </label>
         <label className="flex flex-col">
           <span className={subLabelCls}>{t('Date')}</span>
-          <input type="date" value={date} min={todayKey} onChange={(e) => setDate(e.target.value)} className={inputCls} aria-label={t('Eid date')} />
+          <input type="date" value={date} min={todayKey} onChange={(e) => form.set({ date: e.target.value })} className={inputCls} aria-label={t('Eid date')} />
         </label>
         {times.map((time, i) => (
           <label key={i} className="flex flex-col">
@@ -95,7 +93,7 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
             <input
               type="time"
               value={time}
-              onChange={(e) => setTimes((prev) => prev.map((t, j) => (j === i ? e.target.value : t)))}
+              onChange={(e) => form.set({ times: times.map((old, j) => (j === i ? e.target.value : old)) })}
               className={inputCls}
               aria-label={t('Jamaat {number} time', { number: i + 1 })}
             />
@@ -103,17 +101,17 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
         ))}
         <label className="flex flex-col">
           <span className={subLabelCls}>{t('Show days before')}</span>
-          <input type="number" min={0} max={30} value={showDays} onChange={(e) => setShowDays(e.target.value)} className={inputCls} aria-label={t('Days before Eid to show it')} />
+          <input type="number" min={0} max={30} value={showDays} onChange={(e) => form.set({ showDays: e.target.value })} className={inputCls} aria-label={t('Days before Eid to show it')} />
         </label>
         <label className="flex flex-col">
           <span className={subLabelCls}>{t('Note (optional)')}</span>
-          <input type="text" value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} placeholder={t('e.g. In the main hall')} className={inputCls} aria-label={t('Eid note')} />
+          <input type="text" value={note} maxLength={120} onChange={(e) => form.set({ note: e.target.value })} placeholder={t('e.g. In the main hall')} className={inputCls} aria-label={t('Eid note')} />
         </label>
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-red-500">{error}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         {times.length < MAX_EID_TIMES && (
-          <button type="button" onClick={() => setTimes((prev) => [...prev, ''])} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${rowBg}`}>
+          <button type="button" onClick={() => form.set({ times: [...times, ''] })} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${rowBg}`}>
             {t('Add another jamaat')}
           </button>
         )}

@@ -2,6 +2,9 @@ import { useRef, useEffect } from 'react'
 import type { DisplayHadith } from '../types'
 import { isRtl, ltr, t } from '../i18n'
 
+/** Where the scrolling had got to: a picture takes the card's place for a while, then it returns. */
+let reached = { hadith: '', at: 0 }
+
 interface HadithCardProps {
   hadith: DisplayHadith | null
   loading: boolean
@@ -28,6 +31,8 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
       if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
     }
 
+    const id = `${hadith?.source}#${hadith?.number}`
+
     const startScroll = () => {
       clearLoop()
       if (stopped) return
@@ -38,7 +43,8 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
 
       scrollStarted = true
       const pxPerSecond = 16
-      let position = 0
+      let position = reached.hadith === id && reached.at < overflow ? reached.at : 0
+      el.scrollTop = position
       let lastTime: number | null = null
 
       const tick = (timestamp: number) => {
@@ -64,6 +70,7 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
           return
         }
         el.scrollTop = position
+        reached = { hadith: id, at: position }
         rafRef.current = requestAnimationFrame(tick)
       }
 

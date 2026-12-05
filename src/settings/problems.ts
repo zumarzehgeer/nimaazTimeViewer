@@ -5,12 +5,11 @@ import { buildPrayerList, dayKey, prayerKind, settingsOn } from '../prayer-times
 import { wallClock } from '../prayer-times/time.ts'
 import { prayerLabel, t } from '../i18n/index.ts'
 import { twelveHour } from '../shared/format.ts'
+import { minutesOf } from '../shared/clock.ts'
 
 const LONGEST_WAIT = 180
 /** A calculated adhan can differ from the displayed one by a minute or two. */
 const CALCULATED_LEEWAY = 2
-
-const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
 /**
  * Typed iqamah times that cannot be right: before their adhan, or hours after it. Checked today and
@@ -33,7 +32,7 @@ export function iqamahWarnings(settings: MosqueSettings, now = new Date()): stri
       const typed = prayer.key.includes(':') || effective.manualTimes?.[kind]?.iqamah
       if (!typed || !prayer.iqamahTime) continue
       const exact = prayer.key.includes(':') || effective.manualTimes?.[kind]?.adhan || (kind === 'Jumuah' && effective.jumuahAdhan)
-      const wait = (minutes(prayer.iqamahTime) - minutes(prayer.time) + 1440) % 1440
+      const wait = (minutesOf(prayer.iqamahTime) - minutesOf(prayer.time) + 1440) % 1440
       if (wait <= LONGEST_WAIT || wait >= 1440 - (exact ? 0 : CALCULATED_LEEWAY)) continue
       warnings.add(t('{prayer} iqamah ({iqamah}) is before its adhan ({adhan}), or more than 3 hours after it.', {
         prayer: prayerLabel(prayer.name), iqamah: twelveHour(prayer.iqamahTime), adhan: twelveHour(prayer.time.split(' ')[0]),

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { MosqueSettings } from '../types'
 import { calculationInputs } from '../settings/settings'
+import { calculationQuery } from './aladhan'
 import { calculateDay } from './calculate'
 import { buildPrayerList, filterCongregational, listedOn } from './prayers'
 import { usePrayerCache } from './usePrayerCache'
@@ -21,7 +22,7 @@ export function usePrayerSchedule(accountUid: string | null, settings: MosqueSet
 
   // Calculated on this device: no network, any date. Otherwise AlAdhan, cached by month.
   const onDevice = settings.calculationSource === 'device';
-  const inputsKey = inputs ? `${inputs.lat}|${inputs.lng}|${inputs.methodId}|${inputs.asrMethod}` : '';
+  const inputsKey = inputs ? calculationQuery(inputs) : '';
   const deviceDays = useMemo(
     () => (onDevice && inputs ? { today: calculateDay(date, inputs, timeZone), tomorrow: calculateDay(tomorrow, inputs, timeZone) } : null),
     // inputsKey covers every field of inputs, which is rebuilt on each render.

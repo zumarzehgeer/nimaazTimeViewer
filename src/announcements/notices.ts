@@ -25,17 +25,23 @@ export function cleanNotices(stored: unknown): ScheduledNotice[] {
   return result.sort((a, b) => a.from.localeCompare(b.from)).slice(-MAX_NOTICES)
 }
 
+function dayAfter(key: string) {
+  const [y, m, d] = key.split('-').map(Number)
+  return dayKey(new Date(y, m - 1, d + 1))
+}
+
 export type NoticeStatus = 'upcoming' | 'showing' | 'expired'
 
 /** Where a notice stands on the mosque's clock. */
 export function noticeStatus(notice: ScheduledNotice, now: Date): NoticeStatus {
   const today = dayKey(now)
   if (today < notice.from) return 'upcoming'
-  if (today > notice.until) return 'expired'
-  if (notice.kind === 'janazah' && notice.time && today === notice.until) {
-    if (now.getHours() * 60 + now.getMinutes() >= minutesOf(notice.time) + JANAZAH_LINGER_MINUTES) return 'expired'
+  if (notice.kind === 'janazah' && notice.time && today >= notice.until) {
+    // Counted from the start of the prayer's day: a late prayer lingers past midnight.
+    const days = today === notice.until ? 0 : today === dayAfter(notice.until) ? 1 : 2
+    return days * 1440 + now.getHours() * 60 + now.getMinutes() < minutesOf(notice.time) + JANAZAH_LINGER_MINUTES ? 'showing' : 'expired'
   }
-  return 'showing'
+  return today > notice.until ? 'expired' : 'showing'
 }
 
 export function activeNotices(notices: ScheduledNotice[] | undefined, now: Date) {

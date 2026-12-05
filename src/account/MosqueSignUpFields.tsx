@@ -17,10 +17,11 @@ export function MosqueSignUpFields({ mosqueName, onMosqueName, school, onSchool,
   return (
     <>
       <div className="mb-4">
-        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+        <label htmlFor="signup-mosque" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
           {t('Mosque Name')}
         </label>
         <input
+          id="signup-mosque"
           type="text"
           value={mosqueName}
           onChange={(e) => onMosqueName(e.target.value)}

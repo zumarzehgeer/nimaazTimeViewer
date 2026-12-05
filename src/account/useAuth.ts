@@ -37,8 +37,12 @@ export function useAuth(): UseAuthReturn {
     const sent = await sendQueuedChanges()
     clearLocalSettings(auth.currentUser?.uid ?? null, { legacy: true })
     if (sent) await dropOfflineCopy()
-    await firebaseSignOut(auth)
-    if (sent) window.location.reload()
+    try {
+      await firebaseSignOut(auth)
+    } finally {
+      // Once the database has been shut down, only a reload brings it back.
+      if (sent) window.location.reload()
+    }
   }
 
   /** Confirms the password, deletes the account's documents, then the sign-in itself. */
@@ -47,9 +51,10 @@ export function useAuth(): UseAuthReturn {
     if (!current?.email) throw Object.assign(new Error('Not signed in'), { code: 'auth/no-current-user' })
     await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, password))
     await deleteAccountData(current.uid)
+    // While the database still runs: should this fail, deletion can simply be tried again.
+    await deleteUser(current)
     clearLocalSettings(current.uid, { legacy: true })
     await dropOfflineCopy()
-    await deleteUser(current)
     window.location.reload()
   }
 

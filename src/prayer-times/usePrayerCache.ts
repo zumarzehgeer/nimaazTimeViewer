@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { format } from 'date-fns'
 import { readMonth, writeMonth } from '../cloud/monthStore'
-import { fetchMonthCalendar } from './aladhan'
+import { calculationQuery, fetchMonthCalendar } from './aladhan'
 import { estimateFromPreviousYear, matchesInputs, sameZone, startingAt, storedDays } from './monthCache'
 import type { CalculationInputs, DayCache, MonthCache } from '../types'
 import type { PrayerTimesResult } from './aladhan'
@@ -23,7 +23,7 @@ export function usePrayerCache(
   uid: string | null,
   inputs: CalculationInputs | null,
 ): UsePrayerCacheReturn {
-  const inputsKey = `${uid}|${inputs?.lat}|${inputs?.lng}|${inputs?.methodId}|${inputs?.asrMethod}|${inputs?.timeZone}`
+  const inputsKey = `${uid}|${inputs ? calculationQuery(inputs) : ''}`
   const [cache, setCache] = useState<{ key: string; days: Record<string, DayCache> }>({ key: '', days: {} })
   const [syncing, setSyncing] = useState(false)
   const [syncProgress, setSyncProgress] = useState(0)

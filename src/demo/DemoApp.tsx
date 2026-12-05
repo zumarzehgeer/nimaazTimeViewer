@@ -4,7 +4,7 @@ import { SupportButton } from '../shared/SupportButton'
 import { getCountdown } from '../prayer-times/countdown'
 import { Feedback } from '../shared/Feedback'
 import { DEMO_URL, HOME_URL } from '../shared/links'
-import { buildPrayerList, filterCongregational } from '../prayer-times/prayers'
+import { buildPrayerList, filterCongregational, listedOn } from '../prayer-times/prayers'
 import type { MosqueSettings } from '../types'
 import { createDemoSettings, demoHijri, demoSchedule, scenarios } from './fixtures'
 import { ramadanDisplay } from '../announcements/ramadan'
@@ -87,7 +87,7 @@ export default function DemoApp() {
         <SupportButton />
       </div>
     </header>
-    <MosqueDisplay now={now} prayers={prayers} nextPrayer={next.nextPrayer} countdown={next.countdown}
+    <MosqueDisplay now={now} prayers={listedOn(allPrayers, now.getDay() === 5)} nextPrayer={next.nextPrayer} countdown={next.countdown}
       infoContent={<section dir="ltr" className={`demo-info ${isDark ? '' : 'demo-info-light'}`} aria-labelledby="demo-info-title">
         <h2 id="demo-info-title">Explore the daily display</h2>
         <p>Choose Friday to see Jumu'ah, or After Isha for tomorrow's countdown. Open Settings to change the sample display name or iqamah offset.</p>

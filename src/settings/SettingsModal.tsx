@@ -12,12 +12,16 @@ import { HadithTab } from './tabs/HadithTab'
 import { AccountTab } from './tabs/AccountTab'
 import { mergeEdits, same } from './mergeEdits'
 import { iqamahWarnings } from './problems'
+import { Entries, type Entry } from './entries'
+import { MAX_ANNOUNCEMENTS } from '../types'
 import { useLocationChoice } from './useLocationChoice'
 
 interface SettingsModalProps {
   settings: MosqueSettings
   onSave: (settings: MosqueSettings) => void
   onClose: () => void
+  /** Opens the setup steps again on this device. */
+  onRunSetup: () => void
   onSignOut?: () => void
   onDeleteAccount?: (password: string) => Promise<void>
   verification?: EmailVerification | null
@@ -29,9 +33,16 @@ interface SettingsModalProps {
   onThemeModeChange?: (mode: ThemeMode) => void
 }
 
+interface SaveRequest { thenSetup?: boolean; answered?: { unadded?: boolean; iqamah?: string[] } }
+type Question =
+  | { kind: 'discard' }
+  | { kind: 'name' }
+  | { kind: 'unadded'; names: string[]; request: SaveRequest }
+  | { kind: 'iqamah'; warnings: string[]; request: SaveRequest }
+
 type SettingsTab = 'general' | 'prayers' | 'announcements' | 'hadith' | 'account'
 
-export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange, verification, accountUid }: SettingsModalProps) {
+export function SettingsModal({ settings, onSave, onClose, onRunSetup, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange, verification, accountUid }: SettingsModalProps) {
   const d = isDark
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
   /** What the form started from, to tell its edits from changes made elsewhere since. */
@@ -47,31 +58,48 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
   const tab = { draft, setDraft, styles }
 
   /** What stands in the way of closing or saving, shown above the buttons. */
-  const [question, setQuestion] = useState<{ kind: 'discard' } | { kind: 'name' } | { kind: 'iqamah'; warnings: string[] } | null>(null)
-  const dirty = !same(base, draft) || announcementInput.trim() !== ''
+  const [question, setQuestion] = useState<Question | null>(null)
+  const [entries, setEntries] = useState<Record<string, Entry>>({})
+  const store = {
+    read: (name: string) => entries[name],
+    write: (name: string, entry: Entry) => setEntries((prev) => ({ ...prev, [name]: entry })),
+  }
+  const unadded = Object.values(entries).flatMap((entry) => (entry.unadded ? [entry.unadded] : []))
+  const dirty = !same(base, draft) || announcementInput.trim() !== '' || unadded.length > 0
   const close = () => {
     if (dirty) setQuestion({ kind: 'discard' })
     else onClose()
   }
-  /** Saves and closes, unless the name was emptied or a typed iqamah looks wrong and has not been confirmed. */
-  const save = (extra: Partial<MosqueSettings> = {}) => {
+  /**
+   * Saves and closes, unless something needs an answer first: an emptied name, an entry typed but
+   * not added, or a typed iqamah that looks wrong. `answered` holds what has been confirmed.
+   */
+  const save = ({ thenSetup = false, answered = {} }: SaveRequest = {}) => {
     if (draft.mosqueName !== base.mosqueName && !draft.mosqueName.trim()) {
       setActiveTab('general')
       setQuestion({ kind: 'name' })
       return
     }
-    const next = { ...edited(), ...extra }
+    if (unadded.length && !answered.unadded) {
+      setQuestion({ kind: 'unadded', names: unadded, request: { thenSetup, answered: { ...answered, unadded: true } } })
+      return
+    }
+    const next = edited()
+    // An announcement still in its box is plainly meant to be shown.
+    const typed = announcementInput.trim()
+    if (typed && next.announcements.length < MAX_ANNOUNCEMENTS) next.announcements = [...next.announcements, typed]
     const warnings = dirty ? iqamahWarnings(next) : []
-    const confirmed = question?.kind === 'iqamah' && same(question.warnings, warnings)
-    if (warnings.length && !confirmed) {
-      setQuestion({ kind: 'iqamah', warnings })
+    if (warnings.length && !same(answered.iqamah, warnings)) {
+      setQuestion({ kind: 'iqamah', warnings, request: { thenSetup, answered: { ...answered, iqamah: warnings } } })
       return
     }
     onSave(next)
+    if (thenSetup) onRunSetup()
     onClose()
   }
-  // A question is about the form as it was; editing it again withdraws the question.
-  useEffect(() => { setQuestion(null) }, [draft])
+  const confirming = question?.kind === 'iqamah' || question?.kind === 'unadded' ? question : null
+  // A question is about the forms as they were; editing them again withdraws it.
+  useEffect(() => { setQuestion(null) }, [draft, entries])
 
   const windowRef = useRef<HTMLDivElement>(null)
   const escape = useRef(close)
@@ -93,6 +121,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
   ] as const
 
   return (
+    <Entries.Provider value={store}>
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4 animate-backdrop-enter">
       <div
         ref={windowRef}
@@ -174,7 +203,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
           <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 md:pt-4 pt-[4.5rem] min-h-0 flex flex-col gap-4">
 
             {activeTab === 'general' && (
-              <GeneralTab {...tab} locationChoice={locationChoice} onRunSetup={() => save({ setupDone: false })} themeMode={themeMode} onThemeModeChange={onThemeModeChange} />
+              <GeneralTab {...tab} locationChoice={locationChoice} onRunSetup={() => save({ thenSetup: true })} themeMode={themeMode} onThemeModeChange={onThemeModeChange} />
             )}
             {activeTab === 'prayers' && <PrayersTab {...tab} />}
             {activeTab === 'announcements' && (
@@ -198,6 +227,9 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
               </div>
             )}
             {question.kind === 'name' && <p>{t('Please enter your mosque name.')}</p>}
+            {question.kind === 'unadded' && (
+              <p>{t('Typed but not added: {entries}. Press its add button, or choose Save without it.', { entries: question.names.join(', ') })}</p>
+            )}
             {question.kind === 'iqamah' && (
               <>
                 {question.warnings.map((warning) => <p key={warning}>{warning}</p>)}
@@ -218,15 +250,16 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {t('Cancel')}
           </button>
           <button
-            onClick={() => save()}
+            onClick={() => save(confirming?.request)}
             disabled={locationChoice.lookup === 'finding'}
             className="flex-1 px-4 py-2.5 bg-[#11999e] hover:bg-[#0d7a7f] disabled:opacity-60 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
           >
-            {question?.kind === 'iqamah' ? t('Save anyway') : t('Save Settings')}
+            {question?.kind === 'iqamah' ? t('Save anyway') : question?.kind === 'unadded' ? t('Save without it') : t('Save Settings')}
           </button>
         </div>
 
       </div>
     </div>
+    </Entries.Provider>
   )
 }
