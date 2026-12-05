@@ -21,6 +21,19 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Fixed after a further review of the whole application, 5 December 2026
+- Prayer cards were still cut off with several Jumu'ah times or on 800x480 screens. The column now tightens until everything fits: one line a card, then without Midnight and Last Third.
+- More than two janazah notices take turns, and panels never cover the screen buttons.
+- Setup and Settings stay open while online times are fetched, and Settings can be opened from the "times could not be loaded" screen.
+- **Run setup again** now runs only on the device that asked, not on every screen signed in to the account.
+- Save asks about a notice, Eid or iqamah change typed but not added, and keeps an announcement still in its box.
+- A failed account deletion can be tried again without reloading, and deletion removes cached months from 2020.
+- The clock was still an hour out during an hour the screen's own clocks skip.
+- A late janazah notice stays its hour past midnight. Lailat-ul-Qadr, Miraj and Bara'at are announced for the evening they begin.
+- A long hadith carries on where it was after a picture's turn.
+- Settings says when a scheduled change is replacing an iqamah. Sign-in and sign-up fields have names for screen readers.
+- The privacy notice now says that sign-up details are corrected on request. The demo lists the same cards as a mosque screen.
+
 ### Fixed after testing the running app, 5 December 2026
 - On 1366x768, 1280x720 and 1024x600 screens the top and bottom prayer cards were cut off, and on TVs reporting 960x540 most prayers were off the screen.
 - Ramadan, Eid and janazah panels now sit side by side where there is room; where there is still too little for the hadith, it is left out. The screen buttons no longer cover anything.

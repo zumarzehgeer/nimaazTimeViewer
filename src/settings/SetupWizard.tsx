@@ -27,12 +27,15 @@ interface SetupWizardProps {
   /** Keeps what has been entered, so a reload does not lose it. */
   onSave: (settings: MosqueSettings) => void
   isDark: boolean
+  /** Run again from Settings: only this device shows it, so the account stays set up. */
+  again?: boolean
+  onDone?: () => void
   themeMode: ThemeMode
   onThemeModeChange: (mode: ThemeMode) => void
 }
 
 /** The first run of a new account: the few things a display needs to be right, one step at a time. */
-export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode, onThemeModeChange }: SetupWizardProps) {
+export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode, onThemeModeChange, again = false, onDone }: SetupWizardProps) {
   const [draft, setDraft] = useState(settings)
   const [start] = useState(settings)
   /** The form as it was last saved, so that a value changed back since then is saved too. */
@@ -70,10 +73,13 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
   const setOffset = (key: keyof IqamahOffsets, minutes: number) =>
     setDraft((prev) => ({ ...prev, iqamahOffsets: { ...prev.iqamahOffsets, [key]: Math.max(0, Math.min(MAX_IQAMAH_OFFSET_MINUTES, minutes || 0)) } }))
 
-  const finish = () => keep({ ...draft, mosqueName: draft.mosqueName.trim() || settings.mosqueName, setupDone: true })
+  const finish = () => {
+    keep({ ...draft, mosqueName: draft.mosqueName.trim() || settings.mosqueName, setupDone: true })
+    onDone?.()
+  }
   const named = draft.mosqueName.trim() !== ''
   const next = () => {
-    keep({ ...draft, setupDone: false })
+    keep({ ...draft, setupDone: again })
     setStep(step + 1)
   }
 

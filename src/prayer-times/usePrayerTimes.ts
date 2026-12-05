@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { format } from 'date-fns';
-import { fetchPrayerTimes, type PrayerTimesResult } from './aladhan';
+import { calculationQuery, fetchPrayerTimes, type PrayerTimesResult } from './aladhan';
 import type { CalculationInputs } from '../types';
 
 const RETRY_MS = 30_000;
@@ -21,7 +21,7 @@ interface Outcome {
 
 export function usePrayerTimes(date: Date | null, inputs: CalculationInputs | null): UsePrayerTimesResult {
   const key = date && inputs
-    ? `${format(date, 'yyyy-MM-dd')}|${inputs.lat}|${inputs.lng}|${inputs.methodId ?? ''}|${inputs.asrMethod}|${inputs.timeZone ?? ''}`
+    ? `${format(date, 'yyyy-MM-dd')}|${calculationQuery(inputs)}`
     : null;
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [attempt, setAttempt] = useState(0);

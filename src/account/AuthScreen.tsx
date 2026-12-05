@@ -179,10 +179,11 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
 
             {/* Email */}
             <div className="mb-4">
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+              <label htmlFor="account-email" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
                 {t('Email')}
               </label>
               <input
+                id="account-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -196,11 +197,12 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
             {/* Password */}
             {mode !== 'reset' && (
             <div className="mb-4">
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+              <label htmlFor="account-password" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
                 {t('Password')}
               </label>
               <div className="relative">
                 <input
+                  id="account-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -214,6 +216,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
                   onClick={() => setShowPassword((v) => !v)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   tabIndex={-1}
+                  aria-label={showPassword ? t('Hide password') : t('Show password')}
                 >
                   {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
                 </button>
@@ -231,10 +234,11 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
             {/* Phone — sign-up only, optional */}
             {mode === 'signup' && (
               <div className="mb-5">
-                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                <label htmlFor="account-phone" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
                   {t('Phone Number')} <span className="font-normal normal-case text-gray-400">{t('(optional)')}</span>
                 </label>
                 <input
+                  id="account-phone"
                   type="tel"
                   maxLength={40}
                   value={phone}

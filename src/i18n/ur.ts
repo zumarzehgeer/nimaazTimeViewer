@@ -542,4 +542,13 @@ export const ur: Record<string, string> = {
   "Correct it, or choose Save anyway.": "اسے درست کریں، یا «پھر بھی محفوظ کریں» منتخب کریں۔",
   "Save anyway": "پھر بھی محفوظ کریں",
   "{prayer} iqamah ({iqamah}) is before its adhan ({adhan}), or more than 3 hours after it.": "{prayer} کی اقامت ({iqamah}) اس کی اذان ({adhan}) سے پہلے ہے، یا اس کے 3 گھنٹے سے زیادہ بعد ہے۔",
+  "Eid announcement": "عید کا اعلان",
+  "Scheduled iqamah change": "طے شدہ اقامت کی تبدیلی",
+  "Typed but not added: {entries}. Press its add button, or choose Save without it.": "لکھا گیا مگر شامل نہیں کیا گیا: {entries}۔ اس کا شامل کرنے والا بٹن دبائیں، یا «اس کے بغیر محفوظ کریں» منتخب کریں۔",
+  "Save without it": "اس کے بغیر محفوظ کریں",
+  "✦ {name} — Tonight": "✦ {name} — آج رات!",
+  "Show password": "پاس ورڈ دکھائیں",
+  "Hide password": "پاس ورڈ چھپائیں",
+  "Remove announcement: {text}": "اعلان ہٹائیں: {text}",
+  "A scheduled iqamah change is in effect for {prayers}. It replaces the usual iqamah until you remove it below.": "{prayers} کے لیے طے شدہ اقامت کی تبدیلی نافذ ہے۔ نیچے سے ہٹانے تک یہی معمول کی اقامت کی جگہ لے گی۔",
 }

@@ -5,6 +5,8 @@ import { dayKey } from '../prayer-times/prayers'
 import type { ScheduledNotice } from '../types'
 import { formatDay, twelveHour } from '../shared/format'
 import { t } from '../i18n'
+import { newId } from '../shared/id'
+import { useEntry } from '../settings/entries'
 
 interface NoticeScheduleProps {
   notices: ScheduledNotice[]
@@ -22,12 +24,9 @@ const STATUS = { upcoming: t('Upcoming'), showing: t('Showing'), expired: t('Exp
 /** Settings → Notices: announcements with a start and end date, and janazah notices. */
 export function NoticeSchedule({ notices, onChange, now, inputCls, rowBg, mutedText, subLabelCls }: NoticeScheduleProps) {
   const today = dayKey(now)
-  const [kind, setKind] = useState<ScheduledNotice['kind']>('notice')
-  const [text, setText] = useState('')
-  const [from, setFrom] = useState(today)
-  const [until, setUntil] = useState(today)
-  const [time, setTime] = useState('')
-  const [place, setPlace] = useState('')
+  const form = useEntry('notice', { kind: 'notice' as ScheduledNotice['kind'], text: '', from: today, until: today, time: '', place: '' },
+    (v) => (v.text.trim() || v.time || v.place.trim() ? (v.kind === 'janazah' ? t('Janazah notice') : t('Announcement')) : null))
+  const { kind, text, from, until, time, place } = form.value
   const [error, setError] = useState<string | null>(null)
   const janazah = kind === 'janazah'
 
@@ -37,15 +36,13 @@ export function NoticeSchedule({ notices, onChange, now, inputCls, rowBg, mutedT
     if (!start || !until) { setError(t('Choose the dates.')); return }
     if (until < today) { setError(t('That date has passed.')); return }
     if (start > until) { setError(t('The last day is before the first day.')); return }
-    const notice = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, kind, text, from: start, until, time, place }
+    const notice = { id: newId(), kind, text, from: start, until, time, place }
     // Making room: expired notices are dropped when a new one is added. A current one never is.
     const kept = notices.filter((n) => noticeStatus(n, now) !== 'expired')
     if (kept.length >= MAX_NOTICES) { setError(t('There is room for {max} notices. Remove one first.', { max: MAX_NOTICES })); return }
     onChange(cleanNotices([...kept, notice]))
     setError(null)
-    setText('')
-    setTime('')
-    setPlace('')
+    form.set({ text: '', time: '', place: '' })
   }
 
   return (
@@ -79,34 +76,34 @@ export function NoticeSchedule({ notices, onChange, now, inputCls, rowBg, mutedT
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col col-span-2">
           <span className={subLabelCls}>{t('Type')}</span>
-          <select aria-label={t('Notice type')} value={kind} onChange={(e) => setKind(e.target.value as ScheduledNotice['kind'])} className={`${inputCls} cursor-pointer`}>
+          <select aria-label={t('Notice type')} value={kind} onChange={(e) => form.set({ kind: e.target.value as ScheduledNotice['kind'] })} className={`${inputCls} cursor-pointer`}>
             <option value="notice">{t('Announcement')}</option>
             <option value="janazah">{t('Janazah notice')}</option>
           </select>
         </label>
         <label className="flex flex-col col-span-2">
           <span className={subLabelCls}>{janazah ? t('Whose janazah') : t('Text')}</span>
-          <input aria-label={t('Notice text')} dir="auto" value={text} maxLength={MAX_NOTICE_LENGTH} onChange={(e) => setText(e.target.value)} className={inputCls} />
+          <input aria-label={t('Notice text')} dir="auto" value={text} maxLength={MAX_NOTICE_LENGTH} onChange={(e) => form.set({ text: e.target.value })} className={inputCls} />
         </label>
         {!janazah && (
           <label className="flex flex-col">
             <span className={subLabelCls}>{t('First day')}</span>
-            <input type="date" aria-label={t('Notice first day')} value={from} onChange={(e) => setFrom(e.target.value)} className={inputCls} />
+            <input type="date" aria-label={t('Notice first day')} value={from} onChange={(e) => form.set({ from: e.target.value })} className={inputCls} />
           </label>
         )}
         <label className="flex flex-col">
           <span className={subLabelCls}>{janazah ? t('Date of prayer') : t('Last day')}</span>
-          <input type="date" aria-label={janazah ? t('Janazah date') : t('Notice last day')} value={until} min={today} onChange={(e) => setUntil(e.target.value)} className={inputCls} />
+          <input type="date" aria-label={janazah ? t('Janazah date') : t('Notice last day')} value={until} min={today} onChange={(e) => form.set({ until: e.target.value })} className={inputCls} />
         </label>
         {janazah && (
           <>
             <label className="flex flex-col">
               <span className={subLabelCls}>{t('Time')}</span>
-              <input type="time" aria-label={t('Janazah time')} value={time} onChange={(e) => setTime(e.target.value)} className={inputCls} />
+              <input type="time" aria-label={t('Janazah time')} value={time} onChange={(e) => form.set({ time: e.target.value })} className={inputCls} />
             </label>
             <label className="flex flex-col col-span-2">
               <span className={subLabelCls}>{t('Place (optional)')}</span>
-              <input aria-label={t('Janazah place')} dir="auto" value={place} maxLength={MAX_NOTICE_LENGTH} onChange={(e) => setPlace(e.target.value)} className={inputCls} />
+              <input aria-label={t('Janazah place')} dir="auto" value={place} maxLength={MAX_NOTICE_LENGTH} onChange={(e) => form.set({ place: e.target.value })} className={inputCls} />
             </label>
           </>
         )}

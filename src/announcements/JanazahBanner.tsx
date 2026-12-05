@@ -9,15 +9,24 @@ function dayLabel(key: string, now: Date) {
   return formatDay(key)
 }
 
+const TURN_MS = 15_000
+
+/** The screen has room for two at once; more take turns. */
+function inTurn(notices: ScheduledNotice[], now: Date) {
+  if (notices.length <= 2) return notices
+  const first = Math.floor(now.getTime() / TURN_MS) % notices.length
+  return [notices[first], notices[(first + 1) % notices.length]]
+}
+
 /** Janazah (funeral prayer) notices, shown prominently until the prayer has passed. */
 export function JanazahBanner({ notices, now, isDark }: { notices: ScheduledNotice[]; now: Date; isDark: boolean }) {
   const d = isDark
   return (
     <>
-      {notices.map((notice) => (
+      {inTurn(notices, now).map((notice) => (
         <section
           key={notice.id}
-          data-full-row
+          data-full-row={notices.length === 1 || undefined}
           aria-label={t('Janazah prayer')}
           className={`w-full rounded-2xl border-2 px-[clamp(1rem,1.5vw,1.75rem)] py-[clamp(0.4rem,min(1.2vw,1.4vh),1.25rem)] ${d ? 'bg-[#132628] border-[#7ba8ac]/50' : 'bg-white border-[#5a8a8e]/50'}`}
         >

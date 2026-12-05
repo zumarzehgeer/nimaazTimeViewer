@@ -13,7 +13,8 @@ test('guest demo stays independent of Firebase, providers and existing browser d
   await expect(page.getByText('Demo Mosque', { exact: true })).toBeVisible()
   await page.getByLabel('Sample day').selectOption('friday')
   await expect(page.getByText("Jumu'ah", { exact: true }).filter({ visible: true })).toHaveCount(2)
-  await expect(page.getByText('Dhuhr', { exact: true }).filter({ visible: true })).toHaveCount(0)
+  // Listed as on a mosque screen; the countdown goes to Jumu'ah in its place.
+  await expect(page.getByText('Dhuhr', { exact: true }).filter({ visible: true })).toHaveCount(1)
   await page.getByLabel('Sample day').selectOption('overnight')
   await expect(page.getByText('Next Prayer · Tomorrow', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Settings', exact: true }).click()

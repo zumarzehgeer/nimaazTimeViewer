@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-for (const [width, height] of [[1366, 768], [1280, 720], [1024, 600], [960, 540]]) {
+for (const [width, height] of [[1366, 768], [1280, 720], [1024, 600], [960, 540], [800, 480]]) {
   test(`the prayer cards fit a ${width}x${height} screen and the buttons cover nothing`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes of mosque screens')
     await page.setViewportSize({ width, height })

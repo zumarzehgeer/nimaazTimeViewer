@@ -56,7 +56,7 @@ export function NoticesTab({ draft, setDraft, styles, announcementInput, setAnno
               <li key={i} className={`flex items-center gap-2 text-sm px-3 py-2 rounded-lg border ${rowBg} ${bodyText}`}>
                 <IconSpeakerphone size={13} className="text-[#11999e] flex-shrink-0" />
                 <span className="flex-1 truncate">{a}</span>
-                <button onClick={() => removeAnnouncement(i)} className={`hover:text-red-400 transition-colors flex-shrink-0 ${mutedText}`}>
+                <button onClick={() => removeAnnouncement(i)} aria-label={t('Remove announcement: {text}', { text: a })} className={`hover:text-red-400 transition-colors flex-shrink-0 ${mutedText}`}>
                   <IconX size={14} />
                 </button>
               </li>

@@ -4,6 +4,9 @@ import { SectionCard } from '../ui'
 import type { DraftProps } from './types'
 import { MAX_IQAMAH_OFFSET_MINUTES } from '../settings'
 import { NumberInput } from '../NumberInput'
+import { changesInEffect } from '../../prayer-times/prayers'
+import { wallClock } from '../../prayer-times/time'
+import { deviceTimeZone } from '../../prayer-times/calculate'
 
 /** Iqamah after each adhan, and the Friday congregations. */
 export function IqamahSections({ draft, setDraft, styles }: DraftProps) {
@@ -13,10 +16,18 @@ export function IqamahSections({ draft, setDraft, styles }: DraftProps) {
     setDraft((prev) => ({ ...prev, iqamahOffsets: { ...prev.iqamahOffsets, [key]: within } }))
   }
 
+  const today = wallClock(new Date(), draft.timeZone ?? deviceTimeZone())
+  const replaced = Object.keys(changesInEffect(draft.iqamahChanges, today)).map((key) => prayerLabel(key === 'Jumuah' ? "Jumu'ah" : key))
+
   return (
     <>
       <SectionCard title={t('Iqamah Offsets')} isDark={d}>
         <p className={`text-xs mb-3 -mt-1 ${mutedText}`}>{t('Minutes after Adhan for each prayer')}</p>
+        {replaced.length > 0 && (
+          <p className="mb-3 text-xs rounded-lg px-3 py-2 border border-amber-400/40 bg-amber-400/10 text-amber-600">
+            {t('A scheduled iqamah change is in effect for {prayers}. It replaces the usual iqamah until you remove it below.', { prayers: replaced.join(', ') })}
+          </p>
+        )}
         <div className="grid grid-cols-1 min-[430px]:grid-cols-2 gap-2">
           {(['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const).map((key) => (
             <label key={key} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 border ${rowBg}`}>

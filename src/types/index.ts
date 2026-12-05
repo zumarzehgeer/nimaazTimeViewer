@@ -146,14 +146,6 @@ export interface HadithSettings {
   pinnedHadith: PinnedHadith | null
 }
 
-/** @deprecated use settings.hadith.* instead */
-export interface DailyHadith {
-  number: string
-  english: string
-  arabic: string
-  chapter: string
-}
-
 /** How Asr is calculated: shadow equal to (standard) or twice (hanafi) an object's length. */
 export type AsrMethod = 'standard' | 'hanafi'
 
@@ -274,6 +266,8 @@ export interface MosqueSettings {
 export interface NextHijriHoliday {
   name: string
   daysUntil: number
+  /** Begins at Maghrib on that day. */
+  night?: boolean
 }
 
 export interface DayCache {

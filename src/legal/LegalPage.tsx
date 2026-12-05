@@ -138,7 +138,7 @@ function Privacy() {
       <Section title="Your rights">
         <ul className="list-disc pl-5 space-y-1">
           <li><strong>See</strong> your data: your settings are all shown in Settings. Ask for a summary of anything else.</li>
-          <li><strong>Correct or complete</strong> it: change it in Settings, or ask for help.</li>
+          <li><strong>Correct or complete</strong> it: change the display settings in Settings. To correct or remove the phone number or other details given at sign-up, ask us using the contact below.</li>
           <li><strong>Erase</strong> it, or <strong>withdraw consent</strong>: delete the account (below). The app cannot run an account without this data.</li>
           <li><strong>Nominate</strong> someone to use these rights for you if you die or become unable to: tell us using the contact below.</li>
           <li><strong>Complain</strong>: raise it with us first; we answer within 90 days at the latest. If you are not satisfied, you can complain to the Data Protection Board of India.</li>

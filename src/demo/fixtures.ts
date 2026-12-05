@@ -24,7 +24,7 @@ export function createDemoSettings(): MosqueSettings {
 }
 
 export const demoSchedule: PrayerTimesResult = {
-  timings: { Fajr: '05:30', Sunrise: '06:45', Dhuhr: '12:30', Asr: '15:30', Maghrib: '17:45', Isha: '19:15' },
+  timings: { Fajr: '05:30', Sunrise: '06:45', Dhuhr: '12:30', Asr: '15:30', Maghrib: '17:45', Isha: '19:15', Midnight: '00:05', Lastthird: '01:55' },
   hijri: { date: '01-01-1448', day: '1', weekday: { en: 'Sample', ar: '' }, month: { number: 1, en: 'Sample month', ar: '' }, year: '1448' },
   method: 'Synthetic example schedule',
 }

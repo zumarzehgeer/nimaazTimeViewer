@@ -55,6 +55,8 @@ export default function App() {
   // Countdowns count real time, also across a clock change.
   const until = (target: Date) => millisecondsUntil(target, instant, timeZone);
   const [showSettings, setShowSettings] = useState(false);
+  /** The account whose setup steps were asked for again on this device. */
+  const [setupAgain, setSetupAgain] = useState<string | null>(null);
   // Today on the mosque's clock; a new object only when the day changes.
   const dayKey = now.toDateString();
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,8 +81,11 @@ export default function App() {
     if (accountUid && settingsStatus === 'ready' && settings.location) rememberSettings(accountUid, settings);
   }, [accountUid, settingsStatus, settings, dayKey]);
 
+  const runningAgain = accountUid !== null && setupAgain === accountUid;
+  const inSetup = !settings.setupDone || runningAgain;
+
   // Never mid sign-in, during setup or while Settings is open.
-  useQuietReload(Boolean(accountUid) && !showSettings && settings.setupDone, instant, now, prayers);
+  useQuietReload(Boolean(accountUid) && !showSettings && !inSetup, instant, now, prayers);
 
   const { themeMode, setThemeMode, isDark } = useScreenTheme(now, prayers);
 
@@ -112,12 +117,15 @@ export default function App() {
   // Setup must not overwrite settings that have not loaded yet.
   if (settingsStatus === 'loading' || settingsStatus === 'error') return <SettingsStatusScreen status={settingsStatus} />;
   if (!settings.location) return <LocationSetupScreen onChange={(location) => { void chooseLocation(location, setSettings) }} />;
-  if (loading && !data) return <TimesLoadingScreen background={bgClass} dark={loadingScreenDark} />;
-  if (error && !data) return <TimesErrorScreen error={error} onRetry={retry} />;
+  // Only the display gives way while times are fetched: setup and Settings stay open, since a change
+  // made in them is often what started the fetch.
+  const waiting = loading && !data ? <TimesLoadingScreen background={bgClass} dark={loadingScreenDark} />
+    : error && !data ? <TimesErrorScreen error={error} onRetry={retry} onOpenSettings={() => setShowSettings(true)} />
+    : null;
 
   return (
     <>
-      <MosqueDisplay
+      {waiting ?? <MosqueDisplay
         now={now}
         prayers={prayers}
         nextPrayer={nextPrayer}
@@ -144,18 +152,18 @@ export default function App() {
         syncTotal={syncTotal}
         isDark={isDark}
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
-      />
-      {!settings.setupDone && (
-        <SetupWizard key={accountUid} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
+      />}
+      {inSetup && (
+        <SetupWizard key={accountUid} again={runningAgain} onDone={() => setSetupAgain(null)} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
       )}
-      {!showSettings && settings.setupDone && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
+      {!waiting && !showSettings && !inSetup && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
       <AccountNotices>
         {saveFailed && <SaveFailedPrompt onDismiss={dismissSaveError} />}
         {privacyNotice.due && <PrivacyNoticePrompt onAcknowledge={privacyNotice.acknowledge} />}
         {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
       </AccountNotices>
       {showSettings && (
-        <SettingsModal settings={settings} onSave={setSettings} onClose={() => setShowSettings(false)} onSignOut={() => { flushSettings(); forgetThisScreen(accountUid); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
+        <SettingsModal settings={settings} onSave={setSettings} onClose={() => setShowSettings(false)} onRunSetup={() => setSetupAgain(accountUid)} onSignOut={() => { flushSettings(); forgetThisScreen(accountUid); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
       )}
     </>
   );

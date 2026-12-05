@@ -72,7 +72,7 @@ export function TimesLoadingScreen({ background, dark }: { background: string; d
 }
 
 /** When no prayer times can be had at all. */
-export function TimesErrorScreen({ error, onRetry }: { error: string; onRetry: () => void }) {
+export function TimesErrorScreen({ error, onRetry, onOpenSettings }: { error: string; onRetry: () => void; onOpenSettings: () => void }) {
   return (
     <div className='min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center px-4'>
       <div className='text-center text-white max-w-md' role='alert'>
@@ -82,6 +82,10 @@ export function TimesErrorScreen({ error, onRetry }: { error: string; onRetry: (
         <p className='mt-1 text-xs text-gray-500'>{t('Details: {error}', { error })}</p>
         <button type='button' onClick={onRetry} className='mt-5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300'>
           {t('Try again now')}
+        </button>
+        {/* A wrong location or method can be changed back without a connection. */}
+        <button type='button' onClick={onOpenSettings} className='mt-5 ms-3 px-5 py-2.5 rounded-xl border border-white/30 text-sm font-semibold text-white hover:bg-white/10'>
+          {t('Settings')}
         </button>
       </div>
     </div>

@@ -128,7 +128,11 @@ html[lang='ur'] .script-hero {
 /* Time-limited panels under the clock. Side by side where there is room, so the hadith keeps some. */
 .highlights {
   display: grid;
-  flex-shrink: 0;
+  /* Never over the screen buttons, whatever is announced. */
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  align-content: start;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: clamp(0.4rem, min(1vw, 1.4vh), 1.25rem);
   margin-top: clamp(0.4rem, min(1.5vw, 1.6vh), 1.5rem);
