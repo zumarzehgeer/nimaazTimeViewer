@@ -110,7 +110,6 @@ export default function App() {
 
   const timeOfDay = getTimeOfDay(data?.timings ?? null, now);
   const bgClass = BACKGROUNDS[timeOfDay];
-  const loadingScreenDark = ['night', 'dawn', 'sunset', 'evening'].includes(timeOfDay);
 
   if (authLoading) return <StartingScreen />;
   if (!user || signupPending) return <AuthScreen onSignupPendingChange={setSignupPending} />;
@@ -119,7 +118,7 @@ export default function App() {
   if (!settings.location) return <LocationSetupScreen onChange={(location) => { void chooseLocation(location, setSettings) }} />;
   // Only the display gives way while times are fetched: setup and Settings stay open, since a change
   // made in them is often what started the fetch.
-  const waiting = loading && !data ? <TimesLoadingScreen background={bgClass} dark={loadingScreenDark} />
+  const waiting = loading && !data ? <TimesLoadingScreen background={bgClass} />
     : error && !data ? <TimesErrorScreen error={error} onRetry={retry} onOpenSettings={() => setShowSettings(true)} />
     : null;
 
@@ -134,13 +133,13 @@ export default function App() {
         hijri={hijri}
         highlights={(ramadan || eids.length > 0 || scheduled.janazah.length > 0) && (
           <>
-            <JanazahBanner notices={scheduled.janazah} now={now} isDark={isDark} />
-            {ramadan && <RamadanPanel ramadan={ramadan} now={now} isDark={isDark} until={until} />}
-            <EidBanner announcements={eids} now={now} isDark={isDark} />
+            <JanazahBanner notices={scheduled.janazah} now={now} />
+            {ramadan && <RamadanPanel ramadan={ramadan} now={now} until={until} />}
+            <EidBanner announcements={eids} now={now} />
           </>
         )}
         nextHoliday={holiday}
-        picture={picture && <PictureSlide picture={picture} isDark={isDark} />}
+        picture={picture && <PictureSlide picture={picture} />}
         hadith={hadith}
         hadithLoading={hadithLoading}
         hadithTransitioning={hadithTransitioning}
@@ -154,16 +153,16 @@ export default function App() {
         onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
       />}
       {inSetup && (
-        <SetupWizard key={accountUid} again={runningAgain} onDone={() => setSetupAgain(null)} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} />
+        <SetupWizard key={accountUid} again={runningAgain} onDone={() => setSetupAgain(null)} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} themeMode={themeMode} onThemeModeChange={setThemeMode} />
       )}
-      {!waiting && !showSettings && !inSetup && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} isDark={isDark} />}
+      {!waiting && !showSettings && !inSetup && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} />}
       <AccountNotices>
         {saveFailed && <SaveFailedPrompt onDismiss={dismissSaveError} />}
         {privacyNotice.due && <PrivacyNoticePrompt onAcknowledge={privacyNotice.acknowledge} />}
         {accountUid && verification && <VerifyEmailPrompt key={accountUid} uid={accountUid} verification={verification} />}
       </AccountNotices>
       {showSettings && (
-        <SettingsModal settings={settings} onSave={setSettings} onClose={() => setShowSettings(false)} onRunSetup={() => setSetupAgain(accountUid)} onSignOut={() => { flushSettings(); forgetThisScreen(accountUid); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} isDark={isDark} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
+        <SettingsModal settings={settings} onSave={setSettings} onClose={() => setShowSettings(false)} onRunSetup={() => setSetupAgain(accountUid)} onSignOut={() => { flushSettings(); forgetThisScreen(accountUid); signOut(); }} onDeleteAccount={(password) => { flushSettings(); return deleteAccount(password); }} themeMode={themeMode} onThemeModeChange={setThemeMode} verification={verification} accountUid={accountUid} />
       )}
     </>
   );

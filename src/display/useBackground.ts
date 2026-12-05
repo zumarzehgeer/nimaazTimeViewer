@@ -44,11 +44,11 @@ export function getTimeOfDay(timings: PrayerTimesData | null, now: Date): TimeOf
 }
 
 export const BACKGROUNDS: Record<TimeOfDay, string> = {
-  night:     'from-[#2a2a2a] via-[#3c3c3c] to-[#2a2a2a]',
-  dawn:      'from-[#3c3c3c] via-[#11999e] to-[#6decb9]',
-  morning:   'from-[#11999e] via-[#6decb9] to-[#f4f4f4]',
-  day:       'from-[#f4f4f4] via-[#e0faf4] to-[#f4f4f4]',
-  afternoon: 'from-[#f4f4f4] via-[#6decb9] to-[#11999e]',
-  sunset:    'from-[#11999e] via-[#3c3c3c] to-[#2a2a2a]',
-  evening:   'from-[#2a2a2a] via-[#11999e] to-[#3c3c3c]',
+  night:     'from-[#0f1c1e] via-[#1a3035] to-[#0f1c1e]',
+  dawn:      'from-[#1a3035] via-[#11999e] to-[#6decb9]',
+  morning:   'from-[#11999e] via-[#6decb9] to-[#f2f8f8]',
+  day:       'from-[#f2f8f8] via-[#e0faf4] to-[#f2f8f8]',
+  afternoon: 'from-[#f2f8f8] via-[#6decb9] to-[#11999e]',
+  sunset:    'from-[#11999e] via-[#1a3035] to-[#0f1c1e]',
+  evening:   'from-[#0f1c1e] via-[#11999e] to-[#1a3035]',
 }

@@ -30,7 +30,7 @@ export function AlertSettingsFields({ alerts, onChange, inlineInput, mutedText }
         {t("At each adhan the screen shows the prayer's name, then counts down to the iqamah, then asks people to silence their phones. A button puts it away until the next prayer.")}
       </p>
       <label className="flex items-center gap-2 text-xs font-semibold">
-        <input type="checkbox" checked={alerts.enabled} onChange={(e) => onChange({ ...alerts, enabled: e.target.checked })} className="h-4 w-4 accent-[#11999e]" />
+        <input type="checkbox" checked={alerts.enabled} onChange={(e) => onChange({ ...alerts, enabled: e.target.checked })} className="h-4 w-4" />
         {t('Show full-screen messages around each prayer')}
       </label>
       {alerts.enabled && (

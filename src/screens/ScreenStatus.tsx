@@ -48,7 +48,7 @@ export function ScreenStatus({ uid, inputCls, rowBg, mutedText }: Props) {
           type="checkbox"
           checked={mine !== null}
           onChange={(e) => (e.target.checked ? keep({ id: newId(), name: screenName(name) || t('Main screen') }) : forget())}
-          className="accent-[#11999e]"
+          className=""
         />
         {t('This device is a mosque screen')}
       </label>
@@ -68,13 +68,13 @@ export function ScreenStatus({ uid, inputCls, rowBg, mutedText }: Props) {
             const status = screenStatus(screen, now)
             return (
               <li key={screen.id} className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${rowBg}`}>
-                <span aria-hidden="true" className={`h-2 w-2 flex-shrink-0 rounded-full ${status.online ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                <span aria-hidden="true" className={`h-2 w-2 flex-shrink-0 rounded-full ${status.online ? 'bg-brand' : 'bg-warn'}`} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{screen.name}{screen.id === mine?.id ? ` ${t('(this device)')}` : ''}</span>
                   <span className={mutedText}>{status.text}</span>
                 </span>
                 {screen.id !== mine?.id && (
-                  <button type="button" aria-label={t('Remove screen {name}', { name: screen.name })} onClick={() => { removeScreen(uid, screen.id).catch(failed) }} className={`rounded p-1 ${mutedText} hover:text-red-500`}>
+                  <button type="button" aria-label={t('Remove screen {name}', { name: screen.name })} onClick={() => { removeScreen(uid, screen.id).catch(failed) }} className={`rounded p-1 ${mutedText} hover:text-danger-ink`}>
                     <IconX size={13} />
                   </button>
                 )}

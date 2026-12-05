@@ -17,6 +17,7 @@ import { mergeEdits } from './mergeEdits'
 import { useLocationChoice } from './useLocationChoice'
 import { NumberInput } from './NumberInput'
 import { iqamahWarnings } from './problems'
+import { settingsStyles } from './styles'
 
 const STEPS = ['Your mosque', "Check today's times", 'Iqamah and Jumu\'ah', 'This screen'] as const
 const IQAMAH_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
@@ -26,7 +27,6 @@ interface SetupWizardProps {
   settings: MosqueSettings
   /** Keeps what has been entered, so a reload does not lose it. */
   onSave: (settings: MosqueSettings) => void
-  isDark: boolean
   /** Run again from Settings: only this device shows it, so the account stays set up. */
   again?: boolean
   onDone?: () => void
@@ -35,7 +35,7 @@ interface SetupWizardProps {
 }
 
 /** The first run of a new account: the few things a display needs to be right, one step at a time. */
-export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode, onThemeModeChange, again = false, onDone }: SetupWizardProps) {
+export function SetupWizard({ accountUid, settings, onSave, themeMode, onThemeModeChange, again = false, onDone }: SetupWizardProps) {
   const [draft, setDraft] = useState(settings)
   const [start] = useState(settings)
   /** The form as it was last saved, so that a value changed back since then is saved too. */
@@ -52,14 +52,8 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus() }, [step])
 
-  const surface = d ? 'bg-[#132628] border-[#11999e]/15 text-[#f0ebe0]' : 'bg-[#FFF8F0] border-[#11999e]/10 text-[#3c3c3c]'
-  const rowBg = d ? 'bg-[#0d1e20] border-[#11999e]/15' : 'bg-white/70 border-[#11999e]/10'
-  const mutedText = d ? 'text-[#7ba8ac]' : 'text-[#3c3c3c]/60'
-  const field = `border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#11999e]/40 ${d ? 'border-[#11999e]/25 bg-[#0d1e20] text-[#f0ebe0]' : 'border-[#11999e]/20 bg-white text-[#3c3c3c]'}`
-  const inputCls = `w-full px-3 py-2 ${field}`
-  const inlineInput = `px-2 py-1 ${field}`
-  const subLabelCls = `text-xs font-semibold uppercase tracking-wide mb-1.5 block ${mutedText}`
-  const secondary = `rounded-xl border px-4 py-2.5 text-sm font-medium ${d ? 'border-[#11999e]/25 text-[#7ba8ac]' : 'border-[#3c3c3c]/15 text-[#3c3c3c]/70'}`
+  const { inputCls, inlineInput, subLabelCls, mutedText, rowBg } = settingsStyles
+  const secondary = 'btn btn-secondary'
 
   // Worked out on this device, so the preview needs no connection and follows every change at once.
   const timeZone = draft.timeZone ?? deviceTimeZone()
@@ -84,10 +78,10 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="setup-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4">
-      <div className={`settings-window flex h-full w-full max-w-[560px] flex-col overflow-hidden shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border ${surface}`}>
-        <div className="flex-shrink-0 bg-gradient-to-r from-[#11999e] to-[#0d7a7f] px-5 py-4 text-white">
-          <p className="text-xs font-semibold text-white/70">{t('Setup · step {number} of {total}', { number: step + 1, total: STEPS.length })}</p>
+    <div role="dialog" aria-modal="true" aria-labelledby="setup-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm sm:p-4">
+      <div className="settings-window window flex h-full w-full max-w-[560px] flex-col overflow-hidden sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border">
+        <div className="window-header">
+          <p className="text-xs font-semibold text-white">{t('Setup · step {number} of {total}', { number: step + 1, total: STEPS.length })}</p>
           <h2 id="setup-title" ref={heading} tabIndex={-1} className="text-lg font-bold outline-none">{t(STEPS[step])}</h2>
         </div>
 
@@ -107,7 +101,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
               </label>
               <div>
                 <span className={subLabelCls}>{t('Location')}</span>
-                <LocationPicker value={draft.location} onChange={locationChoice.choose} tone={d ? 'dark' : 'light'} />
+                <LocationPicker value={draft.location} onChange={locationChoice.choose} />
               </div>
               <TimeZoneSetting lookup={locationChoice.lookup} value={draft.timeZone} location={draft.location} onChange={(value) => { locationChoice.cancel(); setDraft((prev) => ({ ...prev, timeZone: value })) }} inputCls={inputCls} subLabelCls={subLabelCls} mutedText={mutedText} />
             </>
@@ -125,7 +119,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
               <ul className="flex flex-col gap-2" aria-label={t("Today's times")}>
                 {ADJUSTABLE_PRAYERS.map((key) => (
                   <li key={key} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${rowBg}`}>
-                    <span className="flex-1 text-sm font-semibold text-[#11999e]">{prayerLabel(key)}</span>
+                    <span className="flex-1 text-sm font-semibold text-accent-ink">{prayerLabel(key)}</span>
                     <span className="text-sm font-bold tabular-nums">{shown(find(key)?.time)}</span>
                     <NumberInput min={-MAX_ADJUSTMENT_MINUTES} max={MAX_ADJUSTMENT_MINUTES} aria-label={t('{prayer} adjustment (minutes)', { prayer: prayerLabel(key) })} value={draft.adjustments[key] ?? 0} onValue={(minutes) => setDraft((prev) => setAdjustment(prev, key, minutes))} className={`${inlineInput} w-16 text-right`} />
                     <span className={`text-xs ${mutedText}`}>{t('min')}</span>
@@ -141,7 +135,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
               <ul className="flex flex-col gap-2">
                 {IQAMAH_PRAYERS.map((key) => (
                   <li key={key} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${rowBg}`}>
-                    <span className="flex-1 text-sm font-semibold text-[#11999e]">{prayerLabel(key)}</span>
+                    <span className="flex-1 text-sm font-semibold text-accent-ink">{prayerLabel(key)}</span>
                     <span className="text-sm font-bold tabular-nums">{shown(find(key)?.iqamahTime)}</span>
                     <NumberInput min={0} max={MAX_IQAMAH_OFFSET_MINUTES} aria-label={t('{prayer} iqamah minutes', { prayer: prayerLabel(key) })} value={draft.iqamahOffsets[key]} onValue={(minutes) => setOffset(key, minutes)} className={`${inlineInput} w-16 text-right`} />
                     <span className={`text-xs ${mutedText}`}>{t('min')}</span>
@@ -159,7 +153,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
                 </label>
               </div>
               <ExtraJumuah jamaats={draft.extraJumuah} onChange={(extraJumuah) => setDraft((prev) => ({ ...prev, extraJumuah }))} inlineInput={inlineInput} rowBg={rowBg} mutedText={mutedText} />
-              {iqamahWarnings(draft).map((warning) => <p key={warning} role="alert" className="text-xs text-amber-600">{warning}</p>)}
+              {iqamahWarnings(draft).map((warning) => <p key={warning} role="alert" className="msg msg-warn px-3 py-2 text-xs">{warning}</p>)}
             </>
           )}
 
@@ -181,12 +175,12 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
           )}
         </div>
 
-        <div className={`flex flex-shrink-0 flex-wrap items-center gap-2 border-t px-4 py-3 ${d ? 'border-[#11999e]/15' : 'border-[#11999e]/10'}`}>
+        <div className="flex flex-shrink-0 flex-wrap items-center gap-2 border-t border-line bg-surface-sunk px-4 py-3">
           <button type="button" onClick={finish} className={`me-auto text-sm underline underline-offset-2 ${mutedText}`}>{t('Skip setup')}</button>
           {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className={secondary}>{t('Back')}</button>}
           {step < STEPS.length - 1
-            ? <button type="button" onClick={next} disabled={!draft.location || !named || finding} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{t('Continue')}</button>
-            : <button type="button" onClick={finish} disabled={finding} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white">{t('Finish setup')}</button>}
+            ? <button type="button" onClick={next} disabled={!draft.location || !named || finding} className="btn btn-primary">{t('Continue')}</button>
+            : <button type="button" onClick={finish} disabled={finding} className="btn btn-primary">{t('Finish setup')}</button>}
         </div>
       </div>
     </div>

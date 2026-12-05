@@ -551,4 +551,9 @@ export const ur: Record<string, string> = {
   "Hide password": "پاس ورڈ چھپائیں",
   "Remove announcement: {text}": "اعلان ہٹائیں: {text}",
   "A scheduled iqamah change is in effect for {prayers}. It replaces the usual iqamah until you remove it below.": "{prayers} کے لیے طے شدہ اقامت کی تبدیلی نافذ ہے۔ نیچے سے ہٹانے تک یہی معمول کی اقامت کی جگہ لے گی۔",
+  "New announcement": "نیا اعلان",
+  "Hide API key": "API کلید چھپائیں",
+  "Show API key": "API کلید دکھائیں",
+  "Collection": "مجموعہ",
+  "Hadith number": "حدیث نمبر",
 }

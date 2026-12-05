@@ -33,3 +33,16 @@ export function isNightTime(now: Date, fajr: string | undefined, maghrib: string
   // Far north in summer, Maghrib can fall after midnight.
   return end < start ? current >= end && current < start : current < start || current >= end
 }
+
+/** Every token colour follows this, in dialogs and pages outside the display too. */
+export function applyTheme(dark: boolean) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0f1c1e' : '#f2f8f8')
+}
+
+/** The theme before today's times are known: the chosen one, or in automatic mode the last shown. */
+export function startingTheme() {
+  const mode = readThemeMode()
+  if (mode !== 'auto') return mode === 'dark'
+  try { return localStorage.getItem(LAST_THEME_KEY) !== 'light' } catch { return true }
+}

@@ -23,12 +23,13 @@ interface GeneralTabProps extends DraftProps {
 
 /** The mosque, its practice and location, and choices for this screen. */
 export function GeneralTab({ draft, setDraft, styles, locationChoice, onRunSetup, themeMode, onThemeModeChange }: GeneralTabProps) {
-  const { d, inputCls, subLabelCls, mutedText } = styles
+  const { inputCls, subLabelCls, mutedText } = styles
   return (
     <>
-      <SectionCard title={t('Mosque Name')} isDark={d}>
+      <SectionCard title={t('Mosque Name')}>
         <input
           type="text"
+          aria-label={t('Mosque Name')}
           value={draft.mosqueName}
           onChange={(e) => setDraft((prev) => ({ ...prev, mosqueName: e.target.value }))}
           maxLength={200}
@@ -37,9 +38,9 @@ export function GeneralTab({ draft, setDraft, styles, locationChoice, onRunSetup
         />
       </SectionCard>
 
-      <SectionCard title={t('School of Practice')} isDark={d}>
+      <SectionCard title={t('School of Practice')}>
         {draft.school === null && (
-          <p className="mb-3 text-xs rounded-lg px-3 py-2 border border-amber-400/40 bg-amber-400/10 text-amber-600">
+          <p className="msg msg-warn mb-3 px-3 py-2 text-xs">
             {t("Choose your mosque's school. Until you do, Asr uses the Standard calculation.")}
           </p>
         )}
@@ -69,11 +70,10 @@ export function GeneralTab({ draft, setDraft, styles, locationChoice, onRunSetup
         </p>
       </SectionCard>
 
-      <SectionCard title={t('Location')} isDark={d}>
+      <SectionCard title={t('Location')}>
         <LocationPicker
           value={draft.location}
           onChange={locationChoice.choose}
-          tone={d ? 'dark' : 'light'}
         />
         <div className="mt-4">
           <TimeZoneSetting
@@ -88,7 +88,7 @@ export function GeneralTab({ draft, setDraft, styles, locationChoice, onRunSetup
         </div>
       </SectionCard>
 
-      <SectionCard title={t('Hijri Date')} isDark={d}>
+      <SectionCard title={t('Hijri Date')}>
         <label htmlFor="settings-hijri-offset" className={subLabelCls}>{t('Adjust the date')}</label>
         <select
           id="settings-hijri-offset"
@@ -111,7 +111,7 @@ export function GeneralTab({ draft, setDraft, styles, locationChoice, onRunSetup
         </p>
       </SectionCard>
 
-      <SectionCard title={t('Calculation Method')} isDark={d}>
+      <SectionCard title={t('Calculation Method')}>
         <label htmlFor="settings-method" className="sr-only">{t('Calculation method')}</label>
         <select
           id="settings-method"
@@ -135,7 +135,7 @@ export function GeneralTab({ draft, setDraft, styles, locationChoice, onRunSetup
                 value={value}
                 checked={draft.calculationSource === value}
                 onChange={() => setDraft((prev) => ({ ...prev, calculationSource: value }))}
-                className="mt-0.5 accent-[#11999e]"
+                className="mt-0.5"
               />
               <span className="text-sm">
                 {label}
@@ -147,7 +147,7 @@ export function GeneralTab({ draft, setDraft, styles, locationChoice, onRunSetup
         <CalculationCompare inputs={calculationInputs(draft)} timeZone={draft.timeZone} mutedText={mutedText} />
       </SectionCard>
 
-      <SectionCard title={t('Language on This Screen')} isDark={d}>
+      <SectionCard title={t('Language on This Screen')}>
         <label className="flex flex-col">
           <span className={`text-xs -mt-1 mb-2 ${mutedText}`}>{t('Changing the language reloads the screen, so save other changes first. Urdu is a draft still being checked.')}</span>
           <select
@@ -161,15 +161,15 @@ export function GeneralTab({ draft, setDraft, styles, locationChoice, onRunSetup
         </label>
       </SectionCard>
 
-      <SectionCard title={t('Setup')} isDark={d}>
+      <SectionCard title={t('Setup')}>
         <p className={`text-xs -mt-1 mb-2 ${mutedText}`}>{t('Goes through the mosque, the times and the screen again, one step at a time. Changes made here are saved first.')}</p>
-        <button type="button" onClick={onRunSetup} disabled={locationChoice.lookup === 'finding'} className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10">
+        <button type="button" onClick={onRunSetup} disabled={locationChoice.lookup === 'finding'} className="btn btn-sm btn-secondary">
           {t('Run setup again')}
         </button>
       </SectionCard>
 
       {themeMode && onThemeModeChange && (
-        <SectionCard title={t('Theme on This Screen')} isDark={d}>
+        <SectionCard title={t('Theme on This Screen')}>
           <label className="flex flex-col">
             <span className={`text-xs -mt-1 mb-2 ${mutedText}`}>{t('Applies now, on this screen only. The sun and moon button switches to always light or always dark.')}</span>
             <select

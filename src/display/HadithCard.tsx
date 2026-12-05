@@ -1,6 +1,9 @@
 import { useRef, useEffect } from 'react'
 import type { DisplayHadith } from '../types'
 import { isRtl, ltr, t } from '../i18n'
+import { useReducedMotion } from '../shared/useReducedMotion'
+
+const STEP_MS = 8_000
 
 /** Where the scrolling had got to: a picture takes the card's place for a while, then it returns. */
 let reached = { hadith: '', at: 0 }
@@ -10,14 +13,13 @@ interface HadithCardProps {
   loading: boolean
   isTransitioning: boolean
   showArabic: boolean
-  isDark: boolean
 }
 
-export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDark }: HadithCardProps) {
+export function HadithCard({ hadith, loading, isTransitioning, showArabic }: HadithCardProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const rafRef = useRef<number | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const d = isDark
+  const still = useReducedMotion()
 
   useEffect(() => {
     const el = containerRef.current
@@ -29,6 +31,16 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
     const clearLoop = () => {
       if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = null }
       if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+    }
+
+    // Without movement, a long hadith turns its pages instead of gliding.
+    if (still) {
+      el.scrollTop = 0
+      const pages = setInterval(() => {
+        const end = el.scrollHeight - el.clientHeight
+        el.scrollTop = el.scrollTop >= end - 1 ? 0 : el.scrollTop + el.clientHeight * 0.8
+      }, STEP_MS)
+      return () => clearInterval(pages)
     }
 
     const id = `${hadith?.source}#${hadith?.number}`
@@ -90,16 +102,16 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
       clearLoop()
       ro.disconnect()
     }
-  }, [hadith])
+  }, [hadith, still])
 
   if (loading && !hadith) {
     return (
-      <div className={`rounded-xl px-[clamp(0.75rem,1.5vw,1.5rem)] py-[clamp(0.5rem,1vw,1rem)] border animate-pulse transition-colors ${d ? 'bg-[#132628] border-[#11999e]/20' : 'bg-white border-[#11999e]/20'}`}>
-        <div className={`h-3 rounded w-1/3 mb-3 ${d ? 'bg-[#11999e]/10' : 'bg-[#11999e]/8'}`} />
-        <div className={`h-3 rounded w-3/4 mb-2 ml-auto ${d ? 'bg-[#f0ebe0]/5' : 'bg-[#1a3035]/5'}`} />
-        <div className={`h-3 rounded w-full mb-1 ${d ? 'bg-[#f0ebe0]/5' : 'bg-[#1a3035]/5'}`} />
-        <div className={`h-3 rounded w-5/6 mb-1 ${d ? 'bg-[#f0ebe0]/5' : 'bg-[#1a3035]/5'}`} />
-        <div className={`h-3 rounded w-4/6 ${d ? 'bg-[#f0ebe0]/5' : 'bg-[#1a3035]/5'}`} />
+      <div className="card animate-pulse px-[clamp(0.75rem,1.5vw,1.5rem)] py-[clamp(0.5rem,1vw,1rem)]">
+        <div className="h-3 rounded w-1/3 mb-3 bg-tint" />
+        <div className="h-3 rounded w-3/4 mb-2 ml-auto bg-tint" />
+        <div className="h-3 rounded w-full mb-1 bg-tint" />
+        <div className="h-3 rounded w-5/6 mb-1 bg-tint" />
+        <div className="h-3 rounded w-4/6 bg-tint" />
       </div>
     )
   }
@@ -108,15 +120,15 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
 
   return (
     <div
-      className={`rounded-xl px-[clamp(0.75rem,1.5vw,1.5rem)] py-[clamp(0.5rem,1vw,1rem)] border transition-opacity duration-300 max-h-full min-h-0 flex flex-col ${
+      className={`card px-[clamp(0.75rem,1.5vw,1.5rem)] py-[clamp(0.5rem,1vw,1rem)] transition-opacity duration-300 max-h-full min-h-0 flex flex-col ${
         isTransitioning ? 'opacity-0' : 'opacity-100'
-      } ${d ? 'bg-[#132628] border-[#11999e]/20' : 'bg-white border-[#11999e]/20'}`}
+      }`}
     >
       <div className='flex-shrink-0 mb-2'>
-        <p className='text-[clamp(0.65rem,0.85vw,0.95rem)] text-[#11999e] font-semibold uppercase tracking-widest'>
+        <p className='text-screen-small text-accent-ink font-semibold uppercase tracking-widest'>
           {t('Hadith')}
         </p>
-        <p className={`text-[clamp(0.7rem,0.85vw,0.95rem)] font-medium transition-colors ${d ? 'text-[#e8c97e]' : 'text-[#9b6f1a]'}`}>
+        <p className='text-screen-small font-medium text-heritage'>
           <bdi dir='ltr'>{hadith.source} · #{hadith.number}</bdi>
           {hadith.chapter && <> · <bdi dir={isRtl ? 'rtl' : 'ltr'}>{t('Book of {chapter}', { chapter: ltr(hadith.chapter) })}</bdi></>}
         </p>
@@ -125,7 +137,7 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
       <div ref={containerRef} className='flex-1 min-h-0 overflow-y-scroll' style={{ scrollbarWidth: 'none' }}>
         {showArabic && hadith.arabic && (
           <p
-            className={`text-right text-[clamp(0.9rem,1.1vw,1.3rem)] leading-relaxed mb-2 transition-colors ${d ? 'text-[#f0ebe0]/65' : 'text-[#1a3035]/75'}`}
+            className='text-right text-screen-heading leading-loose mb-2 text-ink'
             dir='rtl'
             lang='ar'
             style={{ fontFamily: "'Noto Naskh Arabic', 'Traditional Arabic', serif" }}
@@ -133,7 +145,7 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
             {hadith.arabic}
           </p>
         )}
-        <p dir='ltr' lang='en' className={`text-[clamp(0.8rem,1vw,1.15rem)] leading-relaxed text-justify transition-colors ${d ? 'text-[#f0ebe0]/80' : 'text-[#1a3035]/80'}`}>
+        <p dir='ltr' lang='en' className='text-screen-body leading-relaxed text-justify text-ink'>
           {hadith.english}
         </p>
       </div>

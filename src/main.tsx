@@ -7,6 +7,7 @@ import { ErrorBoundary } from './shared/ErrorBoundary'
 import { applyDocumentLanguage, t } from './i18n'
 import { watchForErrors } from './shared/errorReporting'
 import { markUpdateReady, UPDATE_CHECK_MS, watchForNewVersion } from './shared/updates'
+import { applyTheme, startingTheme } from './display/theme'
 
 // Choose before importing the account application: demo mode never initializes Firebase.
 const { isDemo, rewrite } = demoAddress(new URL(window.location.href))
@@ -35,11 +36,13 @@ if (import.meta.env.PROD && !isDemo && !legalPage && 'serviceWorker' in navigato
 }
 
 applyDocumentLanguage()
+// The guest demo always opens dark; every other page opens in this screen's theme.
+applyTheme(isDemo || startingTheme())
 watchForErrors()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <Suspense fallback={<p className="p-6" role="status">{t('Loading Nimaaz…')}</p>}>
+      <Suspense fallback={<p className="page p-6" role="status">{t('Loading Nimaaz…')}</p>}>
         {legalPage ? <LegalPage page={legalPage} /> : <App />}
         {/* The demo runs on a sample clock, so only the real display checks the device's. */}
         {!legalPage && !isDemo && <ClockWarning />}

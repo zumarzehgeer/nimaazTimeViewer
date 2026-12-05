@@ -69,16 +69,16 @@ export function IqamahSchedule({ changes, onChange, today, inputCls, inlineInput
             const status = change.from > todayKey ? 'Upcoming' : inEffect.has(change.id) ? 'In effect' : 'Replaced'
             return (
               <li key={change.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 border text-xs ${rowBg} ${status === 'Replaced' ? 'opacity-50' : ''}`}>
-                <span className="font-semibold text-[#11999e] w-16 flex-shrink-0">{label(change.prayer)}</span>
+                <span className="font-semibold text-accent-ink w-16 flex-shrink-0">{label(change.prayer)}</span>
                 <span className="flex-1">
                   {formatValue(change)} <span className={mutedText}>{t('from {date}', { date: formatDay(change.from) })}</span>
                 </span>
-                <span className={`font-semibold ${status === 'In effect' ? 'text-emerald-600' : mutedText}`}>{t(status)}</span>
+                <span className={`font-semibold ${status === 'In effect' ? 'text-success' : mutedText}`}>{t(status)}</span>
                 <button
                   type="button"
                   onClick={() => onChange(changes.filter((c) => c.id !== change.id))}
                   aria-label={t('Remove {prayer} change from {date}', { prayer: label(change.prayer), date: formatDay(change.from) })}
-                  className={`p-1 rounded ${mutedText} hover:text-red-500`}
+                  className={`p-1 rounded ${mutedText} hover:text-danger-ink`}
                 >
                   <IconX size={13} />
                 </button>
@@ -113,11 +113,11 @@ export function IqamahSchedule({ changes, onChange, today, inputCls, inlineInput
             : <input type="number" min={0} max={MAX_IQAMAH_OFFSET_MINUTES} value={offset} onChange={(e) => form.set({ offset: e.target.value })} className={`${inlineInput} py-2`} aria-label={t('Minutes after adhan')} />}
         </label>
       </div>
-      {error && <p role="alert" className="mt-2 text-xs text-red-500">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-danger-ink">{error}</p>}
       <button
         type="button"
         onClick={add}
-        className="mt-3 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10"
+        className="mt-3 btn btn-sm btn-secondary"
       >
         {t('Schedule change')}
       </button>

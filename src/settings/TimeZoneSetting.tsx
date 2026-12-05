@@ -60,7 +60,7 @@ export function TimeZoneSetting({ lookup, value, location, onChange, inputCls, s
           type="button"
           onClick={detect}
           disabled={!location || busy}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10 disabled:opacity-50"
+          className="btn btn-sm btn-secondary disabled:opacity-50"
         >
           {busy ? t('Looking up…') : t('Use the location’s time zone')}
         </button>

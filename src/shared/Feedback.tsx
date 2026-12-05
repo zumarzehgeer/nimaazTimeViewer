@@ -4,7 +4,7 @@ import { Dialog } from './Dialog'
 import { t } from '../i18n'
 import { tRich } from '../i18n/rich'
 
-const action = 'mt-2 block w-full rounded-xl border border-slate-300 py-2.5 text-center text-sm font-semibold text-slate-900 hover:bg-slate-50'
+const action = 'btn btn-secondary mt-2 w-full'
 
 /**
  * Sending feedback: by email where the build has a contact address, since that needs no account;
@@ -25,7 +25,7 @@ export function Feedback({ label, className }: { label: string; className?: stri
             })}
           </p>
           <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Nimaaz Time Viewer feedback')}`} className={action}>{t('Open an email')}</a>
-          <p className="mt-4 text-xs text-slate-500">{t('Or post it on GitHub, where it is public and needs a GitHub account.')}</p>
+          <p className="mt-4 text-xs text-muted">{t('Or post it on GitHub, where it is public and needs a GitHub account.')}</p>
           <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className={action}>{t('Open GitHub')}</a>
         </Dialog>
       )}
