@@ -10,7 +10,7 @@ interface CountdownProps {
 
 export function Countdown({ nextPrayer, countdown, isTomorrow, isDark }: CountdownProps) {
   const d = isDark;
-  const card = `rounded-[clamp(0.75rem,1vw,1.5rem)] px-[clamp(1.5rem,2vw,3rem)] py-[clamp(0.75rem,1.5vw,1.5rem)] text-center border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/20' : 'bg-white border-[#11999e]/20'}`;
+  const card = `rounded-[clamp(0.75rem,1vw,1.5rem)] px-[clamp(1.5rem,2vw,3rem)] py-[clamp(0.35rem,min(1.5vw,1.8vh),1.5rem)] text-center border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/20' : 'bg-white border-[#11999e]/20'}`;
 
   if (!nextPrayer) {
     return (
@@ -34,7 +34,7 @@ export function Countdown({ nextPrayer, countdown, isTomorrow, isDark }: Countdo
         {prayerLabel(nextPrayer.name)}
       </p>
       <p
-        className={`text-[clamp(1rem,2vw,3rem)] font-bold tracking-tight leading-tight mt-1 tabular-nums transition-colors ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}
+        className={`text-[clamp(1rem,min(2vw,5vh),3rem)] font-bold tracking-tight leading-tight tabular-nums transition-colors ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}
         style={{ fontFamily: "'Nunito Sans', sans-serif" }}
       >
         {countdown}

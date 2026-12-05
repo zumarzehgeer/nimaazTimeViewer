@@ -536,4 +536,10 @@ export const ur: Record<string, string> = {
   "The payment happens in your UPI app. This app never sees your payment details.": "ادائیگی آپ کی UPI ایپ میں ہوتی ہے۔ یہ ایپ آپ کی ادائیگی کی تفصیلات کبھی نہیں دیکھتی۔",
   "Close": "بند کریں",
   "Unknown location": "نامعلوم مقام",
+  "Discard the changes you have not saved?": "محفوظ نہ کی گئی تبدیلیاں رد کر دیں؟",
+  "Keep editing": "ترمیم جاری رکھیں",
+  "Discard changes": "تبدیلیاں رد کریں",
+  "Correct it, or choose Save anyway.": "اسے درست کریں، یا «پھر بھی محفوظ کریں» منتخب کریں۔",
+  "Save anyway": "پھر بھی محفوظ کریں",
+  "{prayer} iqamah ({iqamah}) is before its adhan ({adhan}), or more than 3 hours after it.": "{prayer} کی اقامت ({iqamah}) اس کی اذان ({adhan}) سے پہلے ہے، یا اس کے 3 گھنٹے سے زیادہ بعد ہے۔",
 }

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { format } from 'date-fns'
 import { readMonth, writeMonth } from '../cloud/monthStore'
 import { fetchMonthCalendar } from './aladhan'
-import { estimateFromPreviousYear, matchesInputs, startingAt, storedDays } from './monthCache'
+import { estimateFromPreviousYear, matchesInputs, sameZone, startingAt, storedDays } from './monthCache'
 import type { CalculationInputs, DayCache, MonthCache } from '../types'
 import type { PrayerTimesResult } from './aladhan'
 
@@ -23,7 +23,7 @@ export function usePrayerCache(
   uid: string | null,
   inputs: CalculationInputs | null,
 ): UsePrayerCacheReturn {
-  const inputsKey = `${uid}|${inputs?.lat}|${inputs?.lng}|${inputs?.methodId}|${inputs?.asrMethod}`
+  const inputsKey = `${uid}|${inputs?.lat}|${inputs?.lng}|${inputs?.methodId}|${inputs?.asrMethod}|${inputs?.timeZone}`
   const [cache, setCache] = useState<{ key: string; days: Record<string, DayCache> }>({ key: '', days: {} })
   const [syncing, setSyncing] = useState(false)
   const [syncProgress, setSyncProgress] = useState(0)
@@ -45,6 +45,7 @@ export function usePrayerCache(
 
     let aborted = false
     const { lat, lng, methodId, asrMethod } = inputs
+    const request = inputs
     const now = new Date()
     const currentYear = now.getFullYear()
     const currentMonth = now.getMonth() + 1
@@ -75,10 +76,10 @@ export function usePrayerCache(
         const stored = storedMonths[i]
         const usable = stored && matchesInputs(stored, inputs!) ? stored : null
 
-        if (!usable || Date.now() - usable.fetchedAt >= CACHE_TTL_MS) {
+        if (!usable || !sameZone(usable, inputs!) || Date.now() - usable.fetchedAt >= CACHE_TTL_MS) {
           setSyncing(true)
           try {
-            const days = await fetchMonthCalendar(year, month, { lat, lng, methodId, asrMethod })
+            const days = await fetchMonthCalendar(year, month, request)
             if (aborted) return
             const fetched: MonthCache = { days, fetchedAt: Date.now(), lat, lng, methodId, asrMethod }
             writeMonth(uid!, key, fetched)

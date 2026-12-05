@@ -51,7 +51,7 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
       className={`
         flex items-center gap-[clamp(0.5rem,1vw,1.5rem)]
         rounded-[clamp(0.75rem,1vw,1.5rem)]
-        px-[clamp(0.75rem,1.5vw,2rem)] py-[clamp(0.35rem,0.6vw,0.9rem)]
+        px-[clamp(0.75rem,1.5vw,2rem)] py-[clamp(0.15rem,min(0.6vw,0.8vh),0.9rem)]
         border transition-all
         ${isNext ? cardNext : cardBase}
       `}
@@ -89,7 +89,7 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
       {/* Adhan time */}
       <div className='flex-1 text-center'>
         {!NO_ADHAN_KEYS.has(prayer.key) && (
-          <p className={`script-label text-[clamp(9px,0.6vw,0.7rem)] uppercase tracking-wider ${
+          <p className={`script-label text-[clamp(9px,0.6vw,0.7rem)] leading-tight uppercase tracking-wider ${
             isNext
               ? (d ? 'text-[#7ba8ac]' : 'text-white/70')
               : (d ? 'text-[#7ba8ac]' : 'text-[#5a8a8e]')
@@ -98,7 +98,7 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
           </p>
         )}
         <p
-          className={`text-[clamp(1rem,1.8vw,2rem)] font-bold tabular-nums ${
+          className={`text-[clamp(1rem,min(1.8vw,3.4vh),2rem)] leading-tight font-bold tabular-nums ${
             isNext
               ? (d ? 'text-[#f0ebe0]' : 'text-white')
               : (d ? 'text-[#f0ebe0]/80' : 'text-[#1a3035]/80')
@@ -113,7 +113,7 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
       <div className='flex-1 text-center'>
         {prayer.iqamahTime ? (
           <>
-            <p className={`script-label text-[clamp(9px,0.6vw,0.7rem)] uppercase tracking-wider ${
+            <p className={`script-label text-[clamp(9px,0.6vw,0.7rem)] leading-tight uppercase tracking-wider ${
               isNext
                 ? (d ? 'text-[#7ba8ac]' : 'text-white/70')
                 : (d ? 'text-[#7ba8ac]' : 'text-[#5a8a8e]')
@@ -121,7 +121,7 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
               {t('Iqamah')}
             </p>
             <p
-              className={`text-[clamp(1rem,1.8vw,2rem)] font-semibold tabular-nums ${
+              className={`text-[clamp(1rem,min(1.8vw,3.4vh),2rem)] leading-tight font-semibold tabular-nums ${
                 isNext
                   ? (d ? 'text-[#6decb9]' : 'text-white')
                   : (d ? 'text-[#6decb9]' : 'text-[#0a7a6e]')
@@ -133,8 +133,8 @@ export function PrayerColumn({ prayer, isNext, isDark }: PrayerColumnProps) {
           </>
         ) : (
           <div className='invisible'>
-            <p className='text-[clamp(9px,0.6vw,0.7rem)]'>{t('Iqamah')}</p>
-            <p className='text-[clamp(1rem,1.8vw,2rem)]'>{t('00:00 AM')}</p>
+            <p className='text-[clamp(9px,0.6vw,0.7rem)] leading-tight'>{t('Iqamah')}</p>
+            <p className='text-[clamp(1rem,min(1.8vw,3.4vh),2rem)] leading-tight'>{t('00:00 AM')}</p>
           </div>
         )}
       </div>

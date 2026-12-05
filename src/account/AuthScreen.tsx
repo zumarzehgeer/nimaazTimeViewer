@@ -107,14 +107,6 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
     e.preventDefault()
     setError(null)
 
-    if (!email.trim()) {
-      setError(getErrorMessage('auth/missing-email'))
-      return
-    }
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(t('Use a password of at least {count} characters.', { count: MIN_PASSWORD_LENGTH }))
-      return
-    }
     if (!mosqueName.trim()) {
       setError(t('Please enter your mosque name.'))
       return
@@ -125,6 +117,14 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
     }
     if (!location) {
       setError(t('Please select your mosque location.'))
+      return
+    }
+    if (!email.trim()) {
+      setError(getErrorMessage('auth/missing-email'))
+      return
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(t('Use a password of at least {count} characters.', { count: MIN_PASSWORD_LENGTH }))
       return
     }
     if (!consent) {

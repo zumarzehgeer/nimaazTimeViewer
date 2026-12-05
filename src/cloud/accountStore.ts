@@ -1,6 +1,6 @@
 import { clearIndexedDbPersistence, collection, deleteDoc, deleteField, doc, FieldPath, getDoc, getDocsFromServer, onSnapshot, setDoc, writeBatch, serverTimestamp, terminate, updateDoc, waitForPendingWrites } from 'firebase/firestore'
 import { auth, db } from './firebase'
-import { keepWatching } from './keepWatching'
+import { keepWatching, stopWatching } from './keepWatching'
 import { settingsChanges } from '../settings/changes'
 import type { MosqueSettings, UserProfile } from '../types'
 import { upgradeSettings, withoutUndefined } from '../settings/settings'
@@ -56,6 +56,7 @@ export function sendQueuedChanges() {
 /** Removes the browser's offline copy of cloud documents. The page must be reloaded afterwards. */
 export async function dropOfflineCopy() {
   try {
+    stopWatching()
     await terminate(db)
     await clearIndexedDbPersistence(db)
   } catch (err) {

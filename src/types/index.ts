@@ -169,6 +169,8 @@ export interface CalculationInputs {
   lng: number
   methodId: number | null
   asrMethod: AsrMethod
+  /** A chosen time zone for the times; without one, AlAdhan uses the place's own. */
+  timeZone?: string
 }
 
 /** Calculated times a mosque can move by whole minutes to match its printed timetable. */
@@ -279,6 +281,8 @@ export interface DayCache {
   timings: PrayerTimesData
   hijri: HijriDate | null // unknown for times estimated from a previous year
   method: string
+  /** The chosen time zone these times were asked for in, if one was. */
+  timeZone?: string
 }
 
 export interface MonthCache {

@@ -21,6 +21,15 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Fixed after testing the running app, 5 December 2026
+- On 1366x768, 1280x720 and 1024x600 screens the top and bottom prayer cards were cut off, and on TVs reporting 960x540 most prayers were off the screen.
+- Ramadan, Eid and janazah panels now sit side by side where there is room; where there is still too little for the hadith, it is left out. The screen buttons no longer cover anything.
+- **Jumu'ah is shown on Fridays only.**
+- Settings asks before discarding unsaved edits, closes with Escape, refuses an empty mosque name, and questions a typed iqamah that is before its adhan.
+- Online times follow a chosen mosque time zone, as calculated times already did.
+- Arabic hadith text is easier to read, and the blessing symbol no longer overlaps lines on an Urdu screen.
+- Signing out no longer logs errors, and sign-up asks for missing fields in the order they appear.
+
 ### Fixed after the review of the whole codebase, 4 December 2026
 - **Typing a negative minute adjustment saved it as positive.** If you typed one before this release, check it under Settings → Prayers.
 - In setup, a value changed and then changed back kept the changed value.

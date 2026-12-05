@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { MosqueSettings } from '../types'
 import { calculationInputs } from '../settings/settings'
 import { calculateDay } from './calculate'
-import { buildPrayerList, filterCongregational } from './prayers'
+import { buildPrayerList, filterCongregational, listedOn } from './prayers'
 import { usePrayerCache } from './usePrayerCache'
 import { usePrayerTimes } from './usePrayerTimes'
 
@@ -41,12 +41,12 @@ export function usePrayerSchedule(accountUid: string | null, settings: MosqueSet
   const data = deviceDays?.today ?? cachedData ?? apiData;
   const tomorrowData = deviceDays?.tomorrow ?? cachedTomorrow ?? apiTomorrowData;
 
-  const prayers = data ? buildPrayerList(data, settings, date) : [];
   const isFriday = date.getDay() === 5;
+  const prayers = data ? listedOn(buildPrayerList(data, settings, date), isFriday) : [];
   const congregationalPrayers = filterCongregational(prayers, isFriday);
 
   const tomorrowIsFriday = tomorrow.getDay() === 5;
-  const tomorrowPrayers = tomorrowData ? buildPrayerList(tomorrowData, settings, tomorrow) : [];
+  const tomorrowPrayers = tomorrowData ? listedOn(buildPrayerList(tomorrowData, settings, tomorrow), tomorrowIsFriday) : [];
   const tomorrowCongregationalPrayers = filterCongregational(tomorrowPrayers, tomorrowIsFriday);
 
   return {
