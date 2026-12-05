@@ -61,7 +61,7 @@ export function PictureManager({ uid, inputCls, rowBg, mutedText, subLabelCls }:
                 {p.caption || t('No caption')}
                 <span className={`block ${mutedText}`}>{p.until ? t('Until {date}', { date: formatDay(p.until) }) : t('Until removed')}</span>
               </span>
-              <button type="button" aria-label={t('Remove picture: {caption}', { caption: p.caption || t('No caption') })} onClick={() => removePicture(uid, p.id, () => setError(t('The picture could not be removed.')))} className="font-semibold text-red-500">
+              <button type="button" aria-label={t('Remove picture: {caption}', { caption: p.caption || t('No caption') })} onClick={() => removePicture(uid, p.id, () => setError(t('The picture could not be removed.')))} className="font-semibold text-danger-ink">
                 {t('Remove')}
               </button>
             </li>
@@ -91,7 +91,7 @@ export function PictureManager({ uid, inputCls, rowBg, mutedText, subLabelCls }:
           </label>
         </div>
       ) : <p className={`text-xs ${mutedText}`}>{t('Remove a picture to add another.')}</p>}
-      {error && <p role="alert" className="mt-2 text-xs text-red-500">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-danger-ink">{error}</p>}
     </>
   )
 }

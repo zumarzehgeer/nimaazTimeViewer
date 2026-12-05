@@ -14,7 +14,7 @@ interface SettingsBackupProps {
 }
 
 const LOADED = t('Loaded into Settings. Press Save Settings to apply it, or Cancel to keep the current settings.')
-const action = 'font-semibold text-[#11999e] underline underline-offset-2'
+const action = 'link font-semibold'
 
 /** Settings → Account: download or restore settings, and the daily copies kept on this screen. */
 export function SettingsBackup({ uid, settings, onRestore, mutedText, rowBg }: SettingsBackupProps) {
@@ -48,7 +48,7 @@ export function SettingsBackup({ uid, settings, onRestore, mutedText, rowBg }: S
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <button type="button" onClick={download} className={action}>{t('Download backup')}</button>
-        <label className={`${action} cursor-pointer focus-within:ring-2 focus-within:ring-[#11999e]`}>
+        <label className={`${action} cursor-pointer focus-within:outline focus-within:outline-[3px] focus-within:outline-focus`}>
           {t('Restore from file')}
           <input
             type="file"
@@ -63,7 +63,7 @@ export function SettingsBackup({ uid, settings, onRestore, mutedText, rowBg }: S
           />
         </label>
       </div>
-      {message && <p role={message.error ? 'alert' : 'status'} className={`mt-2 ${message.error ? 'text-red-500' : mutedText}`}>{message.text}</p>}
+      {message && <p role={message.error ? 'alert' : 'status'} className={`mt-2 ${message.error ? 'text-danger-ink' : mutedText}`}>{message.text}</p>}
       {snapshots.length > 0 && (
         <>
           <p className={`mt-4 mb-2 ${mutedText}`}>{t('Daily copies on this screen, removed when you sign out:')}</p>

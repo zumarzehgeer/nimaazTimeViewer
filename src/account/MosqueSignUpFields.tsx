@@ -17,7 +17,7 @@ export function MosqueSignUpFields({ mosqueName, onMosqueName, school, onSchool,
   return (
     <>
       <div className="mb-4">
-        <label htmlFor="signup-mosque" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+        <label htmlFor="signup-mosque" className="field-label">
           {t('Mosque Name')}
         </label>
         <input
@@ -28,28 +28,28 @@ export function MosqueSignUpFields({ mosqueName, onMosqueName, school, onSchool,
           maxLength={200}
           placeholder={t('e.g. Masjid Al-Nur')}
           required
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="field px-4 py-2.5"
         />
       </div>
 
       <div className="mb-4">
-        <label htmlFor="signup-school" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+        <label htmlFor="signup-school" className="field-label">
           {t('School of practice')}
         </label>
         <select
           id="signup-school"
           value={school}
           onChange={(e) => onSchool(e.target.value as SchoolPreset | '')}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="field px-4 py-2.5"
         >
           <option value="">{t('Choose…')}</option>
           <SchoolOptions />
         </select>
-        <p className="text-xs text-gray-400 mt-1 ml-1">{t('Sets the Asr calculation. Every setting can be changed later.')}</p>
+        <p className="text-xs text-muted mt-1 ms-1">{t('Sets the Asr calculation. Every setting can be changed later.')}</p>
       </div>
 
       <div className="mb-4">
-        <span className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+        <span className="field-label">
           {t('Mosque Location')}
         </span>
         <LocationPicker value={location} onChange={onLocation} />

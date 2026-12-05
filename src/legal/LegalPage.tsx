@@ -7,13 +7,13 @@ const UPDATED = PRIVACY_UPDATED
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-      <div className="mt-2 space-y-3 text-slate-700 leading-relaxed">{children}</div>
+      <h2 className="text-lg font-bold">{title}</h2>
+      <div className="mt-2 space-y-3 leading-relaxed">{children}</div>
     </section>
   )
 }
 
-const link = 'text-indigo-700 underline underline-offset-2'
+const link = 'link'
 
 function Contact() {
   if (CONTACT_EMAIL) {
@@ -30,7 +30,7 @@ function Contact() {
 function Privacy() {
   return (
     <>
-      <p className="text-slate-700 leading-relaxed">
+      <p className="leading-relaxed">
         Nimaaz Time Viewer shows prayer times on a mosque screen. This notice explains what it stores, who else receives data
         when you use it, and how to remove your data. It has no advertising and sells no data.
       </p>
@@ -160,7 +160,7 @@ function Privacy() {
 function Terms() {
   return (
     <>
-      <p className="text-slate-700 leading-relaxed">
+      <p className="leading-relaxed">
         These plain-language terms apply when you use Nimaaz Time Viewer. By creating an account you agree to them.
       </p>
 
@@ -218,16 +218,16 @@ export default function LegalPage({ page }: { page: LegalPageName }) {
   document.title = `${title} · Nimaaz Time Viewer`
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-10">
-      <main className="mx-auto max-w-2xl rounded-2xl bg-white p-6 sm:p-10 shadow-sm">
+    <div className="page px-4 py-10">
+      <main className="card mx-auto max-w-2xl rounded-2xl p-6 sm:p-10">
         <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <a className={link} href={import.meta.env.BASE_URL}>Open Nimaaz Time Viewer</a>
           {page === 'privacy'
             ? <a className={link} href={TERMS_URL}>Terms of use</a>
             : <a className={link} href={PRIVACY_URL}>Privacy notice</a>}
         </nav>
-        <h1 className="mt-6 text-3xl font-bold text-slate-900">{title}</h1>
-        <p className="mt-1 text-sm text-slate-500">Last updated {UPDATED}</p>
+        <h1 className="mt-6 text-3xl font-extrabold">{title}</h1>
+        <p className="mt-1 text-sm text-muted">Last updated {UPDATED}</p>
         <div className="mt-6">{page === 'privacy' ? <Privacy /> : <Terms />}</div>
       </main>
     </div>

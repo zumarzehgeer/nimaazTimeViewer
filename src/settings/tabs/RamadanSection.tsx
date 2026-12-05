@@ -6,10 +6,10 @@ import { NumberInput } from '../NumberInput'
 
 /** When Ramadan times show, and sehri and taraweeh. */
 export function RamadanSection({ draft, setDraft, styles }: DraftProps) {
-  const { d, inputCls, subLabelCls, mutedText, inlineInput } = styles
+  const { inputCls, subLabelCls, mutedText, inlineInput } = styles
   return (
     <>
-      <SectionCard title={t('Ramadan')} isDark={d}>
+      <SectionCard title={t('Ramadan')}>
         <p className={`text-xs -mt-1 mb-3 ${mutedText}`}>
           {t('During Ramadan the display shows sehri end, iftar (Maghrib) and taraweeh, with a countdown. It follows the Hijri date, including your offset.')}
         </p>
@@ -40,7 +40,7 @@ export function RamadanSection({ draft, setDraft, styles }: DraftProps) {
               <span className={`text-xs ${mutedText}`}>{t('min')}</span>
             </span>
           </label>
-          <label className="flex flex-col">
+          <label className="col-span-2 flex flex-col min-[480px]:col-span-1">
             <span className={subLabelCls}>{t('Taraweeh')}</span>
             <select
               value={draft.ramadan.taraweehTime !== undefined ? 'time' : draft.ramadan.taraweehAfterIsha !== undefined ? 'after' : 'none'}

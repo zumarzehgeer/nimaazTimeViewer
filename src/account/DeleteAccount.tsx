@@ -26,7 +26,7 @@ export function DeleteAccount({ onDelete, inputCls, mutedText }: DeleteAccountPr
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="w-full py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="w-full py-2.5 text-sm font-semibold text-danger-ink hover:underline">
         {t('Delete account…')}
       </button>
     )
@@ -49,8 +49,8 @@ export function DeleteAccount({ onDelete, inputCls, mutedText }: DeleteAccountPr
   }
 
   return (
-    <form onSubmit={submit} className="mt-2 rounded-xl border border-red-300/60 p-4" noValidate>
-      <p className="text-sm font-semibold text-red-600">{t('Delete this account permanently?')}</p>
+    <form onSubmit={submit} className="msg msg-error mt-2 p-4" noValidate>
+      <p className="text-sm font-semibold text-danger-ink">{t('Delete this account permanently?')}</p>
       <p className={`text-xs mt-1 mb-3 ${mutedText}`}>
         {t('This deletes the sign-in, the mosque settings, the profile, the cached prayer times, the pictures and the list of screens. It cannot be undone.')}
       </p>
@@ -64,17 +64,17 @@ export function DeleteAccount({ onDelete, inputCls, mutedText }: DeleteAccountPr
         className={inputCls}
         disabled={busy}
       />
-      {error && <p role="alert" className="text-xs text-red-600 mt-2">{error}</p>}
+      {error && <p role="alert" className="text-xs text-danger-ink mt-2">{error}</p>}
       <div className="flex gap-2 mt-3">
         <button
           type="button"
           disabled={busy}
           onClick={() => { setOpen(false); setPassword(''); setError(null) }}
-          className={`flex-1 py-2 rounded-lg text-sm font-semibold border border-current/20 ${mutedText}`}
+          className="btn btn-sm btn-secondary flex-1"
         >
           {t('Cancel')}
         </button>
-        <button type="submit" disabled={busy} className="flex-1 py-2 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="btn btn-sm btn-danger flex-1">
           {busy ? t('Deleting…') : t('Delete permanently')}
         </button>
       </div>

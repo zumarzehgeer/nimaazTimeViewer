@@ -55,17 +55,17 @@ export function NoticeSchedule({ notices, onChange, now, inputCls, rowBg, mutedT
           {notices.map((n) => {
             const status = noticeStatus(n, now)
             return (
-              <li key={n.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 border text-xs ${rowBg} ${status === 'expired' ? 'opacity-50' : ''}`}>
+              <li key={n.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 border text-xs ${rowBg} ${status === 'expired' ? 'text-muted' : ''}`}>
                 <span className="flex-1 min-w-0">
-                  <span className="block break-words">{n.kind === 'janazah' && <strong className="text-[#11999e]">{t('Janazah:')} </strong>}{n.text}</span>
+                  <span className="block break-words">{n.kind === 'janazah' && <strong className="text-accent-ink">{t('Janazah:')} </strong>}{n.text}</span>
                   <span className={mutedText}>
                     {n.kind === 'janazah'
                       ? `${formatDay(n.until)}${n.time ? ` ${t('at {time}', { time: twelveHour(n.time) })}` : ''}`
                       : t('{from} to {until}', { from: formatDay(n.from), until: formatDay(n.until) })}
                   </span>
                 </span>
-                <span className={`font-semibold ${status === 'showing' ? 'text-emerald-600' : mutedText}`}>{STATUS[status]}</span>
-                <button type="button" aria-label={t('Remove notice: {text}', { text: n.text })} onClick={() => onChange(notices.filter((x) => x.id !== n.id))} className={`p-1 rounded ${mutedText} hover:text-red-500`}>
+                <span className={`font-semibold ${status === 'showing' ? 'text-success' : mutedText}`}>{STATUS[status]}</span>
+                <button type="button" aria-label={t('Remove notice: {text}', { text: n.text })} onClick={() => onChange(notices.filter((x) => x.id !== n.id))} className={`p-1 rounded ${mutedText} hover:text-danger-ink`}>
                   <IconX size={13} />
                 </button>
               </li>
@@ -108,8 +108,8 @@ export function NoticeSchedule({ notices, onChange, now, inputCls, rowBg, mutedT
           </>
         )}
       </div>
-      {error && <p role="alert" className="mt-2 text-xs text-red-500">{error}</p>}
-      <button type="button" onClick={add} className="mt-3 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10">
+      {error && <p role="alert" className="mt-2 text-xs text-danger-ink">{error}</p>}
+      <button type="button" onClick={add} className="mt-3 btn btn-sm btn-secondary">
         {t('Add notice')}
       </button>
     </>

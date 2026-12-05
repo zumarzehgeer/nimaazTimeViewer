@@ -39,11 +39,11 @@ export function CalculationCompare({ inputs, timeZone, mutedText }: { inputs: Ca
         type="button"
         onClick={compare}
         disabled={status === 'loading'}
-        className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10 disabled:opacity-50"
+        className="btn btn-sm btn-secondary disabled:opacity-50"
       >
         {status === 'loading' ? t('Comparing…') : t("Compare today's times")}
       </button>
-      {status === 'error' && <p role="alert" className="mt-2 text-xs text-red-500">{t('The online times could not be loaded. Check the connection and try again.')}</p>}
+      {status === 'error' && <p role="alert" className="mt-2 text-xs text-danger-ink">{t('The online times could not be loaded. Check the connection and try again.')}</p>}
       {result && (
         <table className="mt-3 w-full text-xs" aria-label={t("Today's times: online and on this device")}>
           <thead>
@@ -62,7 +62,7 @@ export function CalculationCompare({ inputs, timeZone, mutedText }: { inputs: Ca
                   <th scope="row" className="text-left font-medium py-1">{prayerLabel(key)}</th>
                   <td className="text-right tabular-nums">{result.online[key]?.split(' ')[0] ?? '—'}</td>
                   <td className="text-right tabular-nums">{result.device[key] ?? '—'}</td>
-                  <td className={`text-right tabular-nums ${diff !== null && Math.abs(diff) > 1 ? 'text-red-500 font-semibold' : ''}`}>
+                  <td className={`text-right tabular-nums ${diff !== null && Math.abs(diff) > 1 ? 'text-danger-ink font-semibold' : ''}`}>
                     {diff === null ? '—' : diff === 0 ? t('same') : t('{count} min', { count: `${diff > 0 ? '+' : ''}${diff}` })}
                   </td>
                 </tr>

@@ -2,13 +2,228 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Design tokens. docs/design-system.html explains each; keep the two the same. */
+:root {
+  /* Brand constants, the same in both themes */
+  --nt-teal: #11999e;
+  --nt-teal-deep: #0d7a7f;
+  --nt-mint: #6decb9;
+  --nt-night: #0f1c1e;
+  --nt-ivory: #f0ebe0;
+  --nt-ink: #1a3035;
+
+  /* Status */
+  --nt-warn: #fbbf24;
+  --nt-danger: #dc2626;
+  --nt-toggle-off: #5a8a8e;
+  --nt-primary: #0d7a7f;
+  --nt-primary-hover: #0b666a;
+  --nt-on-primary: #ffffff;
+
+  /* Type families */
+  --nt-font: 'Nunito Sans', system-ui, sans-serif;
+  --nt-font-arabic: 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+  --nt-font-urdu: 'Nunito Sans', 'Noto Nastaliq Urdu', serif;
+
+  /* Fixed type scale: settings, account and dialogs */
+  --nt-text-2xs: 0.6875rem;
+  --nt-text-xs: 0.75rem;
+  --nt-text-sm: 0.875rem;
+  --nt-text-md: 1rem;
+  --nt-text-lg: 1.125rem;
+  --nt-text-xl: 1.5rem;
+
+  /* Display type scale: grows with the screen */
+  --nt-screen-clock: clamp(1.75rem, min(3.5vw, 8vh), 4.5rem);
+  --nt-screen-countdown: clamp(1rem, min(2vw, 5vh), 3rem);
+  --nt-screen-time: clamp(1rem, min(1.8vw, 3.4vh), 2rem);
+  --nt-screen-time-tight: clamp(0.8rem, min(1.6vw, 2.6vh), 1.6rem);
+  --nt-screen-title: clamp(1.1rem, 1.5vw, 2rem);
+  --nt-screen-date: clamp(0.95rem, 1.3vw, 1.5rem);
+  --nt-screen-body: clamp(0.8rem, 1vw, 1.15rem);
+  --nt-screen-name: clamp(0.7rem, 0.95vw, 1.15rem);
+  --nt-screen-heading: clamp(0.9rem, 1.2vw, 1.4rem);
+  --nt-screen-small: clamp(0.7rem, 0.85vw, 0.95rem);
+  --nt-screen-label: clamp(0.6rem, 0.75vw, 0.8rem);
+  --nt-screen-micro: clamp(9px, 0.6vw, 0.7rem);
+  --nt-alert-text: clamp(1.2rem, 3vw, 3rem);
+  --nt-alert-time: clamp(1.5rem, 4vw, 4rem);
+  --nt-alert-title: clamp(2rem, 6vw, 6rem);
+  --nt-alert-name: clamp(3rem, 12vw, 12rem);
+  --nt-alert-countdown: clamp(4rem, 18vw, 18rem);
+
+  /* Space: a 4px step */
+  --nt-space-1: 0.25rem;
+  --nt-space-2: 0.5rem;
+  --nt-space-3: 0.75rem;
+  --nt-space-4: 1rem;
+  --nt-space-5: 1.25rem;
+  --nt-space-6: 1.5rem;
+  --nt-space-8: 2rem;
+  --nt-space-12: 3rem;
+  --nt-touch: 2.75rem;
+
+  /* Corners: the larger the thing, the rounder */
+  --nt-radius-control: 0.5rem;
+  --nt-radius-block: 0.75rem;
+  --nt-radius-panel: 1rem;
+  --nt-radius-prayer: clamp(0.75rem, 1vw, 1.5rem);
+  --nt-radius-pill: 999px;
+
+  /* Layers */
+  --nt-z-rail: 40;
+  --nt-z-alert: 45;
+  --nt-z-settings: 50;
+  --nt-z-dialog: 60;
+
+  /* Motion */
+  --nt-fast: 180ms;
+  --nt-enter: 220ms;
+  --nt-theme: 300ms;
+  --nt-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-body {
-  font-family: 'Nunito Sans', sans-serif;
+:root, :root[data-theme='dark'], .nt-dark {
+  --nt-ground: #0f1c1e;
+  --nt-surface: #132628;
+  --nt-surface-sunk: #0d1e20;
+  --nt-surface-hover: #1a3538;
+  --nt-rail: #0a1618;
+  --nt-next: #0f3d40;
+  --nt-next-border: rgb(17 153 158 / 0.6);
+  --nt-next-text: #f0ebe0;
+  --nt-next-label: #7ba8ac;
+  --nt-next-iqamah: #6decb9;
+  --nt-badge-text: #e8c97e;
+  --nt-badge-bg: rgb(232 201 126 / 0.15);
+  --nt-badge-border: rgb(232 201 126 / 0.3);
+  --nt-field: #0d1e20;
+  --nt-field-border: #11999e;
+  --nt-focus: #e8c97e;
+  --nt-accent-text: #11999e;
+  --nt-warn-text: #fbbf24;
+  --nt-danger-text: #f87171;
+  --nt-success-text: #34d399;
+  --nt-line-strong: rgb(17 153 158 / 0.4);
+  --nt-tint: rgb(17 153 158 / 0.12);
+  --nt-text: #f0ebe0;
+  --nt-muted: #7ba8ac;
+  --nt-heritage: #e8c97e;
+  --nt-heritage-line: rgb(232 201 126 / 0.3);
+  --nt-iqamah: #6decb9;
+  --nt-accent: #11999e;
+  --nt-line: rgb(17 153 158 / 0.18);
+  --nt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40,0 L54,26 L80,40 L54,54 L40,80 L26,54 L0,40 L26,26Z' fill='none' stroke='%23ffffff' stroke-width='0.6' stroke-opacity='0.06'/%3E%3Cpath d='M40,26 L54,40 L40,54 L26,40Z' fill='none' stroke='%23ffffff' stroke-width='0.4' stroke-opacity='0.04'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='light'], .nt-light {
+  --nt-ground: #f2f8f8;
+  --nt-surface: #ffffff;
+  --nt-surface-sunk: #e4f2f2;
+  --nt-surface-hover: #e4f2f2;
+  --nt-rail: #e4f2f2;
+  --nt-next: #0d7a7f;
+  --nt-next-border: #0d7a7f;
+  --nt-next-text: #ffffff;
+  --nt-next-label: #ffffff;
+  --nt-next-iqamah: #ffffff;
+  --nt-badge-text: #0d7a7f;
+  --nt-badge-bg: #ffffff;
+  --nt-badge-border: #ffffff;
+  --nt-field: #ffffff;
+  --nt-field-border: #5a8a8e;
+  --nt-focus: #0d7a7f;
+  --nt-accent-text: #0d7478;
+  --nt-warn-text: #92400e;
+  --nt-danger-text: #b91c1c;
+  --nt-success-text: #047857;
+  --nt-line-strong: rgb(17 153 158 / 0.4);
+  --nt-tint: rgb(17 153 158 / 0.1);
+  --nt-text: #1a3035;
+  --nt-muted: #466d72;
+  --nt-heritage: #79530f;
+  --nt-heritage-line: rgb(121 83 15 / 0.3);
+  --nt-iqamah: #0a7a6e;
+  --nt-accent: #11999e;
+  --nt-line: rgb(17 153 158 / 0.15);
+  --nt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40,0 L54,26 L80,40 L54,54 L40,80 L26,54 L0,40 L26,26Z' fill='none' stroke='%2311999e' stroke-width='0.6' stroke-opacity='0.17'/%3E%3Cpath d='M40,26 L54,40 L40,54 L26,40Z' fill='none' stroke='%2311999e' stroke-width='0.4' stroke-opacity='0.11'/%3E%3C/svg%3E");
+}
+
+/* The gold edge of the Ramadan and Eid panels. */
+.border-heritage-line { border-color: var(--nt-heritage-line); }
+
+:root, [data-theme='dark'] { color-scheme: dark; }
+[data-theme='light'] { color-scheme: light; }
+
+@layer base {
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--nt-font);
+    background-color: var(--nt-ground);
+    color: var(--nt-text);
+  }
+
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--nt-focus);
+    outline-offset: 2px;
+  }
+
+  :where(input[type='checkbox'], input[type='radio']) { accent-color: var(--nt-primary); }
+
+  ::placeholder { color: var(--nt-muted); }
+
+  /* The browser's own "Choose file" button, drawn like the outlined buttons. */
+  input[type='file']::file-selector-button {
+    margin-inline-end: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--nt-line-strong);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--nt-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+/* Shared parts. A utility class on the same element still wins. */
+@layer components {
+  /* The eight-point star lattice: the app's one ornament. */
+  .lattice { background-image: var(--nt-pattern); background-size: 80px 80px; }
+  .page { @apply min-h-screen bg-ground text-ink; background-image: var(--nt-pattern); background-size: 80px 80px; }
+  /* White stars, for teal headers in either theme. */
+  .lattice-on-teal { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40,0 L54,26 L80,40 L54,54 L40,80 L26,54 L0,40 L26,26Z' fill='none' stroke='%23ffffff' stroke-width='0.6' stroke-opacity='0.08'/%3E%3Cpath d='M40,26 L54,40 L40,54 L26,40Z' fill='none' stroke='%23ffffff' stroke-width='0.4' stroke-opacity='0.05'/%3E%3C/svg%3E"); background-size: 80px 80px; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-transparent px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-default disabled:opacity-60; }
+  .btn-sm { @apply rounded-lg px-3 py-1.5 text-xs; }
+  .btn-primary { @apply bg-primary text-primary-ink hover:bg-primary-hover; }
+  .btn-secondary { @apply border-line-strong text-ink hover:bg-surface-hover; }
+  .btn-danger { @apply bg-danger text-white hover:brightness-90; }
+  .btn-icon { @apply inline-flex items-center justify-center rounded-lg border border-line bg-surface text-muted transition-colors hover:bg-surface-hover hover:text-accent-ink disabled:opacity-40; }
+
+  .link { @apply text-accent-ink underline underline-offset-2; }
+
+  .field { @apply w-full rounded-lg border border-field-line bg-field px-3 py-2 text-sm text-ink; }
+  .field-sm { @apply rounded-md border border-field-line bg-field px-2 py-1 text-sm text-ink; }
+  .field-label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted; }
+
+  .card { @apply rounded-xl border border-line bg-surface text-ink; }
+  /* An inset row of a list or a form. */
+  .row { @apply border-line bg-surface-sunk; }
+  /* Floats above the display: corner prompts. */
+  .prompt { @apply rounded-xl border border-line-strong bg-surface p-4 text-ink shadow-lg; }
+  .window { @apply border-line bg-ground text-ink shadow-2xl; }
+  .window-header { @apply flex-shrink-0 bg-gradient-to-r from-brand-deep to-primary-hover px-5 py-4 text-white; }
+  .window-header :where(a, button):focus-visible { outline-color: #ffffff; }
+
+  .msg { @apply rounded-xl border px-4 py-3 text-sm; }
+  .msg-warn { @apply text-warn-ink; border-color: rgb(251 191 36 / 0.5); background-color: rgb(251 191 36 / 0.1); }
+  .msg-error { @apply text-danger-ink; border-color: rgb(220 38 38 / 0.45); background-color: rgb(220 38 38 / 0.1); }
+  .msg-ok { @apply text-success; border-color: rgb(4 120 87 / 0.45); background-color: rgb(4 120 87 / 0.07); }
 }
 
 @keyframes marquee {
@@ -36,20 +251,6 @@ body {
 }
 .animate-backdrop-enter { animation: backdrop-enter 0.18s ease-out forwards; }
 
-/* Islamic geometric pattern — dark theme (white strokes on deep background) */
-/* 8-pointed star lattice: tips touch tile edges so stars interlock seamlessly;
-   inner rotated square adds the classic two-layer Islamic geometric depth */
-.islamic-pattern-dark {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40,0 L54,26 L80,40 L54,54 L40,80 L26,54 L0,40 L26,26Z' fill='none' stroke='%23ffffff' stroke-width='0.6' stroke-opacity='0.06'/%3E%3Cpath d='M40,26 L54,40 L40,54 L26,40Z' fill='none' stroke='%23ffffff' stroke-width='0.4' stroke-opacity='0.04'/%3E%3C/svg%3E");
-  background-size: 80px 80px;
-}
-
-/* Islamic geometric pattern — light theme (teal strokes on ivory background) */
-.islamic-pattern-light {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40,0 L54,26 L80,40 L54,54 L40,80 L26,54 L0,40 L26,26Z' fill='none' stroke='%2311999e' stroke-width='0.6' stroke-opacity='0.17'/%3E%3Cpath d='M40,26 L54,40 L40,54 L26,40Z' fill='none' stroke='%2311999e' stroke-width='0.4' stroke-opacity='0.11'/%3E%3C/svg%3E");
-  background-size: 80px 80px;
-}
-
 /* Pulsing teal glow for the active (next) prayer card */
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 0 0 rgba(17, 153, 158, 0); }
@@ -67,6 +268,11 @@ html[lang='ur'] * {
 html[lang='ur'] .script-label {
   zoom: 1.3;
 }
+
+/* Urdu prayer names are short and enlarged 1.3 times, so their column is set narrower to match. The
+   heading above, which is not enlarged, takes the enlarged width. */
+html[lang='ur'] p[data-prayer-name] { width: clamp(3.75rem, 5.8vw, 7rem); }
+html[lang='ur'] span[data-prayer-name] { width: clamp(4.875rem, 7.54vw, 9.1rem); }
 
 html[lang='ur'] .script-hero {
   font-size: clamp(2.5rem, 9vw, 9rem);
@@ -125,20 +331,33 @@ html[lang='ur'] .script-hero {
   }
 }
 
+/* On a phone every field is large enough that the browser does not zoom in on it. */
+@media (max-width: 767px) {
+  .field { min-height: 2.75rem; font-size: 1rem; }
+}
+
 /* Time-limited panels under the clock. Side by side where there is room, so the hadith keeps some. */
 .highlights {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   /* Never over the screen buttons, whatever is announced. */
   flex: 0 1 auto;
   min-height: 0;
   overflow: hidden;
   align-content: start;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: clamp(0.4rem, min(1vw, 1.4vh), 1.25rem);
   margin-top: clamp(0.4rem, min(1.5vw, 1.6vh), 1.5rem);
 }
 .highlights:empty { display: none; }
-.highlights > [data-full-row] { grid-column: 1 / -1; }
+/* Panels share each row, however many there are, so no column is left empty beside them. */
+.highlights > * { flex: 1 1 14rem; min-width: 0; }
+.highlights > [data-full-row] { flex-basis: 100%; }
+
+/* Set by measurement when the announced panels do not fit at their usual size, as on a small TV with
+   a funeral, Ramadan and Eid all announced at once. */
+.highlights[data-fit='1'] { --nt-screen-heading: 0.875rem; --nt-screen-time: 1rem; --nt-screen-body: 0.75rem; --nt-screen-small: 0.6875rem; --nt-screen-label: 0.625rem; gap: 0.2rem; }
+.highlights[data-fit='1'] > * { padding-block: 0.15rem; line-height: 1.25; }
+.highlights[data-fit='1'] > * * { line-height: 1.25; margin-top: 0; }
 
 /* Too little room for a hadith or a picture to be read: leave it out rather than show a sliver. */
 @media (min-width: 1024px), (min-width: 800px) and (min-height: 480px) and (orientation: landscape) {
@@ -151,3 +370,12 @@ html[lang='ur'] .script-hero {
 /* Arabic and English quotations keep their own typefaces on an Urdu screen. */
 html[lang='ur'] [lang='ar'] { font-family: 'Noto Naskh Arabic', 'Traditional Arabic', serif !important; }
 html[lang='ur'] [lang='en'] { font-family: 'Nunito Sans', sans-serif !important; }
+
+/* Reduced motion: nothing glides or pulses. The ticker and the hadith change in steps instead. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

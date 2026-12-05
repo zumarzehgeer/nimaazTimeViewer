@@ -27,7 +27,6 @@ interface SettingsModalProps {
   verification?: EmailVerification | null
   /** Shows the backup tools for this account. */
   accountUid?: string | null
-  isDark?: boolean
   /** This screen's theme; applied at once, not saved to the account. */
   themeMode?: ThemeMode
   onThemeModeChange?: (mode: ThemeMode) => void
@@ -42,8 +41,7 @@ type Question =
 
 type SettingsTab = 'general' | 'prayers' | 'announcements' | 'hadith' | 'account'
 
-export function SettingsModal({ settings, onSave, onClose, onRunSetup, onSignOut, onDeleteAccount, isDark = false, themeMode, onThemeModeChange, verification, accountUid }: SettingsModalProps) {
-  const d = isDark
+export function SettingsModal({ settings, onSave, onClose, onRunSetup, onSignOut, onDeleteAccount, themeMode, onThemeModeChange, verification, accountUid }: SettingsModalProps) {
   const [draft, setDraft] = useState<MosqueSettings>({ ...settings })
   /** What the form started from, to tell its edits from changes made elsewhere since. */
   const [base, setBase] = useState(settings)
@@ -53,8 +51,8 @@ export function SettingsModal({ settings, onSave, onClose, onRunSetup, onSignOut
   const locationChoice = useLocationChoice(setDraft)
   const [activeTab, setActiveTab] = useState<SettingsTab>('general')
 
-  const styles = settingsStyles(d)
-  const { modalBg, sidebarBg, footerBg, mutedText, bodyText } = styles
+  const styles = settingsStyles
+  const { mutedText } = styles
   const tab = { draft, setDraft, styles }
 
   /** What stands in the way of closing or saving, shown above the buttons. */
@@ -122,19 +120,19 @@ export function SettingsModal({ settings, onSave, onClose, onRunSetup, onSignOut
 
   return (
     <Entries.Provider value={store}>
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4 animate-backdrop-enter">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm sm:p-4 animate-backdrop-enter">
       <div
         ref={windowRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
         tabIndex={-1}
-        className={`settings-window outline-none sm:rounded-2xl shadow-2xl w-full max-w-[680px] h-full sm:h-auto sm:max-h-[92vh] flex flex-col sm:border animate-modal-enter overflow-hidden transition-colors ${modalBg} ${bodyText}`}
+        className="settings-window window outline-none sm:rounded-2xl w-full max-w-[680px] h-full sm:h-auto sm:max-h-[92vh] flex flex-col sm:border animate-modal-enter overflow-hidden"
       >
 
         {/* Header — always teal gradient, white strokes pattern */}
-        <div className="relative overflow-hidden sm:rounded-t-2xl bg-gradient-to-r from-[#11999e] to-[#0d7a7f] px-5 py-4 flex-shrink-0">
-          <div className="absolute inset-0 islamic-pattern-dark pointer-events-none" />
+        <div className="window-header relative overflow-hidden sm:rounded-t-2xl">
+          <div className="lattice-on-teal absolute inset-0 pointer-events-none" />
           <div className="relative flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
@@ -142,7 +140,7 @@ export function SettingsModal({ settings, onSave, onClose, onRunSetup, onSignOut
               </div>
               <div>
                 <h2 id="settings-title" className="text-base font-bold text-white leading-tight">{t('Settings')}</h2>
-                <p className="text-[11px] text-white/60 font-medium">{draft.mosqueName || t('Mosque')}</p>
+                <p className="text-[11px] text-white font-medium">{draft.mosqueName || t('Mosque')}</p>
               </div>
             </div>
             <button
@@ -159,38 +157,32 @@ export function SettingsModal({ settings, onSave, onClose, onRunSetup, onSignOut
         <div className="flex flex-1 min-h-0 overflow-hidden relative">
 
           {/* Desktop sidebar */}
-          <nav className={`hidden md:flex flex-col w-44 flex-shrink-0 border-r py-3 gap-0.5 px-2 transition-colors ${sidebarBg}`}>
+          <nav className="hidden md:flex flex-col w-44 flex-shrink-0 border-r border-line bg-surface-sunk py-3 gap-0.5 px-2">
             {TABS.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
                 className={`flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-left text-sm font-medium transition-all
-                  ${activeTab === tab.key
-                    ? 'bg-[#11999e] text-white shadow-sm'
-                    : d ? 'text-[#7ba8ac] hover:text-[#f0ebe0] hover:bg-[#11999e]/10' : 'text-[#3c3c3c]/60 hover:text-[#3c3c3c] hover:bg-[#11999e]/10'
-                  }`}
+                  ${activeTab === tab.key ? 'bg-primary text-primary-ink' : 'text-muted hover:text-ink hover:bg-tint'}`}
               >
                 <tab.Icon size={16} strokeWidth={activeTab === tab.key ? 2 : 1.75} className="flex-shrink-0" />
                 <span className="truncate">{tab.label}</span>
               </button>
             ))}
-            <div className={`mt-auto px-3 pt-3 border-t ${d ? 'border-[#11999e]/10' : 'border-[#11999e]/10'}`}>
+            <div className="mt-auto px-3 pt-3 border-t border-line">
               <p className={`text-[10px] font-medium tracking-wide ${mutedText}`}>Nimaaz Time</p>
             </div>
           </nav>
 
           {/* Mobile top tab strip */}
-          <div className={`md:hidden absolute top-0 left-0 right-0 z-10 border-b transition-colors ${sidebarBg}`}>
+          <div className="md:hidden absolute top-0 left-0 right-0 z-10 border-b border-line bg-surface-sunk">
             <div className="grid grid-cols-5 px-2 py-1.5 gap-1">
               {TABS.map((tab) => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={`min-w-0 min-h-[2.75rem] flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-all
-                    ${activeTab === tab.key
-                      ? 'bg-[#11999e] text-white'
-                      : d ? 'text-[#7ba8ac] hover:text-[#f0ebe0]' : 'text-[#3c3c3c]/50 hover:text-[#3c3c3c]'
-                    }`}
+                    ${activeTab === tab.key ? 'bg-primary text-primary-ink' : 'text-muted hover:text-ink'}`}
                 >
                   <tab.Icon size={16} aria-hidden="true" />
                   <span className="max-w-full truncate">{tab.label}</span>
@@ -218,12 +210,12 @@ export function SettingsModal({ settings, onSave, onClose, onRunSetup, onSignOut
         </div>
 
         {question && (
-          <div role="alert" className="flex-shrink-0 max-h-40 overflow-y-auto border-t border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm">
+          <div role="alert" className="msg msg-warn flex-shrink-0 max-h-40 overflow-y-auto rounded-none border-x-0 border-b-0">
             {question.kind === 'discard' && (
               <div className="flex flex-wrap items-center gap-2">
                 <p className="me-auto">{t('Discard the changes you have not saved?')}</p>
-                <button type="button" onClick={() => setQuestion(null)} className="rounded-lg border border-[#11999e]/40 px-3 py-1.5 text-xs font-semibold text-[#11999e]">{t('Keep editing')}</button>
-                <button type="button" onClick={onClose} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white">{t('Discard changes')}</button>
+                <button type="button" onClick={() => setQuestion(null)} className="btn btn-sm btn-secondary">{t('Keep editing')}</button>
+                <button type="button" onClick={onClose} className="btn btn-sm btn-danger">{t('Discard changes')}</button>
               </div>
             )}
             {question.kind === 'name' && <p>{t('Please enter your mosque name.')}</p>}
@@ -240,19 +232,18 @@ export function SettingsModal({ settings, onSave, onClose, onRunSetup, onSignOut
         )}
 
         {/* Footer */}
-        <div className={`flex-shrink-0 px-4 py-3.5 border-t sm:rounded-b-2xl flex gap-2.5 transition-colors ${footerBg}`}>
+        <div className="flex-shrink-0 px-4 py-3.5 border-t border-line bg-surface-sunk sm:rounded-b-2xl flex gap-2.5">
           <button
+            type="button"
             onClick={close}
-            className={`flex-1 px-4 py-2.5 border rounded-xl text-sm font-medium transition-colors ${
-              d ? 'border-[#11999e]/15 text-[#7ba8ac] hover:text-[#f0ebe0] hover:bg-[#1a3538]/50' : 'border-[#3c3c3c]/15 text-[#3c3c3c]/60 hover:text-[#3c3c3c] hover:bg-white/50'
-            }`}
+            className="btn btn-secondary flex-1"
           >
             {t('Cancel')}
           </button>
           <button
             onClick={() => save(confirming?.request)}
             disabled={locationChoice.lookup === 'finding'}
-            className="flex-1 px-4 py-2.5 bg-[#11999e] hover:bg-[#0d7a7f] disabled:opacity-60 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
+            className="btn btn-primary flex-1"
           >
             {question?.kind === 'iqamah' ? t('Save anyway') : question?.kind === 'unadded' ? t('Save without it') : t('Save Settings')}
           </button>

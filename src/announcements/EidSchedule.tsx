@@ -58,9 +58,9 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
       {announcements.length > 0 && (
         <ul className="flex flex-col gap-2 mb-4" aria-label={t('Eid announcements')}>
           {announcements.map((eid) => (
-            <li key={eid.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 border text-xs ${rowBg} ${eid.date < todayKey ? 'opacity-50' : ''}`}>
+            <li key={eid.id} className={`flex items-center gap-2 rounded-lg px-3 py-2 border text-xs ${rowBg} ${eid.date < todayKey ? 'text-muted' : ''}`}>
               <span className="flex-1">
-                <span className="font-semibold text-[#11999e]">{t(eid.name)}</span> {formatDay(eid.date)}
+                <span className="font-semibold text-accent-ink">{t(eid.name)}</span> {formatDay(eid.date)}
                 <span className="block">{eid.times.map(twelveHour).join(' · ')}</span>
                 <span className={mutedText}>{eid.date < todayKey ? t('Past') : t('Shown from {date}', { date: formatDay(eid.showFrom) })}</span>
               </span>
@@ -68,7 +68,7 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
                 type="button"
                 onClick={() => onChange(announcements.filter((a) => a.id !== eid.id))}
                 aria-label={t('Remove {name} on {date}', { name: t(eid.name), date: formatDay(eid.date) })}
-                className={`p-1 rounded ${mutedText} hover:text-red-500`}
+                className={`p-1 rounded ${mutedText} hover:text-danger-ink`}
               >
                 <IconX size={13} />
               </button>
@@ -103,22 +103,22 @@ export function EidSchedule({ announcements, onChange, today, inputCls, rowBg, m
           <span className={subLabelCls}>{t('Show days before')}</span>
           <input type="number" min={0} max={30} value={showDays} onChange={(e) => form.set({ showDays: e.target.value })} className={inputCls} aria-label={t('Days before Eid to show it')} />
         </label>
-        <label className="flex flex-col">
+        <label className="col-span-2 flex flex-col min-[480px]:col-span-1">
           <span className={subLabelCls}>{t('Note (optional)')}</span>
           <input type="text" value={note} maxLength={120} onChange={(e) => form.set({ note: e.target.value })} placeholder={t('e.g. In the main hall')} className={inputCls} aria-label={t('Eid note')} />
         </label>
       </div>
-      {error && <p role="alert" className="mt-2 text-xs text-red-500">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-danger-ink">{error}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         {times.length < MAX_EID_TIMES && (
-          <button type="button" onClick={() => form.set({ times: [...times, ''] })} className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${rowBg}`}>
+          <button type="button" onClick={() => form.set({ times: [...times, ''] })} className="btn btn-sm btn-secondary">
             {t('Add another jamaat')}
           </button>
         )}
         <button
           type="button"
           onClick={add}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#11999e]/40 text-[#11999e] hover:bg-[#11999e]/10"
+          className="btn btn-sm btn-secondary"
         >
           {t('Add Eid announcement')}
         </button>

@@ -25,16 +25,16 @@ export function Dialog({ titleId, title, onClose, children }: { titleId: string;
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-sm max-h-full overflow-y-auto rounded-2xl bg-white p-6 text-start text-slate-700 shadow-xl"
+        className="w-full max-w-sm max-h-full overflow-y-auto rounded-2xl border border-line-strong bg-surface p-6 text-start text-ink shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id={titleId} className="text-lg font-bold text-slate-900">{title}</h2>
+        <h2 id={titleId} className="text-lg font-bold">{title}</h2>
         {children}
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
-          className="mt-5 w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
+          className="btn btn-primary mt-5 w-full"
         >
           {t('Close')}
         </button>

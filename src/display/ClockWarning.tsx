@@ -36,11 +36,11 @@ export function ClockWarning() {
 
   if (!problem || dismissed) return null
   return (
-    <div role="alert" className="fixed top-0 inset-x-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-400 px-4 py-2 text-center text-sm font-semibold text-[#1a3035] shadow">
+    <div role="alert" className="fixed top-0 inset-x-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-warn px-4 py-2 text-center text-sm font-semibold text-brand-ink shadow">
       <span>
         {describeClockProblem(problem)} {t('Prayer times and countdowns follow this clock: set the date and time in the device settings, with automatic time on.')}
       </span>
-      <button type="button" onClick={() => setDismissed(true)} className="rounded border border-[#1a3035]/30 px-2 py-0.5 text-xs hover:bg-white/30">
+      <button type="button" onClick={() => setDismissed(true)} className="rounded-md border border-black/30 px-2 py-0.5 text-xs hover:bg-white/30">
         {t('Dismiss')}
       </button>
     </div>

@@ -11,45 +11,44 @@ function minutesSeconds(total: number) {
 }
 
 /** Covers the display around each prayer. Anyone can put it away until the next prayer. */
-export function PrayerAlertScreen({ alert, isDark }: { alert: PrayerAlert | null; isDark: boolean }) {
+export function PrayerAlertScreen({ alert }: { alert: PrayerAlert | null }) {
   const [dismissed, setDismissed] = useState<string | null>(null)
   const id = alert ? `${alert.prayer.key}@${alert.prayer.time}` : null
   // Forget a dismissal once its prayer has passed, so it applies again tomorrow.
   if (dismissed && dismissed !== id) setDismissed(null)
   if (!alert || dismissed === id) return null
-  const d = isDark
-  const big = `font-bold leading-tight ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`
-  const accent = d ? 'text-[#e8c97e]' : 'text-[#9b6f1a]'
+  const big = 'font-bold leading-tight text-ink'
+  const accent = 'text-heritage'
   return (
     <section
       aria-label={t('Prayer alert')}
-      className={`fixed inset-0 z-[45] flex flex-col items-center justify-center gap-[clamp(1rem,3vh,2.5rem)] px-6 text-center ${d ? 'bg-[#0f1c1e] islamic-pattern-dark' : 'bg-[#f2f8f8] islamic-pattern-light'}`}
+      className='lattice fixed inset-0 z-[45] flex flex-col items-center justify-center gap-[clamp(1rem,3vh,2.5rem)] bg-ground px-6 text-center'
     >
       {alert.phase === 'adhan' && (
         <>
-          <p className={`text-[clamp(1.2rem,3vw,3rem)] uppercase tracking-widest font-semibold ${accent}`}>{t('Adhan')}</p>
-          <h2 className={`script-hero ${big} text-[clamp(3rem,12vw,12rem)]`}>{prayerLabel(alert.prayer.name)}</h2>
-          <p className={`${big} text-[clamp(1.5rem,4vw,4rem)] tabular-nums`}>{twelveHour(alert.prayer.time)}</p>
+          <p className={`text-alert-text uppercase tracking-widest font-semibold ${accent}`}>{t('Adhan')}</p>
+          <h2 className={`script-hero ${big} text-alert-name`}>{prayerLabel(alert.prayer.name)}</h2>
+          <p className={`${big} text-alert-time tabular-nums`}>{twelveHour(alert.prayer.time)}</p>
         </>
       )}
       {alert.phase === 'iqamah' && (
         <>
-          <p className={`text-[clamp(1.2rem,3vw,3rem)] uppercase tracking-widest font-semibold ${accent}`}>{t('{prayer} iqamah in', { prayer: prayerLabel(alert.prayer.name) })}</p>
-          <h2 className={`${big} text-[clamp(4rem,18vw,18rem)] tabular-nums`}>{minutesSeconds(alert.toIqamah)}</h2>
-          {alert.prayer.iqamahTime && <p className={`${big} text-[clamp(1.2rem,3vw,3rem)] tabular-nums`}>{t('at {time}', { time: twelveHour(alert.prayer.iqamahTime) })}</p>}
+          <p className={`text-alert-text uppercase tracking-widest font-semibold ${accent}`}>{t('{prayer} iqamah in', { prayer: prayerLabel(alert.prayer.name) })}</p>
+          <h2 className={`${big} text-alert-countdown tabular-nums`}>{minutesSeconds(alert.toIqamah)}</h2>
+          {alert.prayer.iqamahTime && <p className={`${big} text-alert-text tabular-nums`}>{t('at {time}', { time: twelveHour(alert.prayer.iqamahTime) })}</p>}
         </>
       )}
       {alert.phase === 'silence' && (
         <>
           <IconDeviceMobileOff className={`w-[clamp(5rem,16vw,16rem)] h-auto ${accent}`} strokeWidth={1.25} aria-hidden="true" />
-          <h2 className={`${big} text-[clamp(2rem,6vw,6rem)]`}>{t('Please silence your phone')}</h2>
-          <p className={`text-[clamp(1.2rem,3vw,3rem)] ${accent}`}>{t('{name} prayer', { name: prayerLabel(alert.prayer.name) })}</p>
+          <h2 className={`${big} text-alert-title`}>{t('Please silence your phone')}</h2>
+          <p className={`text-alert-text ${accent}`}>{t('{name} prayer', { name: prayerLabel(alert.prayer.name) })}</p>
         </>
       )}
       <button
         type="button"
         onClick={() => setDismissed(id)}
-        className={`rounded-lg border px-4 py-2 text-sm ${d ? 'border-[#11999e]/30 text-[#7ba8ac]' : 'border-[#11999e]/30 text-[#5a8a8e]'}`}
+        className='btn btn-secondary btn-sm'
       >
         {t('Show prayer times')}
       </button>

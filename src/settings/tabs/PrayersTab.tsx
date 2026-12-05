@@ -11,13 +11,13 @@ import type { DraftProps } from './types'
 
 /** Prayer and iqamah times. */
 export function PrayersTab({ draft, setDraft, styles }: DraftProps) {
-  const { d, inputCls, subLabelCls, mutedText, rowBg, inlineInput } = styles
+  const { inputCls, subLabelCls, mutedText, rowBg, inlineInput } = styles
   return (
     <>
       <PrayerTimesSections draft={draft} setDraft={setDraft} styles={styles} />
       <IqamahSections draft={draft} setDraft={setDraft} styles={styles} />
 
-      <SectionCard title={t('Full-Screen Prayer Messages')} isDark={d}>
+      <SectionCard title={t('Full-Screen Prayer Messages')}>
         <AlertSettingsFields
           alerts={draft.alerts}
           onChange={(alerts) => setDraft((prev) => ({ ...prev, alerts }))}
@@ -26,7 +26,7 @@ export function PrayersTab({ draft, setDraft, styles }: DraftProps) {
         />
       </SectionCard>
 
-      <SectionCard title={t('Scheduled Iqamah Changes')} isDark={d}>
+      <SectionCard title={t('Scheduled Iqamah Changes')}>
         <IqamahSchedule
           changes={draft.iqamahChanges}
           onChange={(iqamahChanges) => setDraft((prev) => ({ ...prev, iqamahChanges }))}

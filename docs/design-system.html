@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimaaz Time Viewer: design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+
+<!--
+  The design system of Nimaaz Time Viewer, in one file.
+  Open it in a browser. The tokens are the :root blocks directly below: they are the source of truth
+  for names and values, and the specimens on this page are drawn only from them.
+  src/index.css holds a copy of the token block: change both together.
+-->
+
+<style id="tokens">
+:root {
+  /* Brand constants, the same in both themes */
+  --nt-teal: #11999e;
+  --nt-teal-deep: #0d7a7f;
+  --nt-mint: #6decb9;
+  --nt-night: #0f1c1e;
+  --nt-ivory: #f0ebe0;
+  --nt-ink: #1a3035;
+
+  /* Status */
+  --nt-warn: #fbbf24;
+  --nt-danger: #dc2626;
+  --nt-toggle-off: #5a8a8e;
+  --nt-primary: #0d7a7f;
+  --nt-primary-hover: #0b666a;
+  --nt-on-primary: #ffffff;
+
+  /* Type families */
+  --nt-font: 'Nunito Sans', system-ui, sans-serif;
+  --nt-font-arabic: 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+  --nt-font-urdu: 'Nunito Sans', 'Noto Nastaliq Urdu', serif;
+
+  /* Fixed type scale: settings, account and dialogs */
+  --nt-text-2xs: 0.6875rem;
+  --nt-text-xs: 0.75rem;
+  --nt-text-sm: 0.875rem;
+  --nt-text-md: 1rem;
+  --nt-text-lg: 1.125rem;
+  --nt-text-xl: 1.5rem;
+
+  /* Display type scale: grows with the screen */
+  --nt-screen-clock: clamp(1.75rem, min(3.5vw, 8vh), 4.5rem);
+  --nt-screen-countdown: clamp(1rem, min(2vw, 5vh), 3rem);
+  --nt-screen-time: clamp(1rem, min(1.8vw, 3.4vh), 2rem);
+  --nt-screen-time-tight: clamp(0.8rem, min(1.6vw, 2.6vh), 1.6rem);
+  --nt-screen-title: clamp(1.1rem, 1.5vw, 2rem);
+  --nt-screen-date: clamp(0.95rem, 1.3vw, 1.5rem);
+  --nt-screen-body: clamp(0.8rem, 1vw, 1.15rem);
+  --nt-screen-name: clamp(0.7rem, 0.95vw, 1.15rem);
+  --nt-screen-heading: clamp(0.9rem, 1.2vw, 1.4rem);
+  --nt-screen-small: clamp(0.7rem, 0.85vw, 0.95rem);
+  --nt-screen-label: clamp(0.6rem, 0.75vw, 0.8rem);
+  --nt-screen-micro: clamp(9px, 0.6vw, 0.7rem);
+  --nt-alert-text: clamp(1.2rem, 3vw, 3rem);
+  --nt-alert-time: clamp(1.5rem, 4vw, 4rem);
+  --nt-alert-title: clamp(2rem, 6vw, 6rem);
+  --nt-alert-name: clamp(3rem, 12vw, 12rem);
+  --nt-alert-countdown: clamp(4rem, 18vw, 18rem);
+
+  /* Space: a 4px step */
+  --nt-space-1: 0.25rem;
+  --nt-space-2: 0.5rem;
+  --nt-space-3: 0.75rem;
+  --nt-space-4: 1rem;
+  --nt-space-5: 1.25rem;
+  --nt-space-6: 1.5rem;
+  --nt-space-8: 2rem;
+  --nt-space-12: 3rem;
+  --nt-touch: 2.75rem;
+
+  /* Corners: the larger the thing, the rounder */
+  --nt-radius-control: 0.5rem;
+  --nt-radius-block: 0.75rem;
+  --nt-radius-panel: 1rem;
+  --nt-radius-prayer: clamp(0.75rem, 1vw, 1.5rem);
+  --nt-radius-pill: 999px;
+
+  /* Layers */
+  --nt-z-rail: 40;
+  --nt-z-alert: 45;
+  --nt-z-settings: 50;
+  --nt-z-dialog: 60;
+
+  /* Motion */
+  --nt-fast: 180ms;
+  --nt-enter: 220ms;
+  --nt-theme: 300ms;
+  --nt-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root, :root[data-theme='dark'], .nt-dark {
+  --nt-ground: #0f1c1e;
+  --nt-surface: #132628;
+  --nt-surface-sunk: #0d1e20;
+  --nt-surface-hover: #1a3538;
+  --nt-rail: #0a1618;
+  --nt-next: #0f3d40;
+  --nt-next-border: rgb(17 153 158 / 0.6);
+  --nt-next-text: #f0ebe0;
+  --nt-next-label: #7ba8ac;
+  --nt-next-iqamah: #6decb9;
+  --nt-badge-text: #e8c97e;
+  --nt-badge-bg: rgb(232 201 126 / 0.15);
+  --nt-badge-border: rgb(232 201 126 / 0.3);
+  --nt-field: #0d1e20;
+  --nt-field-border: #11999e;
+  --nt-focus: #e8c97e;
+  --nt-accent-text: #11999e;
+  --nt-warn-text: #fbbf24;
+  --nt-danger-text: #f87171;
+  --nt-success-text: #34d399;
+  --nt-line-strong: rgb(17 153 158 / 0.4);
+  --nt-tint: rgb(17 153 158 / 0.12);
+  --nt-text: #f0ebe0;
+  --nt-muted: #7ba8ac;
+  --nt-heritage: #e8c97e;
+  --nt-heritage-line: rgb(232 201 126 / 0.3);
+  --nt-iqamah: #6decb9;
+  --nt-accent: #11999e;
+  --nt-line: rgb(17 153 158 / 0.18);
+  --nt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40,0 L54,26 L80,40 L54,54 L40,80 L26,54 L0,40 L26,26Z' fill='none' stroke='%23ffffff' stroke-width='0.6' stroke-opacity='0.06'/%3E%3Cpath d='M40,26 L54,40 L40,54 L26,40Z' fill='none' stroke='%23ffffff' stroke-width='0.4' stroke-opacity='0.04'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='light'], .nt-light {
+  --nt-ground: #f2f8f8;
+  --nt-surface: #ffffff;
+  --nt-surface-sunk: #e4f2f2;
+  --nt-surface-hover: #e4f2f2;
+  --nt-rail: #e4f2f2;
+  --nt-next: #0d7a7f;
+  --nt-next-border: #0d7a7f;
+  --nt-next-text: #ffffff;
+  --nt-next-label: #ffffff;
+  --nt-next-iqamah: #ffffff;
+  --nt-badge-text: #0d7a7f;
+  --nt-badge-bg: #ffffff;
+  --nt-badge-border: #ffffff;
+  --nt-field: #ffffff;
+  --nt-field-border: #5a8a8e;
+  --nt-focus: #0d7a7f;
+  --nt-accent-text: #0d7478;
+  --nt-warn-text: #92400e;
+  --nt-danger-text: #b91c1c;
+  --nt-success-text: #047857;
+  --nt-line-strong: rgb(17 153 158 / 0.4);
+  --nt-tint: rgb(17 153 158 / 0.1);
+  --nt-text: #1a3035;
+  --nt-muted: #466d72;
+  --nt-heritage: #79530f;
+  --nt-heritage-line: rgb(121 83 15 / 0.3);
+  --nt-iqamah: #0a7a6e;
+  --nt-accent: #11999e;
+  --nt-line: rgb(17 153 158 / 0.15);
+  --nt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40,0 L54,26 L80,40 L54,54 L40,80 L26,54 L0,40 L26,26Z' fill='none' stroke='%2311999e' stroke-width='0.6' stroke-opacity='0.17'/%3E%3Cpath d='M40,26 L54,40 L40,54 L26,40Z' fill='none' stroke='%2311999e' stroke-width='0.4' stroke-opacity='0.11'/%3E%3C/svg%3E");
+}
+</style>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--nt-font); background: var(--nt-ground); color: var(--nt-text); line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background-color var(--nt-theme), color var(--nt-theme); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--nt-focus); outline-offset: 3px; }
+svg.i { width: 1.15em; height: 1.15em; flex: none; }
+code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 0.86em; overflow-wrap: anywhere; }
+
+header.top { background-image: var(--nt-pattern); background-size: 80px; padding: var(--nt-space-8) clamp(1rem, 4vw, 3rem) var(--nt-space-12); border-bottom: 1px solid var(--nt-line); }
+.bar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--nt-space-4); max-width: 74rem; margin: 0 auto var(--nt-space-8); }
+h1 { font-size: clamp(1.9rem, 4.5vw, 3.25rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.bar p { color: var(--nt-muted); max-width: 52ch; margin-top: var(--nt-space-3); }
+.switch-theme { display: inline-flex; align-items: center; gap: var(--nt-space-2); min-height: var(--nt-touch); padding: 0 var(--nt-space-4); border-radius: var(--nt-radius-control); border: 1px solid var(--nt-accent); background: var(--nt-surface); color: var(--nt-text); font: 700 var(--nt-text-sm) var(--nt-font); cursor: pointer; }
+
+.page { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--nt-space-12); max-width: 74rem; margin: 0 auto; padding: var(--nt-space-12) clamp(1rem, 4vw, 3rem); }
+nav.toc { position: sticky; top: var(--nt-space-6); align-self: start; display: flex; flex-direction: column; font-size: var(--nt-text-sm); }
+nav.toc a { text-decoration: none; padding: 0.35rem 0.75rem; border-left: 2px solid var(--nt-line); color: var(--nt-muted); font-weight: 600; }
+nav.toc a:hover { color: var(--nt-text); border-color: var(--nt-accent); }
+main { min-width: 0; }
+section.doc { padding-bottom: var(--nt-space-12); margin-bottom: var(--nt-space-12); border-bottom: 1px solid var(--nt-line); }
+section.doc:last-child { border: 0; }
+h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.2; margin-bottom: var(--nt-space-3); }
+h3 { font-size: var(--nt-text-lg); font-weight: 700; margin: var(--nt-space-8) 0 var(--nt-space-3); }
+p, li { max-width: 70ch; }
+p + p { margin-top: var(--nt-space-3); }
+ul.rules { padding-left: 1.2rem; display: grid; gap: var(--nt-space-2); margin-top: var(--nt-space-3); }
+.note { color: var(--nt-muted); font-size: var(--nt-text-sm); margin-top: var(--nt-space-3); }
+
+.scroll { overflow-x: auto; margin-top: var(--nt-space-3); }
+table { width: 100%; border-collapse: collapse; font-size: var(--nt-text-sm); }
+th, td { text-align: left; vertical-align: top; padding: var(--nt-space-2) var(--nt-space-3); border-bottom: 1px solid var(--nt-line); }
+th { font-weight: 700; color: var(--nt-muted); }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--nt-space-3); margin-top: var(--nt-space-4); }
+.sw { border: 1px solid var(--nt-line); border-radius: var(--nt-radius-block); background: var(--nt-surface); overflow: hidden; }
+.sw i { display: block; height: 4rem; border-bottom: 1px solid var(--nt-line); }
+.sw div { padding: var(--nt-space-2) var(--nt-space-3) var(--nt-space-3); font-size: var(--nt-text-xs); }
+.sw b { display: block; font-size: var(--nt-text-sm); }
+.sw span { color: var(--nt-muted); display: block; line-height: 1.4; }
+
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--nt-space-4); margin-top: var(--nt-space-4); }
+.stage { background: var(--nt-ground) var(--nt-pattern); background-size: auto, 80px; background-image: var(--nt-pattern); color: var(--nt-text); border: 1px solid var(--nt-line); border-radius: var(--nt-radius-panel); padding: var(--nt-space-4); display: grid; gap: var(--nt-space-3); align-content: start; min-width: 0; }
+
+/* Mosque screen specimen */
+.screen { display: grid; grid-template-columns: 55fr 45fr; gap: 2cqw; padding: 2.4cqw 2.4cqw 7cqw; position: relative; overflow: hidden; aspect-ratio: 16 / 9; background-color: var(--nt-ground); background-image: var(--nt-pattern); border: 1px solid var(--nt-line); border-radius: var(--nt-radius-panel); font-size: 1.45cqw; line-height: 1.3; }
+.screen-wrap { container-type: inline-size; max-width: 68rem; margin: 0 auto; }
+.screen .left { display: flex; flex-direction: column; gap: 1.6cqw; min-width: 0; }
+.screen .head { display: flex; justify-content: space-between; gap: 1cqw; }
+.screen .mosque { color: var(--nt-heritage); font-weight: 700; font-size: 1.4em; }
+.screen .place { color: var(--nt-accent-text); display: flex; align-items: center; gap: 0.3em; font-size: 0.8em; }
+.screen .greg { font-weight: 600; margin-top: 0.5em; }
+.screen .hij { color: var(--nt-heritage); font-size: 0.85em; }
+.screen .clock { font-size: 2.7em; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.025em; text-align: right; white-space: nowrap; line-height: 1.1; }
+.screen .clock small { color: var(--nt-accent-text); font-size: 0.36em; font-weight: 600; margin-left: 0.4em; letter-spacing: 0; }
+.screen .prayer { min-height: 0; }
+.screen .right { display: flex; flex-direction: column; justify-content: center; gap: 0.7cqw; min-width: 0; }
+.screen .prayer { font-size: 1em; padding: 0.35em 1em; gap: 0.8em; border-radius: 1cqw; }
+.screen .prayer .name { width: 5.6em; font-size: 0.95em; }
+.screen .prayer > svg { width: 1.3em; height: 1.3em; }
+.screen .prayer .fig { font-size: 1.35em; }
+.screen .prayer .lbl { font-size: 0.62em; }
+.screen .prayer .badge { width: 3.4em; }
+.screen .count { padding: 0.5em 1.4em; border-radius: 1cqw; }
+.screen .count .t { font-size: 1.7em; }
+.screen .count .k { font-size: 0.7em; }
+.screen .count .n { font-size: 1em; }
+.screen .hadith { flex: 1; min-height: 0; overflow: hidden; border-radius: 0.9cqw; padding: 1em 1.2em; }
+.screen .rail { position: absolute; inset: auto 0 0 0; font-size: 1em; }
+
+/* Components */
+.card { background: var(--nt-surface); border: 1px solid var(--nt-line); color: var(--nt-text); }
+.prayer { display: flex; align-items: center; gap: var(--nt-space-3); padding: var(--nt-space-2) var(--nt-space-4); border-radius: var(--nt-radius-block); background: var(--nt-surface); border: 1px solid var(--nt-line); color: var(--nt-text); min-width: 0; }
+.prayer > svg { color: var(--nt-accent); width: 1.4em; height: 1.4em; }
+.prayer .name { width: 5.5rem; flex: none; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--nt-text-sm); }
+.prayer .col { flex: 1; text-align: center; min-width: 0; white-space: nowrap; }
+.prayer .lbl { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--nt-muted); line-height: 1.3; }
+.prayer .fig { display: block; font-size: var(--nt-text-lg); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.prayer .iq { color: var(--nt-iqamah); font-weight: 600; }
+.prayer .badge { width: 3.6rem; flex: none; text-align: center; }
+.pill { display: inline-block; padding: 0.1em 0.7em; border-radius: var(--nt-radius-pill); border: 1px solid var(--nt-badge-border); background: var(--nt-badge-bg); color: var(--nt-badge-text); font-size: 0.65em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.prayer.next { background: var(--nt-next); border-color: var(--nt-next-border); color: var(--nt-next-text); animation: pulse 3s ease-in-out infinite; }
+.prayer.next .lbl { color: var(--nt-next-label); }
+.prayer.next .iq, .prayer.next > svg { color: var(--nt-next-iqamah); }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(17 153 158 / 0); } 50% { box-shadow: 0 0 20px 5px rgb(17 153 158 / 0.3); } }
+
+.count { text-align: center; border-radius: var(--nt-radius-prayer); padding: var(--nt-space-3) var(--nt-space-6); }
+.count .k { color: var(--nt-muted); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--nt-text-xs); font-weight: 500; }
+.count .n { color: var(--nt-heritage); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.count .t { font-size: var(--nt-text-xl); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+
+.banner { border-radius: var(--nt-radius-panel); padding: var(--nt-space-3) var(--nt-space-4); background: var(--nt-surface); border: 1px solid var(--nt-heritage-line); }
+.banner.janazah { border: 2px solid var(--nt-muted); }
+.banner .row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--nt-space-2); }
+.banner .title { color: var(--nt-heritage); font-weight: 700; }
+.banner.janazah .title { color: var(--nt-text); }
+.banner .when { color: var(--nt-iqamah); font-weight: 700; font-size: var(--nt-text-sm); font-variant-numeric: tabular-nums; }
+.banner .items { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--nt-space-2) var(--nt-space-6); margin-top: var(--nt-space-2); }
+.banner .items span { display: block; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--nt-muted); }
+.banner .items b { font-size: var(--nt-text-lg); font-variant-numeric: tabular-nums; }
+
+.hadith { border-radius: var(--nt-radius-block); padding: var(--nt-space-3) var(--nt-space-4); }
+.hadith .h { color: var(--nt-accent-text); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8em; }
+.hadith .src { color: var(--nt-heritage); font-weight: 500; font-size: 0.85em; margin-bottom: 0.5em; }
+.hadith .ar { font-family: var(--nt-font-arabic); text-align: right; font-size: 1.15em; line-height: 1.9; opacity: 0.8; max-width: none; }
+
+.rail { background: var(--nt-rail); border-top: 1px solid var(--nt-line); padding: 0.55em 0.6em; display: flex; gap: 1.2em; overflow: hidden; white-space: nowrap; color: var(--nt-text); }
+.chip { display: inline-flex; align-items: center; gap: 0.5em; background: var(--nt-surface); border: 1px solid var(--nt-line); border-radius: var(--nt-radius-pill); padding: 0.2em 0.9em; font-weight: 500; }
+.chip svg { color: var(--nt-accent); }
+
+.alert-spec { text-align: center; padding: var(--nt-space-8) var(--nt-space-4); justify-items: center; }
+.alert-spec .k { color: var(--nt-heritage); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+.alert-spec .big { font-size: 3.25rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+
+.row-wrap { display: flex; flex-wrap: wrap; gap: var(--nt-space-3); align-items: center; }
+.btn { font: 600 var(--nt-text-sm) var(--nt-font); border-radius: var(--nt-radius-block); padding: 0.6rem 1.25rem; border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: var(--nt-space-2); }
+.btn.primary { background: var(--nt-primary); color: var(--nt-on-primary); }
+.btn.primary:hover { background: var(--nt-primary-hover); }
+.btn.secondary { background: transparent; border-color: var(--nt-line); color: var(--nt-muted); }
+.btn.secondary:hover { color: var(--nt-text); background: var(--nt-surface-hover); }
+.btn.danger { background: var(--nt-danger); color: #fff; }
+.btn.link { background: none; color: var(--nt-danger-text); padding-inline: 0; text-decoration: underline; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn.icon { padding: 0.6rem; border-radius: var(--nt-radius-control); background: var(--nt-surface); border-color: var(--nt-line); color: var(--nt-muted); }
+.btn.icon:hover { color: var(--nt-accent); background: var(--nt-surface-hover); }
+
+label.f { display: block; font-size: var(--nt-text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--nt-muted); margin-bottom: 0.35rem; }
+.input { width: 100%; font: var(--nt-text-sm) var(--nt-font); padding: 0.5rem 0.75rem; border-radius: var(--nt-radius-control); border: 1px solid var(--nt-line); background: var(--nt-field); color: var(--nt-text); }
+.input { border-color: var(--nt-field-border); }
+.input:focus { outline: 2px solid var(--nt-focus); outline-offset: 1px; }
+.toggle { position: relative; width: 2.5rem; height: 1.375rem; border: 0; border-radius: 999px; background: var(--nt-toggle-off); cursor: pointer; flex: none; }
+.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; transition: transform var(--nt-fast); }
+.toggle[aria-checked='true'] { background: var(--nt-teal); }
+.toggle[aria-checked='true']::after { transform: translateX(18px); }
+.section-card { border-radius: var(--nt-radius-block); padding: var(--nt-space-4); background: var(--nt-surface); border: 1px solid var(--nt-line); }
+.section-card .t { display: flex; align-items: center; gap: var(--nt-space-2); color: var(--nt-accent-text); font-size: var(--nt-text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--nt-space-3); }
+.section-card .t::before { content: ''; width: 4px; height: 1rem; border-radius: 4px; background: var(--nt-teal); }
+.window { border-radius: var(--nt-radius-panel); overflow: hidden; border: 1px solid var(--nt-line); background: var(--nt-surface); }
+.window .wh { background: linear-gradient(90deg, var(--nt-teal-deep), var(--nt-primary-hover)); color: #fff; padding: var(--nt-space-4) var(--nt-space-5); font-weight: 700; display: flex; gap: var(--nt-space-3); align-items: center; }
+.window .wb { padding: var(--nt-space-4); display: grid; gap: var(--nt-space-3); }
+.window .wf { padding: var(--nt-space-3) var(--nt-space-4); border-top: 1px solid var(--nt-line); display: flex; gap: var(--nt-space-3); background: var(--nt-surface-sunk); }
+.window .wf .btn { flex: 1; justify-content: center; }
+.msg { border-radius: var(--nt-radius-block); padding: var(--nt-space-3) var(--nt-space-4); font-size: var(--nt-text-sm); border: 1px solid; }
+.msg.warn { color: var(--nt-warn-text); background: rgb(251 191 36 / 0.1); border-color: rgb(251 191 36 / 0.45); }
+.msg.error { color: var(--nt-danger-text); background: rgb(220 38 38 / 0.1); border-color: rgb(220 38 38 / 0.45); }
+.msg.ok { color: var(--nt-success-text); background: rgb(4 120 87 / 0.07); border-color: rgb(4 120 87 / 0.45); }
+.clockbar { background: var(--nt-warn); color: var(--nt-ink); text-align: center; font-weight: 600; font-size: var(--nt-text-sm); padding: var(--nt-space-2) var(--nt-space-4); }
+
+.prompt { border-radius: var(--nt-radius-block); border: 1px solid var(--nt-line-strong); background: var(--nt-surface); padding: var(--nt-space-4); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2); }
+.prompt b { display: block; font-size: var(--nt-text-sm); }
+.prompt p { font-size: var(--nt-text-xs); margin: var(--nt-space-1) 0 var(--nt-space-3); }
+.prompt .btn { padding: 0.35rem 0.75rem; font-size: var(--nt-text-xs); border-radius: var(--nt-radius-control); }
+.tabs { display: grid; gap: 2px; max-width: 12rem; }
+.tabs span { display: flex; gap: 0.6rem; align-items: center; padding: 0.55rem 0.75rem; border-radius: var(--nt-radius-block); font-size: var(--nt-text-sm); font-weight: 500; color: var(--nt-muted); }
+.tabs span.on { background: var(--nt-primary); color: var(--nt-on-primary); }
+.check { display: flex; gap: var(--nt-space-2); align-items: center; font-size: var(--nt-text-sm); min-height: var(--nt-touch); }
+.check input { width: 1.25rem; height: 1.25rem; accent-color: var(--nt-primary); }
+select.input { cursor: pointer; }
+.progress { height: 4px; border-radius: 4px; background: var(--nt-surface-sunk); overflow: hidden; }
+.progress i { display: block; width: 40%; height: 100%; background: var(--nt-teal); }
+
+.specimen { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: var(--nt-space-4); align-items: baseline; padding: var(--nt-space-3) 0; border-bottom: 1px solid var(--nt-line); }
+.specimen small { color: var(--nt-muted); font-size: var(--nt-text-xs); line-height: 1.5; }
+.specimen div { min-width: 0; overflow: hidden; white-space: nowrap; line-height: 1.3; }
+.urdu { font-family: var(--nt-font-urdu); line-height: 2.2; }
+.arabic { font-family: var(--nt-font-arabic); line-height: 1.9; }
+
+.boxes { display: flex; flex-wrap: wrap; gap: var(--nt-space-4); margin-top: var(--nt-space-4); align-items: flex-end; }
+.box { background: var(--nt-surface); border: 1px solid var(--nt-accent); width: 6.5rem; height: 4.5rem; display: grid; place-items: center; text-align: center; font-size: var(--nt-text-xs); line-height: 1.35; }
+.ramp { display: flex; align-items: flex-end; gap: var(--nt-space-3); flex-wrap: wrap; margin-top: var(--nt-space-4); font-size: var(--nt-text-xs); text-align: center; }
+.ramp i { display: block; background: var(--nt-teal); height: 1rem; margin: 0 auto var(--nt-space-1); }
+.wire { font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem; line-height: 1.35; padding: var(--nt-space-4); border-radius: var(--nt-radius-block); overflow-x: auto; margin-top: var(--nt-space-4); }
+.sky { height: 4.5rem; border-radius: var(--nt-radius-block); display: flex; align-items: flex-end; padding: var(--nt-space-2) var(--nt-space-3); font-size: var(--nt-text-xs); font-weight: 700; border: 1px solid var(--nt-line); }
+.sky span { background: rgb(15 28 30 / 0.75); color: #f0ebe0; padding: 0 0.5em; border-radius: 4px; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--nt-space-3); margin-top: var(--nt-space-4); }
+.icons div { display: flex; flex-direction: column; align-items: center; gap: var(--nt-space-2); padding: var(--nt-space-4) var(--nt-space-2); border-radius: var(--nt-radius-block); font-size: var(--nt-text-xs); text-align: center; }
+.icons svg { width: 1.8rem; height: 1.8rem; color: var(--nt-accent); }
+.ok-t { font-weight: 700; color: var(--nt-iqamah); }
+.low-t { font-weight: 700; color: var(--nt-heritage); }
+.chipcolor { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 0.35em; vertical-align: -1px; border: 1px solid var(--nt-line); }
+
+@media (max-width: 52rem) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: var(--nt-space-6); }
+  nav.toc { position: static; flex-direction: row; flex-wrap: wrap; gap: var(--nt-space-1); }
+  nav.toc a { border: 1px solid var(--nt-line); border-radius: var(--nt-radius-pill); }
+  .specimen { grid-template-columns: minmax(0, 1fr); gap: var(--nt-space-1); }
+  .prayer { gap: var(--nt-space-2); padding-inline: var(--nt-space-2); }
+  .prayer .name { width: 4.5rem; font-size: var(--nt-text-xs); }
+  .prayer .fig { font-size: var(--nt-text-sm); }
+  .prayer .badge { width: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <div>
+      <h1>Nimaaz Time Viewer design system</h1>
+      <p>One reference for the mosque screen, settings, account pages and everything added later. It grows from the design of today's mosque screen, with colours corrected where text was hard to read.</p>
+    </div>
+    <button type="button" class="switch-theme" id="theme"></button>
+  </div>
+
+  <div class="screen-wrap">
+    <div class="screen" role="img" aria-label="Example of the mosque screen: clock, dates, countdown and hadith on the left, prayer times on the right, announcements along the bottom">
+      <div class="left">
+        <div class="head">
+          <div>
+            <div class="mosque">Masjid Al-Nur</div>
+            <div class="place"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-map-pin i" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"></path></svg> Example location</div>
+            <div class="greg">Saturday, 5 December 2026</div>
+            <div class="hij">Hijri date</div>
+          </div>
+          <div>
+            <div class="clock">12:15:42<small>PM</small></div>
+            <div class="count card"><div class="k">Next prayer</div><div class="n">Dhuhr</div><div class="t">00:14:18</div></div>
+          </div>
+        </div>
+        <div class="hadith card">
+          <div class="h">Hadith</div>
+          <div class="src">Collection · number</div>
+          <p>The day's hadith sits here, Arabic above English, and scrolls slowly when it is longer than the card.</p>
+        </div>
+      </div>
+      <div class="right" id="screen-prayers"></div>
+      <div class="rail"><span class="chip"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-speakerphone i" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6"></path><path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5"></path><path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8"></path></svg> Please straighten the rows before the prayer begins</span><span class="chip"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-speakerphone i" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6"></path><path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5"></path><path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8"></path></svg> Qur'an class after Maghrib</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="toc" aria-label="Contents">
+  <a href="#principles">Principles</a>
+  <a href="#colour">Colour</a>
+  <a href="#type">Type</a>
+  <a href="#space">Space and shape</a>
+  <a href="#layout">Layout</a>
+  <a href="#motion">Motion</a>
+  <a href="#icons">Icons and pattern</a>
+  <a href="#screen-parts">Screen parts</a>
+  <a href="#controls">Controls</a>
+  <a href="#words">Words</a>
+  <a href="#access">Accessibility</a>
+  <a href="#use">In the code</a>
+</nav>
+
+<main>
+
+<section class="doc" id="principles">
+  <h2>Principles</h2>
+  <p>The screen hangs on a wall. Most people who read it are across a hall, did not set it up and cannot touch it. Settings are used by one volunteer, often on a phone.</p>
+  <ul class="rules">
+    <li><strong>Times come first.</strong> Nothing covers the prayer times for good. Every overlay can be closed or ends by itself.</li>
+    <li><strong>A wall screen never needs scrolling.</strong> When space runs short, the layout tightens, then leaves out the least needed things. It never shows a sliver of anything.</li>
+    <li><strong>Never guess.</strong> If settings or times cannot be loaded, say so and try again. Do not show made-up values.</li>
+    <li><strong>Quiet by default.</strong> Only the next prayer glows. Motion elsewhere is reading motion: the ticker and a long hadith.</li>
+    <li><strong>Two themes, one design.</strong> Dark runs from Maghrib to Fajr in automatic mode. Every part is designed in both.</li>
+    <li><strong>Both reading directions.</strong> Urdu is right to left. Clock, ticker and times keep their own left-to-right order.</li>
+  </ul>
+</section>
+
+<section class="doc" id="colour">
+  <h2>Colour</h2>
+  <p>Teal is the brand and marks what is active. Gold names things of the faith and the mosque: the mosque's name, the Hijri date, the next prayer's name, Eid and Ramadan. Mint marks iqamah in the dark theme. Everything else is ground, surface and text.</p>
+  <p>Use <code>--nt-accent</code> for icons and marks, <code>--nt-accent-text</code> for teal words, and <code>--nt-primary</code> behind white words. For borders and washes use <code>--nt-line</code>, <code>--nt-line-strong</code> and <code>--nt-tint</code>; they replace the many teal opacities in the code. Field outlines use <code>--nt-field-border</code>.</p>
+  <h3>Theme colours</h3>
+  <p class="note">These follow the theme switch above.</p>
+  <div class="swatches" id="sw-theme"></div>
+  <h3>Brand constants</h3>
+  <div class="swatches" id="sw-brand"></div>
+  <h3>Status colours</h3>
+  <div class="swatches" id="sw-status"></div>
+  <p class="note">Amber asks for attention (wrong clock, school not chosen, a question before saving). Red is for failure and permanent deletion. Green confirms. Always pair the colour with words.</p>
+  <h3>Loading backgrounds by time of day</h3>
+  <p>Used only behind the screen shown while the first prayer times load.</p>
+  <div class="swatches" id="skies"></div>
+</section>
+
+<section class="doc" id="type">
+  <h2>Type</h2>
+  <p>Nunito Sans does all Latin text. Its open, rounded figures stay legible from a distance. Weights: 400 body, 500 supporting, 600 labels and buttons, 700 times and titles, 800 page headings.</p>
+  <ul class="rules">
+    <li>Every time, countdown and count uses tabular figures, so digits do not shift each second.</li>
+    <li>Times read as 12-hour with AM or PM. The running clock pads the hour: 05:07:09.</li>
+    <li>Uppercase with wide spacing is kept for short labels on cards and settings blocks. Never for a sentence, and never in Urdu.</li>
+  </ul>
+  <h3>Display scale</h3>
+  <p class="note">Sizes grow with the screen. Resize the window to see them move.</p>
+  <div id="scale-screen"></div>
+  <p class="note">In the code these are the <code>text-screen-*</code> and <code>text-alert-*</code> classes. Do not write a <code>clamp()</code> size into a component.</p>
+  <h3>Fixed scale</h3>
+  <p class="note">Settings, account pages, dialogs and prompts. On phones, fields are at least 16px so the browser does not zoom.</p>
+  <div id="scale-fixed"></div>
+  <h3>Arabic and Urdu</h3>
+  <div class="pair">
+    <div class="stage">
+      <p class="note">Arabic quotation: Noto Naskh Arabic, right aligned, line height 1.9, marked <code>lang="ar"</code>.</p>
+      <p class="arabic" lang="ar" dir="rtl" style="font-size:1.8rem">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+    </div>
+    <div class="stage">
+      <p class="note">Urdu: Latin letters stay in Nunito Sans, Urdu letters use Noto Nastaliq Urdu. No letter spacing. Short labels are enlarged 1.3 times (<code>.script-label</code>).</p>
+      <p class="urdu" lang="ur" dir="rtl" style="font-size:1.6rem">فجر، ظہر، عصر، مغرب، عشاء</p>
+    </div>
+  </div>
+</section>
+
+<section class="doc" id="space">
+  <h2>Space and shape</h2>
+  <p>Space steps in fours. On the screen, padding and gaps use <code>clamp()</code> with both width and height, so a short television tightens before it overflows.</p>
+  <div class="ramp" id="ramp"></div>
+  <h3>Corners</h3>
+  <div class="boxes">
+    <div class="box" style="border-radius:var(--nt-radius-control)">control<br>8px</div>
+    <div class="box" style="border-radius:var(--nt-radius-block)">block<br>12px</div>
+    <div class="box" style="border-radius:var(--nt-radius-panel)">panel<br>16px</div>
+    <div class="box" style="border-radius:var(--nt-radius-prayer)">prayer card<br>12–24px</div>
+    <div class="box" style="border-radius:var(--nt-radius-pill)">pill</div>
+  </div>
+  <h3>Depth</h3>
+  <p>On the screen, depth comes from surface colour and a 1px teal line, not shadow. Shadows belong only to things that float above it: settings, dialogs and corner prompts. A 2px border is reserved for the janazah notice.</p>
+  <h3>Layers</h3>
+  <div class="scroll"><table>
+    <tr><th>Layer</th><th>z-index</th><th>Holds</th></tr>
+    <tr><td><code>--nt-z-rail</code></td><td>40</td><td>Announcement ticker, corner prompts</td></tr>
+    <tr><td><code>--nt-z-alert</code></td><td>45</td><td>Prayer alert covering the screen</td></tr>
+    <tr><td><code>--nt-z-settings</code></td><td>50</td><td>Settings and setup</td></tr>
+    <tr><td><code>--nt-z-dialog</code></td><td>60</td><td>Dialogs, wrong-clock bar</td></tr>
+  </table></div>
+</section>
+
+<section class="doc" id="layout">
+  <h2>Layout</h2>
+  <p>The screen has two columns, 55% for information and 45% for prayer times, with the ticker across the bottom. The columns apply from 1024px wide, or from 800 by 480 in landscape, because many televisions report only 960 by 540. In Tailwind this is the <code>wide:</code> variant. Narrower screens stack in one column.</p>
+<pre class="wire card">wide                                         narrow
+┌─────────────────────┬─────────────────┐    ┌──────────────┐
+│ mosque        clock │ Fajr            │    │      buttons │
+│ dates     countdown │ Sunrise         │    │ mosque clock │
+│                     │ Dhuhr   ← next  │    │    countdown │
+│ highlights          │ Asr             │    │ highlights   │
+│ hadith or picture   │ Maghrib         │    │ hadith       │
+│ buttons             │ Isha            │    │ Fajr …       │
+├─────────────────────┴─────────────────┤    ├──────────────┤
+│ announcement ticker                   │    │ ticker       │
+└───────────────────────────────────────┘    └──────────────┘</pre>
+  <h3>When the prayer column is too tall</h3>
+  <p>The column measures itself and takes these steps in order, stopping as soon as everything fits.</p>
+  <div class="scroll"><table>
+    <tr><th>Step</th><th>Change</th></tr>
+    <tr><td>Roomy</td><td>Each card shows its own Adhan and Iqamah labels.</td></tr>
+    <tr><td>Dense</td><td>One line per card; one row of column headings at the top.</td></tr>
+    <tr><td>Fewer</td><td>Midnight and last third of the night are left out.</td></tr>
+    <tr><td>Tight</td><td>Smaller figures and the smallest gaps.</td></tr>
+  </table></div>
+  <p class="note">Prayer cards ease their colours only. A size that eases is measured half way, and the column is tightened further than it needs.</p>
+  <h3>Highlights under the clock</h3>
+  <ul class="rules">
+    <li>Janazah first, then Ramadan, then Eid. Panels sit side by side from 14rem each.</li>
+    <li>A single janazah notice takes the full row. With more than two, they take turns every 15 seconds.</li>
+    <li>Panels share each row, so none sits beside an empty space.</li>
+    <li>When they do not fit at their usual size, they all take smaller sizes and tighter padding.</li>
+    <li>The hadith or picture gets the remaining height. Under 6rem it is hidden.</li>
+  </ul>
+  <h3>Settings and account pages</h3>
+  <ul class="rules">
+    <li>Settings: at most 680px wide and 92% of the height; a side list of tabs from 768px, five tabs across the top below that; full screen below 640px.</li>
+    <li>Account pages: one centred card, at most 28rem.</li>
+    <li>Reading pages (privacy, terms): one column of under 80 characters, left aligned.</li>
+    <li>Corner prompts: one stack, at most 22rem, above the screen buttons.</li>
+  </ul>
+</section>
+
+<section class="doc" id="motion">
+  <h2>Motion</h2>
+  <div class="scroll"><table>
+    <tr><th>Motion</th><th>Timing</th><th>Purpose</th></tr>
+    <tr><td>Next prayer glow</td><td>3s, ease in and out, repeating</td><td>Finds the next prayer from across the room</td></tr>
+    <tr><td>Ticker</td><td>Linear; at least 30s a pass, longer for more text</td><td>Reading speed stays steady</td></tr>
+    <tr><td>Hadith scroll</td><td>16px a second; waits 4s, rests 6s at the end</td><td>Shows a long hadith whole</td></tr>
+    <tr><td>Window opening</td><td>220ms <code>--nt-ease-enter</code>; backdrop 180ms</td><td>Shows what appeared</td></tr>
+    <tr><td>Theme change</td><td>300ms colour fade</td><td>Dusk and dawn change without a flash</td></tr>
+  </table></div>
+  <p class="note">Add no entrance animations or hover movement. With reduced motion requested, nothing glides or pulses: ticker notices and long hadith change in steps every 8 seconds, and the next prayer stays marked by its colour and badge.</p>
+</section>
+
+<section class="doc" id="icons">
+  <h2>Icons and pattern</h2>
+  <p>Tabler outline icons, stroke 1.5 on prayer cards and 1.75 to 2 in controls. An icon alone needs an accessible name. Each prayer keeps its own icon.</p>
+  <div class="icons">
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sunrise i" aria-hidden="true"><path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0"></path><path d="M3 21l18 0"></path><path d="M12 9v-6l3 3m-6 0l3 -3"></path></svg> Fajr</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sun-low i" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M4 12h.01"></path><path d="M12 4v.01"></path><path d="M20 12h.01"></path><path d="M12 20v.01"></path><path d="M6.31 6.31l-.01 -.01"></path><path d="M17.71 6.31l-.01 -.01"></path><path d="M17.7 17.7l.01 .01"></path><path d="M6.3 17.7l.01 .01"></path></svg> Sunrise</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sun i" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path></svg> Dhuhr</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-building-mosque i" aria-hidden="true"><path d="M3 21h7v-2a2 2 0 1 1 4 0v2h7"></path><path d="M4 21v-10"></path><path d="M20 21v-10"></path><path d="M4 16h3v-3h10v3h3"></path><path d="M17 13a5 5 0 0 0 -10 0"></path><path d="M21 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5"></path><path d="M5 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5"></path><path d="M12 2a2 2 0 1 0 2 2"></path><path d="M12 6v2"></path></svg> Jumu'ah, mosque</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sun-high i" aria-hidden="true"><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656"></path><path d="M6.343 17.657l-1.414 1.414"></path><path d="M6.343 6.343l-1.414 -1.414"></path><path d="M17.657 6.343l1.414 -1.414"></path><path d="M17.657 17.657l1.414 1.414"></path><path d="M4 12h-2"></path><path d="M12 4v-2"></path><path d="M20 12h2"></path><path d="M12 20v2"></path></svg> Asr</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sunset i" aria-hidden="true"><path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0"></path><path d="M3 21l18 0"></path><path d="M12 3v6l3 -3m-6 0l3 3"></path></svg> Maghrib</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-moon i" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"></path></svg> Isha, dark theme</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-moon-stars i" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"></path><path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"></path><path d="M19 11h2m-1 -1v2"></path></svg> Midnight</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-stars i" aria-hidden="true"><path d="M17.8 19.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138"></path><path d="M6.2 19.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138"></path><path d="M12 9.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138"></path></svg> Last third</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-speakerphone i" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6"></path><path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5"></path><path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8"></path></svg> Notices</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-clock i" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path><path d="M12 7v5l3 3"></path></svg> Prayers tab</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-book i" aria-hidden="true"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"></path><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"></path><path d="M3 6l0 13"></path><path d="M12 6l0 13"></path><path d="M21 6l0 13"></path></svg> Hadith tab</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-user i" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg> Account tab</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-maximize i" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"></path><path d="M4 16v2a2 2 0 0 0 2 2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M16 20h2a2 2 0 0 0 2 -2v-2"></path></svg> Full screen</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-device-mobile-off i" aria-hidden="true"><path d="M7.159 3.185c.256 -.119 .54 -.185 .841 -.185h8a2 2 0 0 1 2 2v9m0 4v1a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-13"></path><path d="M11 4h2"></path><path d="M3 3l18 18"></path><path d="M12 17v.01"></path></svg> Silence phone</div>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-map-pin i" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"></path></svg> Location</div>
+  </div>
+  <h3>Eight-point star lattice</h3>
+  <p>An 80px tile of interlocking stars with a turned square inside. It sits behind the screen, the prayer alert and the settings header, always faint enough that text reads as if it were plain. White strokes on dark and teal headers, teal strokes on the light ground. It is the app's one ornament: add no other.</p>
+  <div class="pair">
+    <div class="stage nt-dark" style="height:11rem"></div>
+    <div class="stage nt-light" style="height:11rem"></div>
+  </div>
+</section>
+
+<section class="doc" id="screen-parts">
+  <h2>Screen parts</h2>
+  <h3>Prayer card</h3>
+  <p>Icon, name, adhan, iqamah, badge, always in that order. Resting cards are not faded: the next card already stands out by its surface, glow and badge. Sunrise and the night times have no Adhan label.</p>
+  <div class="pair"><div class="stage nt-dark" data-prayers></div><div class="stage nt-light" data-prayers></div></div>
+  <h3>Countdown</h3>
+  <p>What is next, its name in gold, then the time remaining as the largest thing in the card. For tomorrow's Fajr the label says so.</p>
+  <div class="pair">
+    <div class="stage nt-dark"><div class="count card"><div class="k">Next prayer</div><div class="n">Asr</div><div class="t">02:41:09</div></div></div>
+    <div class="stage nt-light"><div class="count card"><div class="k">Next prayer · Tomorrow</div><div class="n">Fajr</div><div class="t">06:00:30</div></div></div>
+  </div>
+  <h3>Highlight panels</h3>
+  <p>A title and when it happens on one line, the times in a row beneath. Gold border for Ramadan and Eid. Janazah is plain and heavier, without gold: it is solemn, not festive.</p>
+  <div class="pair" data-both="banners"></div>
+  <template id="banners">
+    <div class="banner janazah"><div class="row"><span class="title">Janazah prayer</span><span class="when">Today · 1:45 PM</span></div><p>Notice text, as the mosque typed it.</p><p class="note">Place of the prayer</p></div>
+    <div class="banner"><div class="row"><span class="title">☾ Ramadan · Day 12</span><span class="when">Iftar in 01:45:00</span></div><div class="items"><div><span>Sehri ends</span><b>5:20 AM</b></div><div><span>Iftar</span><b>5:45 PM</b></div><div><span>Taraweeh</span><b>7:30 PM</b></div></div></div>
+    <div class="banner"><div class="row"><span class="title">Eid al-Fitr prayer</span><span class="when">Tomorrow · Fri, 20 Nov 2026</span></div><div class="items" style="justify-content:flex-start"><div><span>Jamaat 1</span><b>7:30 AM</b></div><div><span>Jamaat 2</span><b>9:00 AM</b></div></div></div>
+  </template>
+  <h3>Prayer alert</h3>
+  <p>Covers the screen around each prayer in three turns: the adhan, the countdown to iqamah, then a request to silence phones. "Show prayer times" always closes it.</p>
+  <div class="pair" data-both="alert"></div>
+  <template id="alert"><div class="alert-spec" style="display:grid;gap:.75rem"><p class="k">Dhuhr iqamah in</p><p class="big">04:59</p><p>at 12:45 PM</p><button type="button" class="btn secondary">Show prayer times</button></div></template>
+  <h3>Hadith card and ticker</h3>
+  <div class="pair">
+    <div class="stage nt-dark"><div class="hadith card"><div class="h">Hadith</div><div class="src">Collection · number · Book</div><p class="ar" lang="ar" dir="rtl">النص العربي</p><p>The English text, left to right even on an Urdu screen.</p></div></div>
+    <div class="stage nt-light" style="padding:0"><div style="padding:1rem">The ticker runs along the bottom in a darker rail, each notice in its own pill. A scheduled iqamah change is announced before the mosque's own notices.</div><div class="rail"><span class="chip"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-speakerphone i" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6"></path><path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5"></path><path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8"></path></svg> Asr iqamah changes on Friday</span></div></div>
+  </div>
+</section>
+
+<section class="doc" id="controls">
+  <h2>Controls</h2>
+  <h3>Buttons</h3>
+  <p>One filled teal button per view, for the main action. Cancel and other choices are outlined. Red filled is only for the step that destroys something; the way into it is a plain red text button. Screen buttons are small icon buttons that stay out of the way.</p>
+  <div class="pair" data-both="buttons"></div>
+  <template id="buttons">
+    <div class="row-wrap"><button type="button" class="btn primary">Save Settings</button><button type="button" class="btn secondary">Cancel</button><button type="button" class="btn primary" disabled>Saving…</button></div>
+    <div class="row-wrap"><button type="button" class="btn danger">Delete permanently</button><button type="button" class="btn link">Delete account…</button></div>
+    <div class="row-wrap"><button type="button" class="btn icon" aria-label="Switch theme"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sun i" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path></svg></button><button type="button" class="btn icon" aria-label="Enter full screen"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-maximize i" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"></path><path d="M4 16v2a2 2 0 0 0 2 2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M16 20h2a2 2 0 0 0 2 -2v-2"></path></svg></button><button type="button" class="btn icon" aria-label="Settings"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-settings i" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"></path><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path></svg></button></div>
+  </template>
+  <h3>Settings window, fields and switches</h3>
+  <p>A teal header with the lattice, titled blocks with a short teal bar, and a footer that always shows Cancel and Save. Every field has a visible label. A switch is for on or off; use a checkbox for consent.</p>
+  <div class="pair" data-both="window"></div>
+  <template id="window">
+    <div class="window">
+      <div class="wh"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-building-mosque i" aria-hidden="true"><path d="M3 21h7v-2a2 2 0 1 1 4 0v2h7"></path><path d="M4 21v-10"></path><path d="M20 21v-10"></path><path d="M4 16h3v-3h10v3h3"></path><path d="M17 13a5 5 0 0 0 -10 0"></path><path d="M21 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5"></path><path d="M5 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5"></path><path d="M12 2a2 2 0 1 0 2 2"></path><path d="M12 6v2"></path></svg> Settings</div>
+      <div class="wb">
+        <div class="section-card"><div class="t">Mosque Name</div><label class="f">Name</label><input class="input" value="Masjid Al-Nur"></div>
+        <div class="section-card"><div class="t">Hadith</div><div class="row-wrap" style="justify-content:space-between"><span>Show the daily hadith</span><button type="button" class="toggle" role="switch" aria-checked="true" aria-label="Show the daily hadith"></button></div></div>
+      </div>
+      <div class="wf"><button type="button" class="btn secondary">Cancel</button><button type="button" class="btn primary">Save Settings</button></div>
+    </div>
+  </template>
+  <h3>Messages</h3>
+  <div class="pair" data-both="messages"></div>
+  <template id="messages">
+    <div class="msg warn">Correct it, or choose Save anyway.</div>
+    <div class="msg error">That password is not correct.</div>
+    <div class="msg ok">Check your email for the link to choose a new password.</div>
+    <div class="clockbar">This device's clock is wrong. Set the date and time in the device settings.</div>
+  </template>
+  <h3>Tabs, choices and progress</h3>
+  <p>Settings tabs fill the active one. A list of choices uses native radio buttons, checkboxes and selects, each inside its label. Work that takes a while, such as downloading prayer times, shows a thin bar with a count.</p>
+  <div class="pair" data-both="choices"></div>
+  <template id="choices">
+    <div class="tabs"><span class="on"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-building-mosque i" aria-hidden="true"><path d="M3 21h7v-2a2 2 0 1 1 4 0v2h7"></path><path d="M4 21v-10"></path><path d="M20 21v-10"></path><path d="M4 16h3v-3h10v3h3"></path><path d="M17 13a5 5 0 0 0 -10 0"></path><path d="M21 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5"></path><path d="M5 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5"></path><path d="M12 2a2 2 0 1 0 2 2"></path><path d="M12 6v2"></path></svg> General</span><span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-clock i" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path><path d="M12 7v5l3 3"></path></svg> Prayers</span><span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-speakerphone i" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6"></path><path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5"></path><path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8"></path></svg> Notices</span></div>
+    <label class="check"><input type="checkbox" checked> Sahih al-Bukhari</label>
+    <label class="f">Theme on this screen<select class="input"><option>Automatic: dark from Maghrib to Fajr</option></select></label>
+    <div><div class="progress"><i></i></div><p class="note">Syncing prayer data 5/12</p></div>
+  </template>
+  <h3>Corner prompt and dialog</h3>
+  <div class="pair" data-both="floating"></div>
+  <template id="floating">
+    <div class="prompt"><b>Verify your email</b><p>A verified email is how you get back in if you forget the password.</p><div class="row-wrap"><button type="button" class="btn primary">Send link</button><button type="button" class="btn secondary">Later</button></div></div>
+    <div class="prompt" style="border-radius:var(--nt-radius-panel)"><b style="font-size:var(--nt-text-lg)">Send feedback</b><p>Say which mosque screen or device you mean, and never include a password.</p><button type="button" class="btn primary" style="width:100%;justify-content:center">Close</button></div>
+  </template>
+  <h3>Other parts</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Rule</th></tr>
+    <tr><td>Setup steps</td><td>The Settings window, 560px wide, with the step and its number in the header. Skip on the left, Back and Continue on the right.</td></tr>
+    <tr><td>Location search</td><td>One field with Search and Use my location icon buttons; results drop below; the chosen place and the map credit sit underneath.</td></tr>
+    <tr><td>Picture announcement</td><td>Takes the hadith's place, whole picture without cropping, optional caption beneath.</td></tr>
+    <tr><td>Hadith loading</td><td>The card's shape with pulsing lines.</td></tr>
+    <tr><td>Legal pages</td><td>A reading column with headings in <code>--nt-text-lg</code> and underlined links in <code>--nt-accent-text</code>.</td></tr>
+  </table></div>
+  <h3>Which surface to use</h3>
+  <div class="scroll"><table>
+    <tr><th>Need</th><th>Use</th></tr>
+    <tr><td>A question about the form being saved</td><td>An amber bar above the Settings footer, answered there. Not a browser confirm box.</td></tr>
+    <tr><td>Something the account holder should do, not urgent</td><td>A corner prompt with a way to put it off</td></tr>
+    <tr><td>Extra information asked for by a click</td><td>A small dialog with Close; Escape and a click outside also close it; focus returns afterwards</td></tr>
+    <tr><td>A problem that makes the times wrong</td><td>The amber bar across the top</td></tr>
+    <tr><td>Nothing can be shown yet</td><td>A full-page state that says what is happening, retries by itself and offers a button</td></tr>
+  </table></div>
+</section>
+
+<section class="doc" id="words">
+  <h2>Words</h2>
+  <ul class="rules">
+    <li>Plain words and short sentences. Many readers use English as a second language.</li>
+    <li>Say what a button does: "Save Settings", "Send link", "Delete permanently". "Save anyway" when overriding a warning.</li>
+    <li>An error says what happened and what to do next: "Prayer times could not be loaded. Check the internet connection. This screen tries again every 30 seconds."</li>
+    <li>Write every new phrase through <code>t()</code> with its Urdu entry in <code>src/i18n/ur.ts</code>.</li>
+  </ul>
+  <div class="scroll"><table>
+    <tr><th>Use</th><th>Meaning</th></tr>
+    <tr><td>Adhan</td><td>The call to prayer; each prayer's listed time. The countdown runs to it.</td></tr>
+    <tr><td>Iqamah</td><td>The start of the congregation.</td></tr>
+    <tr><td>Jamaat</td><td>One congregation. Friday can have several.</td></tr>
+    <tr><td>Jumu'ah</td><td>The Friday prayer; its cards appear on Fridays.</td></tr>
+    <tr><td>Screen</td><td>A device left showing the display in a mosque.</td></tr>
+    <tr><td>Display</td><td>What a screen shows.</td></tr>
+    <tr><td>Notice</td><td>Text shown between set dates.</td></tr>
+  </table></div>
+</section>
+
+<section class="doc" id="access">
+  <h2>Accessibility</h2>
+  <ul class="rules">
+    <li>Text contrast of at least 4.5 to 1; 3 to 1 for large figures (24px, or 18.7px bold) and for field outlines, switches and focus rings. Card borders are decoration and are exempt.</li>
+    <li>Touch targets of at least 44px in Settings on phones.</li>
+    <li>A visible focus ring on everything that can be focused: 2 to 3px in <code>--nt-focus</code>, clear of the edge.</li>
+    <li>Every field and switch has an accessible name. A placeholder is not a label.</li>
+    <li>Colour never carries meaning alone: the next prayer also has a badge.</li>
+    <li>Mark languages (<code>lang</code>) and direction (<code>dir</code>); use <code>dir="auto"</code> for text the mosque typed.</li>
+  </ul>
+  <h3>Measured contrast of the tokens</h3>
+  <p class="note">Calculated on this page from the token values, against the level each pair needs.</p>
+  <div class="scroll"><table id="contrast"></table></div>
+</section>
+
+<section class="doc" id="use">
+  <h2>In the code</h2>
+  <p>The values live in the <code>&lt;style id="tokens"&gt;</code> block at the top of this file, copied into <code>src/index.css</code>. <code>tailwind.config.js</code> names them. Dark applies until <code>data-theme="light"</code> is set on the root element, which <code>applyTheme()</code> in <code>src/display/theme.ts</code> does, so components do not choose colours by theme.</p>
+  <div class="scroll"><table>
+    <tr><th>Need</th><th>Write</th></tr>
+    <tr><td>Colour</td><td><code>bg-ground</code>, <code>bg-surface</code>, <code>text-ink</code>, <code>text-muted</code>, <code>text-heritage</code>, <code>text-iqamah</code>, <code>text-accent-ink</code>, <code>border-line</code></td></tr>
+    <tr><td>Whole page</td><td><code>page</code></td></tr>
+    <tr><td>Buttons</td><td><code>btn</code> with <code>btn-primary</code>, <code>btn-secondary</code> or <code>btn-danger</code>; <code>btn-sm</code>; <code>btn-icon</code>; <code>link</code></td></tr>
+    <tr><td>Fields</td><td><code>field</code>, <code>field-sm</code>, <code>field-label</code></td></tr>
+    <tr><td>Surfaces</td><td><code>card</code>, <code>row</code>, <code>prompt</code>, <code>window</code> with <code>window-header</code></td></tr>
+    <tr><td>Messages</td><td><code>msg</code> with <code>msg-warn</code>, <code>msg-error</code> or <code>msg-ok</code></td></tr>
+    <tr><td>Ornament</td><td><code>lattice</code>, <code>lattice-on-teal</code>; the app mark is <code>AppMark</code></td></tr>
+  </table></div>
+  <p class="note">Tailwind cannot add its opacity suffix (such as <code>/50</code>) to a plain variable colour. Give a faded colour its own token. Avoid newer CSS such as <code>color-mix()</code>: many mosque televisions have old browsers.</p>
+  <h3>Before adding a part</h3>
+  <ul class="rules">
+    <li>Does it work in both themes, in Urdu, and at 800 by 480?</li>
+    <li>Does it use a token for every colour, size and corner?</li>
+    <li>Can it be read from across the hall, or, in Settings, used with a thumb?</li>
+    <li>If it covers the times, how does it go away?</li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s)
+const $$ = (s, el = document) => [...el.querySelectorAll(s)]
+const root = document.documentElement
+const make = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content }
+const token = (name, el = root) => getComputedStyle(el).getPropertyValue(name).trim()
+
+const ICON = {"Fajr":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-sunrise i\" aria-hidden=\"true\"><path d=\"M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0\"></path><path d=\"M3 21l18 0\"></path><path d=\"M12 9v-6l3 3m-6 0l3 -3\"></path></svg>","SunLow":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-sun-low i\" aria-hidden=\"true\"><path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"></path><path d=\"M4 12h.01\"></path><path d=\"M12 4v.01\"></path><path d=\"M20 12h.01\"></path><path d=\"M12 20v.01\"></path><path d=\"M6.31 6.31l-.01 -.01\"></path><path d=\"M17.71 6.31l-.01 -.01\"></path><path d=\"M17.7 17.7l.01 .01\"></path><path d=\"M6.3 17.7l.01 .01\"></path></svg>","Sun":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-sun i\" aria-hidden=\"true\"><path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"></path><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"></path></svg>","SunHigh":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-sun-high i\" aria-hidden=\"true\"><path d=\"M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656\"></path><path d=\"M6.343 17.657l-1.414 1.414\"></path><path d=\"M6.343 6.343l-1.414 -1.414\"></path><path d=\"M17.657 6.343l1.414 -1.414\"></path><path d=\"M17.657 17.657l1.414 1.414\"></path><path d=\"M4 12h-2\"></path><path d=\"M12 4v-2\"></path><path d=\"M20 12h2\"></path><path d=\"M12 20v2\"></path></svg>","Sunset":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-sunset i\" aria-hidden=\"true\"><path d=\"M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0\"></path><path d=\"M3 21l18 0\"></path><path d=\"M12 3v6l3 -3m-6 0l3 3\"></path></svg>","Moon":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-moon i\" aria-hidden=\"true\"><path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\"></path></svg>"}
+const PRAYERS = [
+  ['Fajr', 'Fajr', '5:30 AM', '5:50 AM'], ['Sunrise', 'SunLow', '6:45 AM'], ['Dhuhr', 'Sun', '12:30 PM', '12:45 PM', true],
+  ['Asr', 'SunHigh', '3:30 PM', '3:45 PM'], ['Maghrib', 'Sunset', '5:45 PM', '5:50 PM'], ['Isha', 'Moon', '7:15 PM', '7:30 PM'],
+]
+const card = ([name, icon, adhan, iqamah, next]) => `<div class="prayer${next ? ' next' : ''}">${ICON[icon]}<span class="name">${name}</span>
+  <span class="col">${name === 'Sunrise' ? '' : '<span class="lbl">Adhan</span>'}<span class="fig">${adhan}</span></span>
+  <span class="col">${iqamah ? `<span class="lbl">Iqamah</span><span class="fig iq">${iqamah}</span>` : ''}</span>
+  <span class="badge">${next ? '<span class="pill">Next</span>' : ''}</span></div>`
+$('#screen-prayers').innerHTML = PRAYERS.map(card).join('')
+$$('[data-prayers]').forEach((el) => { el.innerHTML = [PRAYERS[1], PRAYERS[2], PRAYERS[3]].map(card).join('') })
+$$('[data-both]').forEach((el) => {
+  for (const theme of ['nt-dark', 'nt-light']) {
+    const stage = document.createElement('div')
+    stage.className = `stage ${theme}`
+    stage.append(document.getElementById(el.dataset.both).content.cloneNode(true))
+    el.append(stage)
+  }
+})
+$$('[role=switch]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true')))
+
+const swatch = (name, use, value) => `<div class="sw"><i style="background:var(${name})"></i><div><b>${value}</b><code>${name}</code><span>${use}</span></div></div>`
+const THEME = [['--nt-ground', 'Page behind everything'], ['--nt-surface', 'Cards and panels'], ['--nt-surface-sunk', 'Sidebars, footers, dark fields'], ['--nt-surface-hover', 'Hovered buttons'], ['--nt-rail', 'Ticker'], ['--nt-next', 'Next prayer card'], ['--nt-text', 'Main text and figures'], ['--nt-muted', 'Labels and supporting text'], ['--nt-heritage', 'Mosque name, Hijri date, Eid, Ramadan'], ['--nt-iqamah', 'Iqamah and countdown to an event'], ['--nt-accent', 'Icons and marks'], ['--nt-accent-text', 'Teal words and links'], ['--nt-line', 'Card borders'], ['--nt-line-strong', 'Outlined buttons and prompts'], ['--nt-tint', 'Selected and hovered washes'], ['--nt-field', 'Fields'], ['--nt-field-border', 'Field outlines'], ['--nt-focus', 'Focus ring']]
+const BRAND = [['--nt-teal', 'Brand, icons, switches'], ['--nt-primary', 'Behind white words'], ['--nt-teal-deep', 'Header gradient end'], ['--nt-mint', 'Iqamah on dark'], ['--nt-night', 'Dark ground'], ['--nt-ivory', 'Text on dark'], ['--nt-ink', 'Text on light']]
+const STATUS = [['--nt-warn', 'Attention bar'], ['--nt-warn-text', 'Warning words'], ['--nt-danger', 'Deletion button'], ['--nt-danger-text', 'Failure words'], ['--nt-success-text', 'Confirming words']]
+const SKIES = [['Night', '#0f1c1e, #1a3035, #0f1c1e'], ['Dawn', '#1a3035, #11999e, #6decb9'], ['Morning', '#11999e, #6decb9, #f2f8f8'], ['Day', '#f2f8f8, #e0faf4, #f2f8f8'], ['Afternoon', '#f2f8f8, #6decb9, #11999e'], ['Sunset', '#11999e, #1a3035, #0f1c1e'], ['Evening', '#0f1c1e, #11999e, #1a3035']]
+$('#skies').innerHTML = SKIES.map(([n, c]) => `<div class="sky" style="background:linear-gradient(135deg, ${c})"><span>${n}</span></div>`).join('')
+
+const SCREEN = [['heading', 'Panel heading', 'Janazah prayer', 700], ['small', 'Supporting lines', 'University of Islamic Sciences', 500], ['clock', 'Clock', '12:15:42', 700], ['countdown', 'Countdown', '00:14:18', 700], ['title', 'Mosque name', 'Masjid Al-Nur', 700], ['time', 'Prayer time', '12:45 PM', 700], ['time-tight', 'Prayer time, tight', '12:45 PM', 700], ['date', 'Date', 'Saturday, 5 December 2026', 600], ['body', 'Hadith and ticker', 'Straighten the rows', 400], ['name', 'Prayer name', 'MAGHRIB', 700], ['label', 'Panel label', 'SEHRI ENDS', 600], ['micro', 'Card label, never smaller', 'IQAMAH', 500]]
+const FIXED = [['xl', 'Page title, account', 700], ['lg', 'Dialog title, legal heading', 700], ['md', 'Reading text, phone fields', 400], ['sm', 'Controls and body', 400], ['xs', 'Labels and hints', 600], ['2xs', 'Tab names', 600]]
+const prefix = (k) => k.startsWith('alert') ? `--nt-${k}` : `--nt-screen-${k}`
+const specimen = (v, role, sample, weight) => `<div class="specimen"><small><b>${role}</b><br><code>${v}</code></small><div style="font-size:var(${v});font-weight:${weight};font-variant-numeric:tabular-nums">${sample}</div></div>`
+SCREEN.push(['alert-text', 'Alert line', 'Dhuhr iqamah in', 600], ['alert-time', 'Alert adhan time', '12:30 PM', 700], ['alert-title', 'Alert request', 'Silence phones', 700], ['alert-name', 'Alert prayer name', 'Dhuhr', 700])
+SCREEN.push(['alert-countdown', 'Alert countdown', '04:59', 700])
+$('#scale-screen').innerHTML = SCREEN.map(([k, r, s, w]) => specimen(prefix(k), r, s, w)).join('')
+$('#scale-fixed').innerHTML = FIXED.map(([k, r, w]) => specimen(`--nt-text-${k}`, r, 'Set your mosque location', w)).join('')
+$('#ramp').innerHTML = [1, 2, 3, 4, 5, 6, 8, 12].map((n) => `<div><i style="width:var(--nt-space-${n})"></i>${n}<br>${n * 4}px</div>`).join('') + '<div><i style="width:var(--nt-touch)"></i>touch<br>44px</div>'
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+const ratio = (f, b) => { const [x, y] = [lum(rgb(f)), lum(rgb(b))]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+const PAIRS = [
+  ['Main text on card', '--nt-text', '--nt-surface', 4.5], ['Muted text on card', '--nt-muted', '--nt-surface', 4.5], ['Muted text on ground', '--nt-muted', '--nt-ground', 4.5], ['Muted text on ticker rail', '--nt-muted', '--nt-rail', 4.5],
+  ['Gold on ground', '--nt-heritage', '--nt-ground', 4.5], ['Gold on card', '--nt-heritage', '--nt-surface', 4.5], ['Iqamah on card', '--nt-iqamah', '--nt-surface', 4.5],
+  ['Teal words on card', '--nt-accent-text', '--nt-surface', 4.5], ['Teal words on ground', '--nt-accent-text', '--nt-ground', 4.5],
+  ['Text on next card', '--nt-next-text', '--nt-next', 4.5], ['Label on next card', '--nt-next-label', '--nt-next', 4.5], ['Iqamah on next card', '--nt-next-iqamah', '--nt-next', 4.5],
+  ['Button words', '--nt-on-primary', '--nt-primary', 4.5], ['Button words, hover', '--nt-on-primary', '--nt-primary-hover', 4.5],
+  ['Warning words on card', '--nt-warn-text', '--nt-surface', 4.5], ['Failure words on card', '--nt-danger-text', '--nt-surface', 4.5], ['Confirming words on card', '--nt-success-text', '--nt-surface', 4.5],
+  ['Teal icon on card', '--nt-accent', '--nt-surface', 3], ['Field outline on card', '--nt-field-border', '--nt-surface', 3], ['Switch off on card', '--nt-toggle-off', '--nt-surface', 3], ['Focus ring on ground', '--nt-focus', '--nt-ground', 3],
+]
+function contrast() {
+  const probes = ['nt-dark', 'nt-light'].map((c) => { const el = document.createElement('div'); el.className = c; document.body.append(el); return el })
+  const cell = (el, f, b, need) => { const fg = token(f, el), bg = token(b, el), r = ratio(fg, bg); return `<td><span class="chipcolor" style="background:${fg}"></span>on <span class="chipcolor" style="background:${bg}"></span> ${r.toFixed(1)} <span class="${r >= need ? 'ok-t' : 'low-t'}">${r >= need ? 'passes' : 'fails'}</span></td>` }
+  $('#contrast').innerHTML = '<tr><th>Pair</th><th>Needs</th><th>Dark</th><th>Light</th></tr>' +
+    PAIRS.map(([n, f, b, need]) => `<tr><td>${n}</td><td>${need}</td>${probes.map((p) => cell(p, f, b, need)).join('')}</tr>`).join('')
+  probes.forEach((p) => p.remove())
+}
+
+function paint() {
+  const dark = root.dataset.theme === 'dark'
+  $('#theme').innerHTML = `${ICON[dark ? 'Sun' : 'Moon']} ${dark ? 'Switch to light theme' : 'Switch to dark theme'}`
+  for (const [id, list] of [['#sw-theme', THEME], ['#sw-brand', BRAND], ['#sw-status', STATUS]]) $(id).innerHTML = list.map(([n, u]) => swatch(n, u, token(n))).join('')
+}
+$('#theme').addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; paint() })
+paint()
+contrast()
+</script>
+</body>
+</html>

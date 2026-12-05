@@ -10,6 +10,14 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - Fixed: far north in midwinter, the on-device calculation could leave out Asr.
 - Fixed: countdowns could be an hour out around a clock change.
 
+### Appearance
+- One design system ([docs/design-system.html](docs/design-system.html)) across the mosque screen, settings, setup, sign-in, legal pages, demo, dialogs and error screens, in both themes.
+- Text meets contrast guidance on every background, every control has a name, keyboard focus is always visible and reduced-motion settings are respected.
+- Fixed: prayer names and times no longer wrap, and small TVs no longer drop the night times when there is room for them.
+- Fixed: Eid, Ramadan and janazah panels left empty space beside them or were cut off, prayer cards spilled over on narrow phones and in Urdu, and the minute adjustments in Settings were cramped.
+- Fixed: on the guest demo the information card could run under the screen buttons, and the buttons sat below the bottom of the window when the page opened.
+- Fixed: account prompts no longer cover the prayer times, and the loading message is readable on every background.
+
 ### Mosque screen
 - Ramadan mode, Eid announcements, multiple Jumu'ah congregations, dated and janazah notices, pictures, and full-screen adhan, iqamah and silence messages.
 - Keeps the screen awake, full screen button, clock warning, theme choice and automatic loading of new versions at a quiet moment.

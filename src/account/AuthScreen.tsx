@@ -11,6 +11,7 @@ import { createMosqueAccount } from './createMosqueAccount'
 import { MosqueSignUpFields } from './MosqueSignUpFields'
 import { language, LANGUAGE_LABELS, setLanguage, t } from '../i18n'
 import { tRich } from '../i18n/rich'
+import { AppMark } from '../shared/AppMark'
 
 type Mode = 'signin' | 'signup' | 'reset'
 
@@ -148,28 +149,28 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center px-4">
+    <div className="page flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-sm sm:max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="text-5xl mb-3">🕌</div>
-          <h1 className="text-2xl font-bold text-white">Nimaaz Time Viewer</h1>
-          <p className="text-sm text-gray-400 mt-1">
+          <div className="mb-4"><AppMark /></div>
+          <h1 className="text-2xl font-extrabold">Nimaaz Time Viewer</h1>
+          <p className="text-sm text-muted mt-1">
             {mode === 'signin' ? t('Sign in to your mosque account') : mode === 'signup' ? t('Create your mosque account') : t('Reset your password')}
           </p>
-          <button type="button" onClick={() => setLanguage(language === 'ur' ? 'en' : 'ur')} className="block mx-auto mt-3 text-sm text-gray-300 underline underline-offset-4">
+          <button type="button" onClick={() => setLanguage(language === 'ur' ? 'en' : 'ur')} className="block mx-auto mt-3 text-sm text-muted underline underline-offset-4 hover:text-ink">
             {language === 'ur' ? LANGUAGE_LABELS.en : t('{language} (draft)', { language: LANGUAGE_LABELS.ur })}
           </button>
-          <a href={DEMO_URL} className="inline-block mt-4 text-sm text-teal-300 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+          <a href={DEMO_URL} className="link inline-block mt-4 text-sm">
             {t('Explore the guest demo')}
           </a>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8">
+        <div className="card rounded-2xl p-6 shadow-xl sm:p-8">
           <form onSubmit={mode === 'signin' ? handleSignIn : mode === 'signup' ? handleSignUp : handleReset} noValidate>
             {mode === 'reset' && (
-              <p className="mb-4 text-sm text-gray-500">
+              <p className="mb-4 text-sm text-muted">
                 {t("Enter the email you use to sign in. We'll send a link to choose a new password.")}
               </p>
             )}
@@ -179,7 +180,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
 
             {/* Email */}
             <div className="mb-4">
-              <label htmlFor="account-email" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+              <label htmlFor="account-email" className="field-label">
                 {t('Email')}
               </label>
               <input
@@ -190,14 +191,14 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
                 placeholder={t('admin@mosque.com')}
                 required
                 autoComplete="email"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="field px-4 py-2.5"
               />
             </div>
 
             {/* Password */}
             {mode !== 'reset' && (
             <div className="mb-4">
-              <label htmlFor="account-password" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+              <label htmlFor="account-password" className="field-label">
                 {t('Password')}
               </label>
               <div className="relative">
@@ -209,12 +210,12 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
                   placeholder={mode === 'signup' ? t('At least {count} characters', { count: MIN_PASSWORD_LENGTH }) : '••••••••'}
                   required
                   autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                  className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="field px-4 py-2.5 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
                   tabIndex={-1}
                   aria-label={showPassword ? t('Hide password') : t('Show password')}
                 >
@@ -223,7 +224,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
               </div>
               {mode === 'signin' && (
                 <div className="mt-1.5 text-right">
-                  <button type="button" disabled={loading} onClick={() => goTo('reset')} className="text-xs text-indigo-600 font-semibold hover:underline">
+                  <button type="button" disabled={loading} onClick={() => goTo('reset')} className="link text-xs font-semibold">
                     {t('Forgot password?')}
                   </button>
                 </div>
@@ -234,8 +235,8 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
             {/* Phone — sign-up only, optional */}
             {mode === 'signup' && (
               <div className="mb-5">
-                <label htmlFor="account-phone" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                  {t('Phone Number')} <span className="font-normal normal-case text-gray-400">{t('(optional)')}</span>
+                <label htmlFor="account-phone" className="field-label">
+                  {t('Phone Number')} <span className="font-normal normal-case">{t('(optional)')}</span>
                 </label>
                 <input
                   id="account-phone"
@@ -244,30 +245,30 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+1 555 000 0000"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="field px-4 py-2.5"
                 />
               </div>
             )}
 
             {/* Error */}
             {error && (
-              <div role="alert" className="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-600">
+              <div role="alert" className="msg msg-error mb-4">
                 {error}
               </div>
             )}
             {notice && (
-              <div role="status" className="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+              <div role="status" className="msg msg-ok mb-4">
                 {notice}
               </div>
             )}
 
             {mode === 'signup' && (
-              <label className="mb-4 flex items-start gap-2 text-xs text-gray-500">
-                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 flex-shrink-0 accent-indigo-600" />
+              <label className="mb-4 flex items-start gap-2 text-xs text-muted">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 flex-shrink-0" />
                 <span>
                   {tRich("I am 18 or older, I agree to the {terms}, and I consent to my data being used to run my mosque's display as the {privacy} describes.", {
-                    terms: <a href={TERMS_URL} target="_blank" rel="noopener" className="text-indigo-600 underline">{t('Terms of use')}</a>,
-                    privacy: <a href={PRIVACY_URL} target="_blank" rel="noopener" className="text-indigo-600 underline">{t('Privacy notice')}</a>,
+                    terms: <a href={TERMS_URL} target="_blank" rel="noopener" className="link">{t('Terms of use')}</a>,
+                    privacy: <a href={PRIVACY_URL} target="_blank" rel="noopener" className="link">{t('Privacy notice')}</a>,
                   })}
                 </span>
               </label>
@@ -277,7 +278,7 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold text-sm transition-colors"
+              className="btn btn-primary w-full"
             >
               {loading
                 ? { signin: t('Signing in…'), signup: t('Creating account…'), reset: t('Sending…') }[mode]
@@ -286,11 +287,11 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
           </form>
 
           {/* Toggle */}
-          <p className="mt-5 text-center text-sm text-gray-500">
+          <p className="mt-5 text-center text-sm text-muted">
             {mode === 'signin' && (
               <>
                 {t('New mosque?')}{' '}
-                <button type="button" disabled={loading} onClick={() => goTo('signup')} className="text-indigo-600 font-semibold hover:underline">
+                <button type="button" disabled={loading} onClick={() => goTo('signup')} className="link font-semibold">
                   {t('Create account')}
                 </button>
               </>
@@ -298,27 +299,27 @@ export function AuthScreen({ onSignupPendingChange }: { onSignupPendingChange: (
             {mode === 'signup' && (
               <>
                 {t('Already have an account?')}{' '}
-                <button type="button" disabled={loading} onClick={() => goTo('signin')} className="text-indigo-600 font-semibold hover:underline">
+                <button type="button" disabled={loading} onClick={() => goTo('signin')} className="link font-semibold">
                   {t('Sign in')}
                 </button>
               </>
             )}
             {mode === 'reset' && (
-              <button type="button" disabled={loading} onClick={() => goTo('signin')} className="text-indigo-600 font-semibold hover:underline">
+              <button type="button" disabled={loading} onClick={() => goTo('signin')} className="link font-semibold">
                 {t('Back to sign in')}
               </button>
             )}
           </p>
         </div>
-        <p className="mt-6 text-center text-xs text-gray-400">
-          <a href={PRIVACY_URL} className="underline underline-offset-2 hover:text-gray-200">{t('Privacy')}</a>
+        <p className="mt-6 text-center text-xs text-muted">
+          <a href={PRIVACY_URL} className="underline underline-offset-2 hover:text-ink">{t('Privacy')}</a>
           {' · '}
-          <a href={TERMS_URL} className="underline underline-offset-2 hover:text-gray-200">{t('Terms')}</a>
+          <a href={TERMS_URL} className="underline underline-offset-2 hover:text-ink">{t('Terms')}</a>
           {' · '}
-          <Feedback label={t('Feedback')} className="underline underline-offset-2 hover:text-gray-200" />
+          <Feedback label={t('Feedback')} className="underline underline-offset-2 hover:text-ink" />
         </p>
         <p className="mt-3 text-center text-xs">
-          <SupportButton className="text-teal-300 underline underline-offset-2 hover:text-teal-200" />
+          <SupportButton className="link" />
         </p>
       </div>
     </div>

@@ -18,7 +18,7 @@ interface NoticesTabProps extends DraftProps {
 
 /** Announcements, scheduled notices, pictures and Eid prayers. */
 export function NoticesTab({ draft, setDraft, styles, announcementInput, setAnnouncementInput, accountUid }: NoticesTabProps) {
-  const { d, inputCls, subLabelCls, mutedText, bodyText, rowBg } = styles
+  const { inputCls, subLabelCls, mutedText, bodyText, rowBg } = styles
   const addAnnouncement = () => {
     const text = announcementInput.trim()
     if (!text || draft.announcements.length >= MAX_ANNOUNCEMENTS) return
@@ -32,10 +32,11 @@ export function NoticesTab({ draft, setDraft, styles, announcementInput, setAnno
 
   return (
     <>
-      <SectionCard title={t('Announcements')} isDark={d}>
+      <SectionCard title={t('Announcements')}>
         <div className="flex gap-2 mb-3">
           <input
             type="text"
+            aria-label={t('New announcement')}
             value={announcementInput}
             onChange={(e) => setAnnouncementInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && addAnnouncement()}
@@ -43,7 +44,7 @@ export function NoticesTab({ draft, setDraft, styles, announcementInput, setAnno
             maxLength={MAX_ANNOUNCEMENT_LENGTH}
             className={inputCls}
           />
-          <button onClick={addAnnouncement} className="px-4 py-2 bg-[#11999e] text-white text-sm font-medium rounded-lg hover:bg-[#0d7a7f] transition-colors flex-shrink-0">
+          <button type="button" onClick={addAnnouncement} className="btn btn-sm btn-primary flex-shrink-0">
             {t('Add')}
           </button>
         </div>
@@ -54,9 +55,9 @@ export function NoticesTab({ draft, setDraft, styles, announcementInput, setAnno
           <ul className="space-y-1.5 max-h-48 overflow-y-auto">
             {draft.announcements.map((a, i) => (
               <li key={i} className={`flex items-center gap-2 text-sm px-3 py-2 rounded-lg border ${rowBg} ${bodyText}`}>
-                <IconSpeakerphone size={13} className="text-[#11999e] flex-shrink-0" />
+                <IconSpeakerphone size={13} className="text-accent-ink flex-shrink-0" />
                 <span className="flex-1 truncate">{a}</span>
-                <button onClick={() => removeAnnouncement(i)} aria-label={t('Remove announcement: {text}', { text: a })} className={`hover:text-red-400 transition-colors flex-shrink-0 ${mutedText}`}>
+                <button onClick={() => removeAnnouncement(i)} aria-label={t('Remove announcement: {text}', { text: a })} className={`hover:text-danger-ink transition-colors flex-shrink-0 ${mutedText}`}>
                   <IconX size={14} />
                 </button>
               </li>
@@ -64,7 +65,7 @@ export function NoticesTab({ draft, setDraft, styles, announcementInput, setAnno
           </ul>
         )}
       </SectionCard>
-      <SectionCard title={t('Scheduled and Janazah Notices')} isDark={d}>
+      <SectionCard title={t('Scheduled and Janazah Notices')}>
         <NoticeSchedule
           notices={draft.scheduledNotices}
           onChange={(scheduledNotices) => setDraft((prev) => ({ ...prev, scheduledNotices }))}
@@ -76,11 +77,11 @@ export function NoticesTab({ draft, setDraft, styles, announcementInput, setAnno
         />
       </SectionCard>
       {accountUid && (
-        <SectionCard title={t('Pictures')} isDark={d}>
+        <SectionCard title={t('Pictures')}>
           <PictureManager uid={accountUid} inputCls={inputCls} rowBg={rowBg} mutedText={mutedText} subLabelCls={subLabelCls} />
         </SectionCard>
       )}
-      <SectionCard title={t('Eid Prayer')} isDark={d}>
+      <SectionCard title={t('Eid Prayer')}>
         <EidSchedule
           announcements={draft.eidAnnouncements}
           onChange={(eidAnnouncements) => setDraft((prev) => ({ ...prev, eidAnnouncements }))}
