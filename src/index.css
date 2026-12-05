@@ -124,3 +124,26 @@ html[lang='ur'] .script-hero {
     align-items: center;
   }
 }
+
+/* Time-limited panels under the clock. Side by side where there is room, so the hadith keeps some. */
+.highlights {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: clamp(0.4rem, min(1vw, 1.4vh), 1.25rem);
+  margin-top: clamp(0.4rem, min(1.5vw, 1.6vh), 1.5rem);
+}
+.highlights:empty { display: none; }
+.highlights > [data-full-row] { grid-column: 1 / -1; }
+
+/* Too little room for a hadith or a picture to be read: leave it out rather than show a sliver. */
+@media (min-width: 1024px), (min-width: 800px) and (min-height: 480px) and (orientation: landscape) {
+  .fill-slot { container-type: size; }
+  @container (max-height: 6rem) {
+    .fill-slot > * { display: none; }
+  }
+}
+
+/* Arabic and English quotations keep their own typefaces on an Urdu screen. */
+html[lang='ur'] [lang='ar'] { font-family: 'Noto Naskh Arabic', 'Traditional Arabic', serif !important; }
+html[lang='ur'] [lang='en'] { font-family: 'Nunito Sans', sans-serif !important; }

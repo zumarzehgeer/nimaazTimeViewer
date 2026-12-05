@@ -99,6 +99,10 @@ export function upcomingIqamahNotices(changes: IqamahChange[] | undefined, date:
     })
 }
 
+/** The cards the display shows on a day: Jumu'ah belongs to Friday only. */
+export const listedOn = (prayers: PrayerEntry[], isFriday: boolean) =>
+  isFriday ? prayers : prayers.filter((p) => prayerKind(p.key) !== 'Jumuah')
+
 const CONGREGATIONAL_KEYS = ['Fajr', 'Dhuhr', 'Jumuah', 'Asr', 'Maghrib', 'Isha']
 
 /** The prayer a list entry belongs to: further Jumu'ah congregations have keys like "Jumuah:abc". */

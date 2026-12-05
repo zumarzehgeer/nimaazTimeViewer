@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react'
 import type { DisplayHadith } from '../types'
-import { t } from '../i18n'
+import { isRtl, ltr, t } from '../i18n'
 
 interface HadithCardProps {
   hadith: DisplayHadith | null
@@ -110,22 +110,23 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic, isDar
           {t('Hadith')}
         </p>
         <p className={`text-[clamp(0.7rem,0.85vw,0.95rem)] font-medium transition-colors ${d ? 'text-[#e8c97e]' : 'text-[#9b6f1a]'}`}>
-          {hadith.source} · #{hadith.number}
-          {hadith.chapter ? ` · ${t('Book of {chapter}', { chapter: hadith.chapter })}` : ''}
+          <bdi dir='ltr'>{hadith.source} · #{hadith.number}</bdi>
+          {hadith.chapter && <> · <bdi dir={isRtl ? 'rtl' : 'ltr'}>{t('Book of {chapter}', { chapter: ltr(hadith.chapter) })}</bdi></>}
         </p>
       </div>
 
       <div ref={containerRef} className='flex-1 min-h-0 overflow-y-scroll' style={{ scrollbarWidth: 'none' }}>
         {showArabic && hadith.arabic && (
           <p
-            className={`text-right text-[clamp(0.9rem,1.1vw,1.3rem)] leading-relaxed mb-2 transition-colors ${d ? 'text-[#f0ebe0]/45' : 'text-[#1a3035]/40'}`}
+            className={`text-right text-[clamp(0.9rem,1.1vw,1.3rem)] leading-relaxed mb-2 transition-colors ${d ? 'text-[#f0ebe0]/65' : 'text-[#1a3035]/75'}`}
             dir='rtl'
+            lang='ar'
             style={{ fontFamily: "'Noto Naskh Arabic', 'Traditional Arabic', serif" }}
           >
             {hadith.arabic}
           </p>
         )}
-        <p dir='ltr' className={`text-[clamp(0.8rem,1vw,1.15rem)] leading-relaxed text-justify transition-colors ${d ? 'text-[#f0ebe0]/80' : 'text-[#1a3035]/80'}`}>
+        <p dir='ltr' lang='en' className={`text-[clamp(0.8rem,1vw,1.15rem)] leading-relaxed text-justify transition-colors ${d ? 'text-[#f0ebe0]/80' : 'text-[#1a3035]/80'}`}>
           {hadith.english}
         </p>
       </div>

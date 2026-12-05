@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { IconX, IconBuildingMosque, IconClock, IconSpeakerphone, IconBook, IconUser } from '@tabler/icons-react'
 import type { EmailVerification } from '../account/useEmailVerification'
 import { type ThemeMode } from '../display/theme'
@@ -10,7 +10,8 @@ import { PrayersTab } from './tabs/PrayersTab'
 import { NoticesTab } from './tabs/NoticesTab'
 import { HadithTab } from './tabs/HadithTab'
 import { AccountTab } from './tabs/AccountTab'
-import { mergeEdits } from './mergeEdits'
+import { mergeEdits, same } from './mergeEdits'
+import { iqamahWarnings } from './problems'
 import { useLocationChoice } from './useLocationChoice'
 
 interface SettingsModalProps {
@@ -45,6 +46,44 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
   const { modalBg, sidebarBg, footerBg, mutedText, bodyText } = styles
   const tab = { draft, setDraft, styles }
 
+  /** What stands in the way of closing or saving, shown above the buttons. */
+  const [question, setQuestion] = useState<{ kind: 'discard' } | { kind: 'name' } | { kind: 'iqamah'; warnings: string[] } | null>(null)
+  const dirty = !same(base, draft) || announcementInput.trim() !== ''
+  const close = () => {
+    if (dirty) setQuestion({ kind: 'discard' })
+    else onClose()
+  }
+  /** Saves and closes, unless the name was emptied or a typed iqamah looks wrong and has not been confirmed. */
+  const save = (extra: Partial<MosqueSettings> = {}) => {
+    if (draft.mosqueName !== base.mosqueName && !draft.mosqueName.trim()) {
+      setActiveTab('general')
+      setQuestion({ kind: 'name' })
+      return
+    }
+    const next = { ...edited(), ...extra }
+    const warnings = dirty ? iqamahWarnings(next) : []
+    const confirmed = question?.kind === 'iqamah' && same(question.warnings, warnings)
+    if (warnings.length && !confirmed) {
+      setQuestion({ kind: 'iqamah', warnings })
+      return
+    }
+    onSave(next)
+    onClose()
+  }
+  // A question is about the form as it was; editing it again withdraws the question.
+  useEffect(() => { setQuestion(null) }, [draft])
+
+  const windowRef = useRef<HTMLDivElement>(null)
+  const escape = useRef(close)
+  escape.current = () => (question ? setQuestion(null) : close())
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    windowRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) escape.current() }
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); opener?.focus() }
+  }, [])
+
   const TABS = [
     { key: 'general'       as SettingsTab, label: t('General'),  Icon: IconBuildingMosque },
     { key: 'prayers'       as SettingsTab, label: t('Prayers'),  Icon: IconClock },
@@ -55,7 +94,14 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4 animate-backdrop-enter">
-      <div className={`settings-window sm:rounded-2xl shadow-2xl w-full max-w-[680px] h-full sm:h-auto sm:max-h-[92vh] flex flex-col sm:border animate-modal-enter overflow-hidden transition-colors ${modalBg} ${bodyText}`}>
+      <div
+        ref={windowRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+        tabIndex={-1}
+        className={`settings-window outline-none sm:rounded-2xl shadow-2xl w-full max-w-[680px] h-full sm:h-auto sm:max-h-[92vh] flex flex-col sm:border animate-modal-enter overflow-hidden transition-colors ${modalBg} ${bodyText}`}
+      >
 
         {/* Header — always teal gradient, white strokes pattern */}
         <div className="relative overflow-hidden sm:rounded-t-2xl bg-gradient-to-r from-[#11999e] to-[#0d7a7f] px-5 py-4 flex-shrink-0">
@@ -66,12 +112,12 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
                 <IconBuildingMosque size={18} className="text-white" strokeWidth={1.75} />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white leading-tight">{t('Settings')}</h2>
+                <h2 id="settings-title" className="text-base font-bold text-white leading-tight">{t('Settings')}</h2>
                 <p className="text-[11px] text-white/60 font-medium">{draft.mosqueName || t('Mosque')}</p>
               </div>
             </div>
             <button
-              onClick={onClose}
+              onClick={close}
               aria-label={t('Close settings')}
               className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white/80 hover:text-white transition-colors"
             >
@@ -128,7 +174,7 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
           <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 md:pt-4 pt-[4.5rem] min-h-0 flex flex-col gap-4">
 
             {activeTab === 'general' && (
-              <GeneralTab {...tab} locationChoice={locationChoice} onRunSetup={() => { onSave({ ...edited(), setupDone: false }); onClose() }} themeMode={themeMode} onThemeModeChange={onThemeModeChange} />
+              <GeneralTab {...tab} locationChoice={locationChoice} onRunSetup={() => save({ setupDone: false })} themeMode={themeMode} onThemeModeChange={onThemeModeChange} />
             )}
             {activeTab === 'prayers' && <PrayersTab {...tab} />}
             {activeTab === 'announcements' && (
@@ -142,10 +188,29 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
           </div>
         </div>
 
+        {question && (
+          <div role="alert" className="flex-shrink-0 max-h-40 overflow-y-auto border-t border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm">
+            {question.kind === 'discard' && (
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="me-auto">{t('Discard the changes you have not saved?')}</p>
+                <button type="button" onClick={() => setQuestion(null)} className="rounded-lg border border-[#11999e]/40 px-3 py-1.5 text-xs font-semibold text-[#11999e]">{t('Keep editing')}</button>
+                <button type="button" onClick={onClose} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white">{t('Discard changes')}</button>
+              </div>
+            )}
+            {question.kind === 'name' && <p>{t('Please enter your mosque name.')}</p>}
+            {question.kind === 'iqamah' && (
+              <>
+                {question.warnings.map((warning) => <p key={warning}>{warning}</p>)}
+                <p className="mt-1 font-semibold">{t('Correct it, or choose Save anyway.')}</p>
+              </>
+            )}
+          </div>
+        )}
+
         {/* Footer */}
         <div className={`flex-shrink-0 px-4 py-3.5 border-t sm:rounded-b-2xl flex gap-2.5 transition-colors ${footerBg}`}>
           <button
-            onClick={onClose}
+            onClick={close}
             className={`flex-1 px-4 py-2.5 border rounded-xl text-sm font-medium transition-colors ${
               d ? 'border-[#11999e]/15 text-[#7ba8ac] hover:text-[#f0ebe0] hover:bg-[#1a3538]/50' : 'border-[#3c3c3c]/15 text-[#3c3c3c]/60 hover:text-[#3c3c3c] hover:bg-white/50'
             }`}
@@ -153,11 +218,11 @@ export function SettingsModal({ settings, onSave, onClose, onSignOut, onDeleteAc
             {t('Cancel')}
           </button>
           <button
-            onClick={() => { onSave(edited()); onClose() }}
+            onClick={() => save()}
             disabled={locationChoice.lookup === 'finding'}
             className="flex-1 px-4 py-2.5 bg-[#11999e] hover:bg-[#0d7a7f] disabled:opacity-60 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
           >
-            {t('Save Settings')}
+            {question?.kind === 'iqamah' ? t('Save anyway') : t('Save Settings')}
           </button>
         </div>
 

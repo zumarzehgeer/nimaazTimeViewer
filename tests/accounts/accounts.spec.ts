@@ -752,6 +752,7 @@ test('every settings tab fits a small phone and its fields can be used there', a
     expect(problems, tab).toEqual({ beyondScreen: [], smallText: [] })
   }
   await page.getByRole('button', { name: 'Prayers', exact: true }).filter({ visible: true }).click()
+  await page.getByLabel('Maghrib manual adhan').fill('17:45')
   await page.getByLabel('Maghrib manual iqamah').fill('18:00')
   await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
   await expect.poll(async () => (await account.stored())?.manualTimes?.Maghrib?.iqamah).toBe('18:00')
@@ -859,4 +860,20 @@ test('a screen still signed in cannot bring back settings that were deleted', as
   await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
   await expect(page.getByText('Your last change was not saved', { exact: true })).toBeVisible()
   expect((await getDocFromServer(config)).exists()).toBe(false)
+})
+
+test('Settings asks before discarding edits and refuses an empty mosque name', async ({ page, context }) => {
+  const account = await freshAccount(page, context, 'discard', { mosqueName: 'Careful mosque' })
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await expect(settings).toHaveCount(0)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByPlaceholder('e.g. Masjid Al-Nur').fill('')
+  await page.getByRole('button', { name: 'Save Settings', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveText('Please enter your mosque name.')
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await page.getByRole('button', { name: 'Discard changes', exact: true }).click()
+  await expect(settings).toHaveCount(0)
+  expect((await account.stored())?.mosqueName).toBe('Careful mosque')
 })

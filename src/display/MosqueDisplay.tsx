@@ -64,12 +64,12 @@ export function MosqueDisplay({
   useWakeLock();
   return (
     <div
-      className={`flex flex-col min-h-screen lg:h-screen lg:overflow-hidden pb-[clamp(2.5rem,4vw,4rem)] transition-colors duration-300 ${d ? 'bg-[#0f1c1e] islamic-pattern-dark' : 'bg-[#f2f8f8] islamic-pattern-light'}`}
+      className={`flex flex-col min-h-screen wide:h-screen wide:overflow-hidden pb-[clamp(2.5rem,4vw,4rem)] transition-colors duration-300 ${d ? 'bg-[#0f1c1e] islamic-pattern-dark' : 'bg-[#f2f8f8] islamic-pattern-light'}`}
     >
       {/* Two-column layout */}
-      <div className='flex flex-col lg:flex-row flex-1 min-h-0'>
+      <div className='flex flex-col wide:flex-row flex-1 min-h-0'>
         {/* Left column — info panel */}
-        <div className='w-full lg:w-[55%] flex flex-col px-[clamp(1rem,3vw,3rem)] py-[clamp(1rem,2vw,2rem)] min-h-0'>
+        <div className='w-full wide:w-[55%] flex flex-col px-[clamp(1rem,3vw,3rem)] py-[clamp(0.5rem,min(2vw,2.5vh),2rem)] min-h-0'>
           <div className='flex flex-col min-h-0 flex-1'>
             {/* Dates row */}
             <div className='flex justify-between gap-4 items-start'>
@@ -122,7 +122,7 @@ export function MosqueDisplay({
               <div className='flex-shrink-0 flex flex-col items-end'>
                 <div dir='ltr' className='text-right whitespace-nowrap'>
                   <span
-                    className={`text-[clamp(2rem,3.5vw,4.5rem)] font-bold tracking-tight tabular-nums transition-colors ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}
+                    className={`text-[clamp(1.75rem,min(3.5vw,8vh),4.5rem)] font-bold tracking-tight tabular-nums transition-colors ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}
                     style={{ fontFamily: "'Nunito Sans', sans-serif" }}
                   >
                     {format(now, 'hh:mm:ss')}
@@ -131,21 +131,21 @@ export function MosqueDisplay({
                     {format(now, 'a')}
                   </span>
                 </div>
-                <div className='mt-[clamp(0.5rem,1vw,1.5rem)] w-full'>
+                <div className='mt-[clamp(0.25rem,min(1vw,1.2vh),1.5rem)] w-full'>
                   <Countdown nextPrayer={nextPrayer} countdown={countdown} isTomorrow={isTomorrow} isDark={d} />
                 </div>
               </div>
             </div>
 
-            {highlights}
+            {highlights && <div className='highlights'>{highlights}</div>}
 
             {/* Optional display content; account mode retains the daily hadith. */}
             {infoContent ? (
-              <div className='hidden lg:block w-full mt-6 lg:flex-1 lg:min-h-0'>{infoContent}</div>
+              <div className='hidden wide:block w-full mt-6 wide:flex-1 wide:min-h-0'>{infoContent}</div>
             ) : picture ? (
-              <div className='w-full mt-[clamp(0.75rem,1.5vw,2rem)] h-72 lg:h-0 lg:flex-1'>{picture}</div>
+              <div className='fill-slot w-full mt-[clamp(0.5rem,min(1.5vw,2vh),2rem)] h-72 wide:h-0 wide:flex-1'>{picture}</div>
             ) : settings.hadith.enabled && (
-              <div className='w-full mt-[clamp(0.75rem,1.5vw,2rem)] flex-1 h-0'>
+              <div className='fill-slot w-full mt-[clamp(0.5rem,min(1.5vw,2vh),2rem)] flex-1 h-0'>
                 <HadithCard
                   hadith={hadith}
                   loading={hadithLoading}
@@ -158,16 +158,53 @@ export function MosqueDisplay({
           </div>
 
           {/* Prayer times — mobile only */}
-          <div className='lg:hidden w-full mt-[clamp(1rem,2vw,2rem)] flex flex-col gap-[clamp(0.4rem,1vw,0.75rem)]'>
+          <div className='wide:hidden w-full mt-[clamp(1rem,2vw,2rem)] flex flex-col gap-[clamp(0.4rem,1vw,0.75rem)]'>
             {prayers.map((prayer) => (
               <PrayerColumn key={prayer.key} prayer={prayer} isNext={prayer.key === nextPrayer?.key} isDark={d} />
             ))}
+          </div>
+
+          {/* Screen buttons: below the left column; at the top on a narrow screen. */}
+          <div className='flex flex-shrink-0 items-center gap-2 order-first self-end mb-2 wide:order-last wide:self-start wide:mb-0 wide:mt-2'>
+            {/* Theme toggle */}
+            <button
+              onClick={onToggleTheme}
+              className={`p-[clamp(0.35rem,1.1vh,0.625rem)] rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
+              title={d ? t('Switch to light theme') : t('Switch to dark theme')}
+            >
+              {d ? <IconSun size={16} /> : <IconMoon size={16} />}
+            </button>
+
+            <FullscreenButton
+              className={`p-[clamp(0.35rem,1.1vh,0.625rem)] rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
+            />
+
+            {/* Settings */}
+            <button
+              onClick={onOpenSettings}
+              className={`relative p-[clamp(0.35rem,1.1vh,0.625rem)] rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
+              title={t('Settings')}
+            >
+              <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                <path
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  strokeWidth={2}
+                  d='M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'
+                />
+                <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M15 12a3 3 0 11-6 0 3 3 0 016 0z' />
+              </svg>
+              {/* A school has not been chosen yet; Settings explains. */}
+              {settings.school === null && (
+                <span aria-hidden='true' className='absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400' />
+              )}
+            </button>
           </div>
         </div>
 
         {/* Right column — prayer times (desktop) */}
         <div
-          className={`hidden lg:flex w-full lg:w-[45%] flex-col justify-center gap-[clamp(0.35rem,1vw,1rem)] px-[clamp(1rem,2vw,3rem)] py-[clamp(1rem,2vw,2rem)] min-h-0 transition-colors ${d ? 'border-[#11999e]/15' : 'border-[#11999e]/12'}`}
+          className={`hidden wide:flex w-full wide:w-[45%] flex-col justify-center gap-[clamp(0.2rem,min(1vw,1.1vh),1rem)] px-[clamp(1rem,2vw,3rem)] py-[clamp(0.5rem,min(2vw,2vh),2rem)] min-h-0 transition-colors ${d ? 'border-[#11999e]/15' : 'border-[#11999e]/12'}`}
         >
           {prayers.map((prayer) => (
             <PrayerColumn key={prayer.key} prayer={prayer} isNext={prayer.key === nextPrayer?.key} isDark={d} />
@@ -195,43 +232,6 @@ export function MosqueDisplay({
       )}
 
       <AnnouncementTicker announcements={settings.announcements} isDark={d} />
-
-      {/* Bottom-left buttons */}
-      <div className='fixed bottom-[calc(clamp(2.5rem,4vw,4rem)+4px)] left-4 flex items-center gap-2 z-50'>
-        {/* Theme toggle */}
-        <button
-          onClick={onToggleTheme}
-          className={`p-2.5 rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
-          title={d ? t('Switch to light theme') : t('Switch to dark theme')}
-        >
-          {d ? <IconSun size={16} /> : <IconMoon size={16} />}
-        </button>
-
-        <FullscreenButton
-          className={`p-2.5 rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
-        />
-
-        {/* Settings */}
-        <button
-          onClick={onOpenSettings}
-          className={`relative p-2.5 rounded-lg border transition-colors ${d ? 'bg-[#132628] border-[#11999e]/15 text-[#7ba8ac] hover:text-[#11999e] hover:bg-[#1a3538]' : 'bg-white border-[#11999e]/15 text-[#5a8a8e] hover:text-[#11999e] hover:bg-[#e4f2f2]'}`}
-          title={t('Settings')}
-        >
-          <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth={2}
-              d='M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'
-            />
-            <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M15 12a3 3 0 11-6 0 3 3 0 016 0z' />
-          </svg>
-          {/* A school has not been chosen yet; Settings explains. */}
-          {settings.school === null && (
-            <span aria-hidden='true' className='absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400' />
-          )}
-        </button>
-      </div>
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { ScreenStatus } from '../screens/ScreenStatus'
 import { mergeEdits } from './mergeEdits'
 import { useLocationChoice } from './useLocationChoice'
 import { NumberInput } from './NumberInput'
+import { iqamahWarnings } from './problems'
 
 const STEPS = ['Your mosque', "Check today's times", 'Iqamah and Jumu\'ah', 'This screen'] as const
 const IQAMAH_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const
@@ -70,6 +71,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
     setDraft((prev) => ({ ...prev, iqamahOffsets: { ...prev.iqamahOffsets, [key]: Math.max(0, Math.min(MAX_IQAMAH_OFFSET_MINUTES, minutes || 0)) } }))
 
   const finish = () => keep({ ...draft, mosqueName: draft.mosqueName.trim() || settings.mosqueName, setupDone: true })
+  const named = draft.mosqueName.trim() !== ''
   const next = () => {
     keep({ ...draft, setupDone: false })
     setStep(step + 1)
@@ -151,6 +153,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
                 </label>
               </div>
               <ExtraJumuah jamaats={draft.extraJumuah} onChange={(extraJumuah) => setDraft((prev) => ({ ...prev, extraJumuah }))} inlineInput={inlineInput} rowBg={rowBg} mutedText={mutedText} />
+              {iqamahWarnings(draft).map((warning) => <p key={warning} role="alert" className="text-xs text-amber-600">{warning}</p>)}
             </>
           )}
 
@@ -176,7 +179,7 @@ export function SetupWizard({ accountUid, settings, onSave, isDark: d, themeMode
           <button type="button" onClick={finish} className={`me-auto text-sm underline underline-offset-2 ${mutedText}`}>{t('Skip setup')}</button>
           {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className={secondary}>{t('Back')}</button>}
           {step < STEPS.length - 1
-            ? <button type="button" onClick={next} disabled={!draft.location || finding} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{t('Continue')}</button>
+            ? <button type="button" onClick={next} disabled={!draft.location || !named || finding} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{t('Continue')}</button>
             : <button type="button" onClick={finish} disabled={finding} className="rounded-xl bg-[#11999e] px-5 py-2.5 text-sm font-semibold text-white">{t('Finish setup')}</button>}
         </div>
       </div>

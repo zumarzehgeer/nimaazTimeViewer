@@ -17,8 +17,9 @@ export function JanazahBanner({ notices, now, isDark }: { notices: ScheduledNoti
       {notices.map((notice) => (
         <section
           key={notice.id}
+          data-full-row
           aria-label={t('Janazah prayer')}
-          className={`w-full mt-[clamp(0.75rem,1.5vw,1.5rem)] rounded-2xl border-2 px-[clamp(1rem,1.5vw,1.75rem)] py-[clamp(0.75rem,1.2vw,1.25rem)] ${d ? 'bg-[#132628] border-[#7ba8ac]/50' : 'bg-white border-[#5a8a8e]/50'}`}
+          className={`w-full rounded-2xl border-2 px-[clamp(1rem,1.5vw,1.75rem)] py-[clamp(0.4rem,min(1.2vw,1.4vh),1.25rem)] ${d ? 'bg-[#132628] border-[#7ba8ac]/50' : 'bg-white border-[#5a8a8e]/50'}`}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className={`text-[clamp(0.9rem,1.2vw,1.4rem)] font-bold ${d ? 'text-[#f0ebe0]' : 'text-[#1a3035]'}`}>{t('Janazah prayer')}</p>

@@ -196,7 +196,7 @@ export function setAdjustment(settings: MosqueSettings, prayer: AdjustablePrayer
 export function calculationInputs(settings: MosqueSettings): CalculationInputs | null {
   if (!settings.location) return null
   const { lat, lng } = settings.location
-  return { lat, lng, methodId: settings.methodId, asrMethod: settings.asrMethod }
+  return { lat, lng, methodId: settings.methodId, asrMethod: settings.asrMethod, ...(settings.timeZone ? { timeZone: settings.timeZone } : {}) }
 }
 
 /** Sets or clears one manual time. Cleared fields are removed, never stored as undefined. */

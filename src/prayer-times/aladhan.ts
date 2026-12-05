@@ -11,9 +11,10 @@ export interface PrayerTimesResult {
 }
 
 /** Query parameters for every calculation input. AlAdhan's school: 0 = standard Asr, 1 = Hanafi. */
-export function calculationQuery({ lat, lng, methodId, asrMethod }: CalculationInputs): string {
+export function calculationQuery({ lat, lng, methodId, asrMethod, timeZone }: CalculationInputs): string {
   const params = new URLSearchParams({ latitude: String(lat), longitude: String(lng), school: asrMethod === 'hanafi' ? '1' : '0' })
   if (methodId != null) params.set('method', String(methodId))
+  if (timeZone) params.set('timezonestring', timeZone)
   return params.toString()
 }
 
@@ -44,6 +45,7 @@ export async function fetchMonthCalendar(year: number, month: number, inputs: Ca
     timings: day.timings,
     hijri: day.date.hijri,
     method: day.meta.method.name,
+    ...(inputs.timeZone ? { timeZone: inputs.timeZone } : {}),
   }))
 }
 

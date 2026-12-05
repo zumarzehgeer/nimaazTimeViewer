@@ -3,6 +3,13 @@ export const LONGEST_RETRY_MS = 10 * 60_000
 
 type Network = Pick<EventTarget, 'addEventListener' | 'removeEventListener'>
 
+const live = new Set<() => void>()
+
+/** Ends every subscription, before the database itself is shut down. */
+export function stopWatching() {
+  for (const end of [...live]) end()
+}
+
 /**
  * A live subscription that starts again after an error. Firestore ends a listener on its first
  * error, and a mosque screen would then show old settings until somebody reloaded it.
@@ -37,10 +44,14 @@ export function keepWatching(
   network?.addEventListener('online', reconnected)
   start()
 
-  return () => {
+  const end = () => {
     ended = true
+    live.delete(end)
     clearTimeout(timer)
     network?.removeEventListener('online', reconnected)
     stop?.()
+    stop = undefined
   }
+  live.add(end)
+  return end
 }
