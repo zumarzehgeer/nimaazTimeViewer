@@ -4,16 +4,16 @@ import { isRtl, ltr, t } from '../i18n'
 import { useReducedMotion } from '../shared/useReducedMotion'
 
 const STEP_MS = 8_000
-/** How far the text may grow beyond its usual size on a mosque screen, in hundredths. */
-const MOST_GROWTH = 50
+/** How far the text may grow beyond its usual size on a mosque screen. */
+const MOST_GROWTH_PERCENT = 50
 
 /** Where the scrolling had got to: a picture takes the card's place for a while, then it returns. */
 let reached = { hadith: '', at: 0 }
 
 /** The largest text that shows the whole hadith. One too long even at the usual size scrolls. */
 function fitText(card: HTMLElement, box: HTMLElement) {
-  for (let growth = MOST_GROWTH; growth >= 0; growth -= 2) {
-    card.style.setProperty('--hadith-scale', String(1 + growth / 100))
+  for (let percent = MOST_GROWTH_PERCENT; percent >= 0; percent -= 2) {
+    card.style.setProperty('--hadith-scale', String(1 + percent / 100))
     if (box.scrollHeight <= box.clientHeight + 1) return
   }
 }
