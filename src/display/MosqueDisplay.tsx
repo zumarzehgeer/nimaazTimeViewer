@@ -69,8 +69,8 @@ export function MosqueDisplay({
 }: MosqueDisplayProps) {
 
   useWakeLock();
-  const buttons = useScreenButtons();
   // In view while called up, and while Settings has something to point out.
+  const buttons = useScreenButtons(settings.school === null);
   const buttonsHeld = buttons.called || settings.school === null;
   // A column too short for every card drops to one line a card, then leaves out the night times,
   // then closes the gaps and the margins around them.

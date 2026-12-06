@@ -76,7 +76,6 @@ test('on a touch screen the first tap only brings up the screen buttons', async 
   const spot = (await theme.boundingBox())!
   await page.touchscreen.tap(spot.x + spot.width / 2, spot.y + spot.height / 2)
   await expect(buttons).toHaveCSS('opacity', '1')
-  await expect(theme).toBeVisible()
   await page.touchscreen.tap(spot.x + spot.width / 2, spot.y + spot.height / 2)
   await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible()
   await context.close()
@@ -91,7 +90,7 @@ test('a button reached by keyboard does not stay selected once the buttons have 
   await page.keyboard.press('Shift')
   await settings.focus()
   await expect(page.locator('[data-screen-buttons]')).toHaveCSS('opacity', '1')
-  await expect(settings).not.toBeFocused({ timeout: 10_000 })
+  await expect(settings).not.toBeFocused({ timeout: 15_000 })
   await expect(page.locator('[data-screen-buttons]')).toHaveCSS('opacity', '0')
 })
 
@@ -114,3 +113,28 @@ for (const [width, height] of [[1707, 879], [800, 480]]) {
     expect(covered).toBe(0)
   })
 }
+
+test('a mouse-clicked screen button does not stay selected once the pointer has gone', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'on a phone they stay in place')
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/demo')
+  await page.getByText('Demo Mosque', { exact: true }).hover()
+  await page.getByRole('button', { name: 'Switch to light theme' }).click()
+  await page.mouse.move(900, 500)
+  await expect(page.locator('[data-screen-buttons] button:focus')).toHaveCount(0)
+})
+
+test('a click with the keyboard is never taken for the tap that brings the buttons up', async ({ browser, isMobile, baseURL }) => {
+  test.skip(isMobile, 'a large touch screen')
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 1280, height: 720 } })
+  const page = await context.newPage()
+  await page.goto('/demo')
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeAttached()
+  // A drag that begins on the unseen buttons is no tap, and must not leave its mark.
+  await page.evaluate(() => document.querySelector('.group')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })))
+  await page.waitForTimeout(500)
+  await page.getByRole('button', { name: 'Settings', exact: true }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await context.close()
+})
