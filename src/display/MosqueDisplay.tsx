@@ -9,10 +9,14 @@ import { Countdown } from './Countdown';
 import { HadithCard } from './HadithCard';
 import { FullscreenButton } from './FullscreenButton';
 import { useWakeLock } from './useWakeLock';
+import { useScreenButtons } from './useScreenButtons';
 import type { PrayerEntry, HijriDate, MosqueSettings, NextHijriHoliday, DisplayHadith } from '../types';
 import { isRtl, locale, t } from '../i18n';
 
 const SCREEN_BUTTON = 'btn-icon p-[clamp(0.35rem,1.1vh,0.625rem)]';
+/** Above and below both columns of a mosque screen, so that they start and end level. It grows with a
+ *  tall screen and stays small on a short one, where the height is needed. */
+const COLUMN_ENDS = 'wide:py-[clamp(min(2.5vh,1rem),10vh_-_3rem,3.5rem)]';
 
 interface MosqueDisplayProps {
   infoContent?: ReactNode;
@@ -65,6 +69,9 @@ export function MosqueDisplay({
 }: MosqueDisplayProps) {
 
   useWakeLock();
+  const buttons = useScreenButtons();
+  // In view while called up, and while Settings has something to point out.
+  const buttonsHeld = buttons.called || settings.school === null;
   // A column too short for every card drops to one line a card, then leaves out the night times,
   // then closes the gaps and the margins around them.
   const column = useRef<HTMLDivElement>(null);
@@ -79,18 +86,53 @@ export function MosqueDisplay({
       {/* Two-column layout */}
       <div className='flex flex-col wide:flex-row flex-1 min-h-0'>
         {/* Left column — info panel */}
-        <div className='w-full wide:w-[55%] flex flex-col px-[clamp(1rem,3vw,3rem)] py-[clamp(0.5rem,min(2vw,2.5vh),2rem)] min-h-0'>
+        <div className={`relative w-full wide:w-[55%] flex flex-col px-[clamp(1rem,3vw,3rem)] wide:pe-[clamp(0.5rem,1vw,1rem)] ${COLUMN_ENDS} py-[clamp(0.5rem,min(2vw,2.5vh),2rem)] min-h-0`}>
+          {/* Room for the screen buttons on a narrow screen. */}
+          <div aria-hidden='true' className='h-12 flex-shrink-0 wide:hidden' />
           <div className='flex flex-col min-h-0 flex-1'>
             {/* Dates row */}
             <div className='flex justify-between gap-4 items-start'>
-              <div>
-                {settings.mosqueName && (
-                  <p
-                    className='text-screen-title font-bold leading-tight mb-1 text-heritage'
+              {/* Pointing anywhere around the name and dates brings up the screen buttons. The paired
+                  margins and padding widen that area without moving anything. */}
+              <div {...buttons.area} className='group wide:-mt-12 wide:pt-12 wide:-ms-12 wide:ps-12 wide:-me-24 wide:pe-24'>
+                {/* A name too long to share its line keeps it whole; the buttons take the next. */}
+                <div className='flex flex-wrap items-center gap-x-4 gap-y-2 mb-1'>
+                  {settings.mosqueName && (
+                    <p className='min-w-0 text-screen-title font-bold leading-tight text-heritage'>
+                      {settings.mosqueName}
+                    </p>
+                  )}
+                  {/* Screen buttons. On a mosque screen they sit by the name and show only while the pointer is
+                      around it, for a few seconds after a tap there or a key press, or while Settings has
+                      something to point out. A tap on unseen buttons only brings them up. On a phone they stay at the top. */}
+                  <div
+                    ref={buttons.bar}
+                    data-screen-buttons
+                    className={`flex flex-shrink-0 items-center gap-2 absolute top-[clamp(0.5rem,min(2vw,2.5vh),2rem)] end-[clamp(1rem,3vw,3rem)] wide:static wide:-my-1 transition-opacity duration-300 ${buttonsHeld ? '' : 'wide:opacity-0 wide:group-hover:opacity-100'}`}
                   >
-                    {settings.mosqueName}
-                  </p>
-                )}
+                    {/* Theme toggle */}
+                    <button
+                      type='button'
+                      onClick={onToggleTheme}
+                      className={SCREEN_BUTTON}
+                      title={isDark ? t('Switch to light theme') : t('Switch to dark theme')}
+                      aria-label={isDark ? t('Switch to light theme') : t('Switch to dark theme')}
+                    >
+                      {isDark ? <IconSun size={16} /> : <IconMoon size={16} />}
+                    </button>
+
+                    <FullscreenButton className={SCREEN_BUTTON} />
+
+                    {/* Settings */}
+                    <button type='button' onClick={onOpenSettings} className={`relative ${SCREEN_BUTTON}`} title={t('Settings')} aria-label={t('Settings')}>
+                      <IconSettings size={16} />
+                      {/* A school has not been chosen yet; Settings explains. */}
+                      {settings.school === null && (
+                        <span aria-hidden='true' className='absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-warn' />
+                      )}
+                    </button>
+                  </div>
+                </div>
                 {settings.location && (
                   <p className='text-screen-small text-accent-ink mb-2 flex items-center gap-1'>
                     <IconMapPin size={12} strokeWidth={2} />
@@ -129,9 +171,9 @@ export function MosqueDisplay({
 
               {/* Clock + Countdown */}
               <div className='flex-shrink-0 flex flex-col items-end'>
-                <div dir='ltr' className='text-right whitespace-nowrap'>
+                <div dir='ltr' className='text-right whitespace-nowrap leading-none'>
                   <span
-                    className='text-screen-clock font-bold tracking-tight tabular-nums text-ink'
+                    className='text-screen-clock leading-none font-bold tracking-tight tabular-nums text-ink'
                   >
                     {clockText(now).time}
                   </span>
@@ -139,7 +181,7 @@ export function MosqueDisplay({
                     {clockText(now).period}
                   </span>
                 </div>
-                <div className='mt-[clamp(0.25rem,min(1vw,1.2vh),1.5rem)] w-full'>
+                <div className='mt-[clamp(0.25rem,min(0.6vw,1vh),1rem)] w-full'>
                   <Countdown nextPrayer={nextPrayer} countdown={countdown} isTomorrow={isTomorrow} />
                 </div>
               </div>
@@ -170,37 +212,12 @@ export function MosqueDisplay({
               <PrayerColumn key={prayer.key} prayer={prayer} isNext={prayer.key === nextPrayer?.key} />
             ))}
           </div>
-
-          {/* Screen buttons: below the left column; at the top on a narrow screen. */}
-          <div className='flex flex-shrink-0 items-center gap-2 order-first self-end mb-2 wide:order-last wide:self-start wide:mb-0 wide:mt-2'>
-            {/* Theme toggle */}
-            <button
-              type='button'
-              onClick={onToggleTheme}
-              className={SCREEN_BUTTON}
-              title={isDark ? t('Switch to light theme') : t('Switch to dark theme')}
-              aria-label={isDark ? t('Switch to light theme') : t('Switch to dark theme')}
-            >
-              {isDark ? <IconSun size={16} /> : <IconMoon size={16} />}
-            </button>
-
-            <FullscreenButton className={SCREEN_BUTTON} />
-
-            {/* Settings */}
-            <button type='button' onClick={onOpenSettings} className={`relative ${SCREEN_BUTTON}`} title={t('Settings')} aria-label={t('Settings')}>
-              <IconSettings size={16} />
-              {/* A school has not been chosen yet; Settings explains. */}
-              {settings.school === null && (
-                <span aria-hidden='true' className='absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-warn' />
-              )}
-            </button>
-          </div>
         </div>
 
         {/* Right column — prayer times (desktop) */}
         <div
           ref={column}
-          className={`hidden wide:flex w-full wide:w-[45%] flex-col justify-center ${fit < 3 ? 'gap-[clamp(0.2rem,min(1vw,1.1vh),1rem)]' : 'gap-px'} px-[clamp(1rem,2vw,3rem)] ${fit < 3 ? 'py-[clamp(0.5rem,min(2vw,2vh),2rem)]' : 'py-0.5'} min-h-0 transition-colors border-line`}
+          className={`hidden wide:flex w-full wide:w-[45%] flex-col justify-center ${fit < 3 ? 'gap-[clamp(0.2rem,min(1vw,1.1vh),1rem)]' : 'gap-px'} ps-[clamp(0.5rem,1vw,1rem)] pe-[clamp(1rem,3vw,3rem)] ${fit < 3 ? COLUMN_ENDS : 'py-0.5'} min-h-0 transition-colors border-line`}
         >
           {fit > 0 && <PrayerColumnHeadings />}
           {listed.map((prayer) => (

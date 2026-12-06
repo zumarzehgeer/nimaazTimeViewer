@@ -19,6 +19,10 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - Fixed: account prompts no longer cover the prayer times, and the loading message is readable on every background.
 
 ### Mosque screen
+- Less empty space: the prayer cards fill the screen's height, the gap between the two columns is narrower and the next-prayer box sits closer to the clock.
+- Calmer prayer column: the times are a step smaller and lighter, and the next prayer's glow is softer, so attention is spread across the whole screen.
+- The hadith stands on the background without a box, centred, in text that grows to use the room it has.
+- The theme, full screen and settings buttons sit beside the mosque name and show only when the pointer is around the name.
 - Ramadan mode, Eid announcements, multiple Jumu'ah congregations, dated and janazah notices, pictures, and full-screen adhan, iqamah and silence messages.
 - Keeps the screen awake, full screen button, clock warning, theme choice and automatic loading of new versions at a quiet moment.
 - Draft Urdu interface.

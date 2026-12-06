@@ -51,6 +51,9 @@
   --nt-screen-countdown: clamp(1rem, min(2vw, 5vh), 3rem);
   --nt-screen-time: clamp(1rem, min(1.8vw, 3.4vh), 2rem);
   --nt-screen-time-tight: clamp(0.8rem, min(1.6vw, 2.6vh), 1.6rem);
+  /* The prayer cards' times: a step below the panels' times, so the column does not outshout the rest of the screen. */
+  --nt-screen-prayer-time: clamp(1rem, min(1.5vw, 2.9vh), 1.75rem);
+  --nt-screen-prayer-time-tight: clamp(0.8rem, min(1.35vw, 2.4vh), 1.45rem);
   --nt-screen-title: clamp(1.1rem, 1.5vw, 2rem);
   --nt-screen-date: clamp(0.95rem, 1.3vw, 1.5rem);
   --nt-screen-body: clamp(0.8rem, 1vw, 1.15rem);
@@ -230,7 +233,7 @@ th { font-weight: 700; color: var(--nt-muted); }
 .screen .count .t { font-size: 1.7em; }
 .screen .count .k { font-size: 0.7em; }
 .screen .count .n { font-size: 1em; }
-.screen .hadith { flex: 1; min-height: 0; overflow: hidden; border-radius: 0.9cqw; padding: 1em 1.2em; }
+.screen .hadith { flex: 1; min-height: 0; overflow: hidden; padding: 1em 1.2em; text-align: center; display: flex; flex-direction: column; justify-content: center; }
 .screen .rail { position: absolute; inset: auto 0 0 0; font-size: 1em; }
 
 /* Components */
@@ -247,7 +250,7 @@ th { font-weight: 700; color: var(--nt-muted); }
 .prayer.next { background: var(--nt-next); border-color: var(--nt-next-border); color: var(--nt-next-text); animation: pulse 3s ease-in-out infinite; }
 .prayer.next .lbl { color: var(--nt-next-label); }
 .prayer.next .iq, .prayer.next > svg { color: var(--nt-next-iqamah); }
-@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(17 153 158 / 0); } 50% { box-shadow: 0 0 20px 5px rgb(17 153 158 / 0.3); } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(17 153 158 / 0); } 50% { box-shadow: 0 0 16px 3px rgb(17 153 158 / 0.2); } }
 
 .count { text-align: center; border-radius: var(--nt-radius-prayer); padding: var(--nt-space-3) var(--nt-space-6); }
 .count .k { color: var(--nt-muted); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--nt-text-xs); font-weight: 500; }
@@ -386,10 +389,10 @@ select.input { cursor: pointer; }
             <div class="count card"><div class="k">Next prayer</div><div class="n">Dhuhr</div><div class="t">00:14:18</div></div>
           </div>
         </div>
-        <div class="hadith card">
+        <div class="hadith">
           <div class="h">Hadith</div>
           <div class="src">Collection · number</div>
-          <p>The day's hadith sits here, Arabic above English, and scrolls slowly when it is longer than the card.</p>
+          <p>The day's hadith sits here, Arabic above English, and scrolls slowly when it is longer than its room.</p>
         </div>
       </div>
       <div class="right" id="screen-prayers"></div>
@@ -464,7 +467,7 @@ select.input { cursor: pointer; }
   <h3>Arabic and Urdu</h3>
   <div class="pair">
     <div class="stage">
-      <p class="note">Arabic quotation: Noto Naskh Arabic, right aligned, line height 1.9, marked <code>lang="ar"</code>.</p>
+      <p class="note">Arabic quotation: Noto Naskh Arabic, right aligned (centred in a mosque screen's hadith), line height 1.9, marked <code>lang="ar"</code>.</p>
       <p class="arabic" lang="ar" dir="rtl" style="font-size:1.8rem">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
     </div>
     <div class="stage">
@@ -503,15 +506,16 @@ select.input { cursor: pointer; }
   <p>The screen has two columns, 55% for information and 45% for prayer times, with the ticker across the bottom. The columns apply from 1024px wide, or from 800 by 480 in landscape, because many televisions report only 960 by 540. In Tailwind this is the <code>wide:</code> variant. Narrower screens stack in one column.</p>
 <pre class="wire card">wide                                         narrow
 ┌─────────────────────┬─────────────────┐    ┌──────────────┐
-│ mosque        clock │ Fajr            │    │      buttons │
+│ mosque [btns] clock │ Fajr            │    │      buttons │
 │ dates     countdown │ Sunrise         │    │ mosque clock │
 │                     │ Dhuhr   ← next  │    │    countdown │
 │ highlights          │ Asr             │    │ highlights   │
 │ hadith or picture   │ Maghrib         │    │ hadith       │
-│ buttons             │ Isha            │    │ Fajr …       │
+│                     │ Isha            │    │ Fajr …       │
 ├─────────────────────┴─────────────────┤    ├──────────────┤
 │ announcement ticker                   │    │ ticker       │
 └───────────────────────────────────────┘    └──────────────┘</pre>
+  <p>The two columns start and end on the same lines. The prayer cards grow to share the column's whole height, and only a narrow channel separates the columns. On a mosque screen the hadith has no box: it stands on the background, centred in the room under the clock, with a short gold line between Arabic and English, and its text grows by up to half to use that room. The screen buttons sit beside the mosque name and show only while the pointer is around the name and dates, for a few seconds after a tap there or a key press, or while Settings has a warning dot. A tap on unseen buttons only brings them up, and a button that stays selected does not keep them on the screen. A name too long to share its line keeps it, and the buttons take the next. On a phone they stay at the top.</p>
   <h3>When the prayer column is too tall</h3>
   <p>The column measures itself and takes these steps in order, stopping as soon as everything fits.</p>
   <div class="scroll"><table>
@@ -535,7 +539,7 @@ select.input { cursor: pointer; }
     <li>Settings: at most 680px wide and 92% of the height; a side list of tabs from 768px, five tabs across the top below that; full screen below 640px.</li>
     <li>Account pages: one centred card, at most 28rem.</li>
     <li>Reading pages (privacy, terms): one column of under 80 characters, left aligned.</li>
-    <li>Corner prompts: one stack, at most 22rem, above the screen buttons.</li>
+    <li>Corner prompts: one stack, at most 22rem, in the bottom corner above the ticker.</li>
   </ul>
 </section>
 
@@ -604,7 +608,8 @@ select.input { cursor: pointer; }
   <p>Covers the screen around each prayer in three turns: the adhan, the countdown to iqamah, then a request to silence phones. "Show prayer times" always closes it.</p>
   <div class="pair" data-both="alert"></div>
   <template id="alert"><div class="alert-spec" style="display:grid;gap:.75rem"><p class="k">Dhuhr iqamah in</p><p class="big">04:59</p><p>at 12:45 PM</p><button type="button" class="btn secondary">Show prayer times</button></div></template>
-  <h3>Hadith card and ticker</h3>
+  <h3>Hadith and ticker</h3>
+  <p>A phone shows the hadith in the card below. A mosque screen shows it without the box, as in the picture at the top.</p>
   <div class="pair">
     <div class="stage nt-dark"><div class="hadith card"><div class="h">Hadith</div><div class="src">Collection · number · Book</div><p class="ar" lang="ar" dir="rtl">النص العربي</p><p>The English text, left to right even on an Urdu screen.</p></div></div>
     <div class="stage nt-light" style="padding:0"><div style="padding:1rem">The ticker runs along the bottom in a darker rail, each notice in its own pill. A scheduled iqamah change is announced before the mosque's own notices.</div><div class="rail"><span class="chip"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-speakerphone i" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6"></path><path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5"></path><path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8"></path></svg> Asr iqamah changes on Friday</span></div></div>
