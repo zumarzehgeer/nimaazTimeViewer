@@ -31,7 +31,8 @@ export function useFit(column: RefObject<HTMLElement>, content: string, levels: 
     const style = getComputedStyle(element)
     const room = element.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
     const needed = last.offsetTop + last.offsetHeight - first.offsetTop
-    if (needed > room + 1 && level < levels) setFit({ key, level: level + 1 })
+    // Offsets are whole pixels and the padding may not be: a column filled exactly can read 2 over.
+    if (needed > room + 2 && level < levels) setFit({ key, level: level + 1 })
     else if (fit.key !== key) setFit({ key, level })
   })
 

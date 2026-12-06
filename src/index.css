@@ -38,6 +38,9 @@
   --nt-screen-countdown: clamp(1rem, min(2vw, 5vh), 3rem);
   --nt-screen-time: clamp(1rem, min(1.8vw, 3.4vh), 2rem);
   --nt-screen-time-tight: clamp(0.8rem, min(1.6vw, 2.6vh), 1.6rem);
+  /* The prayer cards' times: a step below the panels' times, so the column does not outshout the rest of the screen. */
+  --nt-screen-prayer-time: clamp(1rem, min(1.5vw, 2.9vh), 1.75rem);
+  --nt-screen-prayer-time-tight: clamp(0.8rem, min(1.35vw, 2.4vh), 1.45rem);
   --nt-screen-title: clamp(1.1rem, 1.5vw, 2rem);
   --nt-screen-date: clamp(0.95rem, 1.3vw, 1.5rem);
   --nt-screen-body: clamp(0.8rem, 1vw, 1.15rem);
@@ -254,7 +257,7 @@
 /* Pulsing teal glow for the active (next) prayer card */
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 0 0 rgba(17, 153, 158, 0); }
-  50%       { box-shadow: 0 0 20px 5px rgba(17, 153, 158, 0.3); }
+  50%       { box-shadow: 0 0 16px 3px rgba(17, 153, 158, 0.2); }
 }
 .pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
 
@@ -340,7 +343,7 @@ html[lang='ur'] .script-hero {
 .highlights {
   display: flex;
   flex-wrap: wrap;
-  /* Never over the screen buttons, whatever is announced. */
+  /* Takes no more than the column has, whatever is announced. */
   flex: 0 1 auto;
   min-height: 0;
   overflow: hidden;
@@ -359,9 +362,15 @@ html[lang='ur'] .script-hero {
 .highlights[data-fit='1'] > * { padding-block: 0.15rem; line-height: 1.25; }
 .highlights[data-fit='1'] > * * { line-height: 1.25; margin-top: 0; }
 
+/* The hadith's text. On a mosque screen it grows to use the room it has (see HadithCard). */
+.hadith-arabic { font-size: var(--nt-screen-heading); }
+.hadith-english { font-size: var(--nt-screen-body); }
+
 /* Too little room for a hadith or a picture to be read: leave it out rather than show a sliver. */
 @media (min-width: 1024px), (min-width: 800px) and (min-height: 480px) and (orientation: landscape) {
   .fill-slot { container-type: size; }
+  .hadith-arabic { font-size: calc(var(--nt-screen-heading) * var(--hadith-scale, 1)); }
+  .hadith-english { font-size: calc(var(--nt-screen-body) * var(--hadith-scale, 1)); }
   @container (max-height: 6rem) {
     .fill-slot > * { display: none; }
   }

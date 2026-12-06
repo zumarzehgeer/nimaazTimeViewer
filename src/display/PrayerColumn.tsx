@@ -62,7 +62,7 @@ export function PrayerColumnHeadings() {
 }
 
 export function PrayerColumn({ prayer, isNext, dense = false, tight = false }: PrayerColumnProps) {
-  const figures = `tabular-nums whitespace-nowrap max-[359px]:text-sm ${tight ? 'text-screen-time-tight leading-none' : 'text-screen-time leading-tight'}`;
+  const figures = `tabular-nums whitespace-nowrap max-[359px]:text-sm ${tight ? 'text-screen-prayer-time-tight leading-none' : 'text-screen-prayer-time leading-tight'}`;
   const label = `${SMALL} ${isNext ? 'text-next-muted' : 'text-muted'}`;
   const IconComp = ICONS[prayerKind(prayer.key)];
 
@@ -70,7 +70,8 @@ export function PrayerColumn({ prayer, isNext, dense = false, tight = false }: P
   return (
     <div
       data-prayer-card
-      className={`flex items-center ${GAP} rounded-prayer ${SIDES} ${dense ? 'py-0' : 'py-[clamp(0.15rem,min(0.6vw,0.8vh),0.9rem)]'} border transition-colors ${
+      // In the column the cards share its height, so it starts and ends level with the other column.
+      className={`flex flex-grow items-center wide:max-h-[16vh] ${GAP} rounded-prayer ${SIDES} ${dense ? 'py-0' : 'py-[clamp(0.15rem,min(0.6vw,0.8vh),0.9rem)]'} border transition-colors ${
         isNext ? 'bg-next border-next-line text-next-ink pulse-glow' : 'bg-surface border-line text-ink'
       }`}
     >
@@ -86,7 +87,7 @@ export function PrayerColumn({ prayer, isNext, dense = false, tight = false }: P
 
       <div className='flex-1 text-center'>
         {!dense && !NO_ADHAN_KEYS.has(prayer.key) && <p className={label}>{t('Adhan')}</p>}
-        <p className={`${figures} font-bold`}>{twelveHour(prayer.time)}</p>
+        <p className={`${figures} font-semibold`}>{twelveHour(prayer.time)}</p>
       </div>
 
       <div className='flex-1 text-center'>
@@ -98,7 +99,7 @@ export function PrayerColumn({ prayer, isNext, dense = false, tight = false }: P
         ) : !dense && (
           <div className='invisible'>
             <p className='text-screen-micro leading-tight'>{t('Iqamah')}</p>
-            <p className='text-screen-time max-[359px]:text-sm leading-tight whitespace-nowrap'>{t('00:00 AM')}</p>
+            <p className='text-screen-prayer-time max-[359px]:text-sm leading-tight whitespace-nowrap'>{t('00:00 AM')}</p>
           </div>
         )}
       </div>
