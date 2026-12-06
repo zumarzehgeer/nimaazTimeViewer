@@ -55,12 +55,11 @@ export function useScreenButtons(always: boolean, ms = 5000) {
     onPointerCancel: () => { tap.current = { touch: false, unseen: false } },
     // Once the pointer has gone, a button the mouse selected goes with the buttons.
     onPointerLeave: (event: PointerEvent) => { if (event.pointerType === 'mouse' && !calledNow.current) letGo() },
-    // The tap that brings the buttons up must not also press one that could not be seen. A click made
-    // with the keyboard has no pointer behind it (detail 0) and is left alone.
+    // The tap that brings the buttons up must not also press one that could not be seen. A key press
+    // has already cleared what an earlier touch left, so a click made with the keyboard passes.
     onClickCapture: (event: MouseEvent) => {
       const { touch, unseen } = tap.current
       tap.current = { touch: false, unseen: false }
-      if (event.detail === 0) return
       if (unseen) {
         event.preventDefault()
         event.stopPropagation()
