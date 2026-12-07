@@ -10,12 +10,23 @@ const MOST_GROWTH_PERCENT = 50
 /** Where the scrolling had got to: a picture takes the card's place for a while, then it returns. */
 let reached = { hadith: '', at: 0 }
 
-/** The largest text that shows the whole hadith. One too long even at the usual size scrolls. */
+/**
+ * The largest text, in steps of 2%, that shows the whole hadith. One too long even at the usual size
+ * scrolls. Found by halving, since each try costs a layout: about 7 tries rather than 26.
+ */
 function fitText(card: HTMLElement, box: HTMLElement) {
-  for (let percent = MOST_GROWTH_PERCENT; percent >= 0; percent -= 2) {
-    card.style.setProperty('--hadith-scale', String(1 + percent / 100))
-    if (box.scrollHeight <= box.clientHeight + 1) return
+  const fitsAt = (step: number) => {
+    card.style.setProperty('--hadith-scale', String(1 + (step * 2) / 100))
+    return box.scrollHeight <= box.clientHeight + 1
   }
+  let fits = 0, tooBig = MOST_GROWTH_PERCENT / 2
+  if (fitsAt(tooBig)) return
+  while (tooBig - fits > 1) {
+    const middle = Math.floor((fits + tooBig) / 2)
+    if (fitsAt(middle)) fits = middle
+    else tooBig = middle
+  }
+  fitsAt(fits)
 }
 
 interface HadithCardProps {
@@ -38,7 +49,7 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic }: Had
     if (!card || !el) return
 
     let stopped = false
-    let known: number | null = null
+    let lastOverflow: number | null = null
     let frame = 0
     let pages: ReturnType<typeof setInterval> | undefined
     const id = `${hadith?.source}#${hadith?.number}`
@@ -96,11 +107,16 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic }: Had
       }, 4000)
     }
 
-    const check = () => {
+    // While more text waits below, the last line fades: the hadith reads as continuing, not cut off.
+    const markMore = () => el.toggleAttribute('data-more', el.scrollTop < el.scrollHeight - el.clientHeight - 1)
+    el.addEventListener('scroll', markMore, { passive: true })
+
+    const fitAndScroll = () => {
       fitText(card, el)
       const overflow = el.scrollHeight - el.clientHeight
-      if (overflow === known) return
-      known = overflow
+      markMore()
+      if (overflow === lastOverflow) return
+      lastOverflow = overflow
       clearLoop()
       el.scrollTop = 0
       // A pixel is rounding, not text to scroll to.
@@ -110,16 +126,17 @@ export function HadithCard({ hadith, loading, isTransitioning, showArabic }: Had
     }
 
     // A frame later: changing the text size inside the observer itself would make the browser complain.
-    const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(check) }
+    const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fitAndScroll) }
     const ro = new ResizeObserver(later)
     ro.observe(card)
     for (const text of el.children) ro.observe(text)
     // The Arabic font may arrive after the text.
     document.fonts?.addEventListener?.('loadingdone', later)
-    check()
+    fitAndScroll()
 
     return () => {
       stopped = true
+      el.removeEventListener('scroll', markMore)
       clearLoop()
       cancelAnimationFrame(frame)
       ro.disconnect()

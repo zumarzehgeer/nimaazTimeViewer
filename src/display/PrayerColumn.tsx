@@ -97,8 +97,9 @@ export function PrayerColumn({ prayer, isNext, dense = false, tight = false }: P
             <p className={`${figures} font-semibold ${isNext ? 'text-next-iqamah' : 'text-iqamah'}`}>{twelveHour(prayer.iqamahTime)}</p>
           </>
         ) : !dense && (
+          // Styled as the label it stands in for, so the card is as tall as the others in every language.
           <div className='invisible'>
-            <p className='text-screen-micro leading-tight'>{t('Iqamah')}</p>
+            <p className={SMALL}>{t('Iqamah')}</p>
             <p className='text-screen-prayer-time max-[359px]:text-sm leading-tight whitespace-nowrap'>{t('00:00 AM')}</p>
           </div>
         )}

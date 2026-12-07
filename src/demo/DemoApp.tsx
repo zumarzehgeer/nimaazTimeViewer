@@ -22,8 +22,9 @@ function SampleSettings({ settings, onSave, onClose }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null)
-  // Closed by a click on the backdrop, but not by one that began inside, such as selecting text.
+  // Closed by a click on the backdrop, but not by a drag between the backdrop and the form, such as selecting text.
   const pressedOutside = useRef(false)
+  const releasedOutside = useRef(false)
   const [name, setName] = useState(settings.mosqueName)
   // Kept as typed, so clearing the field to write a new number does not put a 0 in it.
   const [offset, setOffset] = useState(String(settings.iqamahOffsets.Dhuhr))
@@ -36,7 +37,8 @@ function SampleSettings({ settings, onSave, onClose }: {
   // The form fills the dialog, so a click on the dialog itself is a click on the backdrop around it.
   return <dialog ref={dialog} className="demo-settings" aria-labelledby="demo-settings-title"
     onCancel={(event) => { event.preventDefault(); onClose() }} onPointerDown={(event) => { pressedOutside.current = event.target === event.currentTarget }}
-    onClick={(event) => { if (pressedOutside.current && event.target === event.currentTarget) onClose() }}>
+    onPointerUp={(event) => { releasedOutside.current = event.target === event.currentTarget }}
+    onClick={(event) => { if (pressedOutside.current && releasedOutside.current && event.target === event.currentTarget) onClose() }}>
     <form onSubmit={(event) => {
       event.preventDefault()
       onSave({ ...settings, mosqueName: name.trim() || t('Demo Mosque'), iqamahOffsets: { ...settings.iqamahOffsets, Dhuhr: Number(offset) } })
@@ -97,7 +99,7 @@ export default function DemoApp() {
   return <div ref={page} className="guest-demo">
     <header ref={header} className="demo-controls" data-not-covered>
       <div><h1>{t('Guest demo')}</h1>
-        <p>{t('Sample prayer times on a sample clock, without an account. Point at the mosque name, or tap it, to show the screen buttons such as Settings. Changes reset when you reload.')}</p></div>
+        <p>{t('Sample prayer times on a sample clock, without an account; changes reset when you reload. Settings and the other screen buttons sit beside the mosque name: on a computer, point at the name to show them.')}</p></div>
       <div className="demo-actions">
         <label>{t('Sample day')}<select className="field-sm" value={scenarioName} onChange={(e) => setScenarioName(e.target.value as ScenarioName)}>
           {Object.entries(scenarios).map(([key, value]) => <option key={key} value={key}>{t(value.label)}</option>)}
@@ -116,7 +118,7 @@ export default function DemoApp() {
       isTomorrow={next.isTomorrow} hijri={hijri} nextHoliday={null} hadith={demoHadith} hadithLoading={false}
       hadithTransitioning={false} settings={settings} method={t(demoSchedule.method)} awakeOnlyInFullScreen
       onOpenSettings={() => setShowSettings(true)} isDark={isDark} onToggleTheme={() => setIsDark((value) => !value)} />
-    <PrayerAlertScreen alert={alert} hidden={showSettings} />
+    <PrayerAlertScreen alert={alert} suppressed={showSettings} />
     {showSettings && <SampleSettings settings={settings} onClose={() => setShowSettings(false)}
       onSave={(value) => { setSettings(value); setShowSettings(false) }} />}
   </div>

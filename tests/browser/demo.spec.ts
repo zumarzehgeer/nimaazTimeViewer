@@ -54,6 +54,13 @@ test('the sample settings close on a click outside, and the offset field can be 
   // A click inside the dialog keeps it open; one on the backdrop closes it without applying.
   await dialog.getByRole('heading').click()
   await expect(dialog).toBeVisible()
+  // Nor does a drag from the backdrop into the form, such as selecting text.
+  const heading = (await dialog.getByRole('heading').boundingBox())!
+  await page.mouse.move(5, 5)
+  await page.mouse.down()
+  await page.mouse.move(heading.x + 10, heading.y + 5)
+  await page.mouse.up()
+  await expect(dialog).toBeVisible()
   await page.mouse.click(5, 5)
   await expect(dialog).toHaveCount(0)
   await expect(page.getByText('12:45 PM', { exact: true }).filter({ visible: true })).toBeVisible()

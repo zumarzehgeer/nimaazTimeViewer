@@ -36,7 +36,8 @@ export function ClockWarning() {
 
   if (!problem || dismissed) return null
   return (
-    <div role="alert" className="fixed top-0 inset-x-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-warn px-4 py-2 text-center text-sm font-semibold text-brand-ink shadow">
+    // Above the prayer alert, so it stays usable while one shows.
+    <div role="alert" data-not-covered className="fixed top-0 inset-x-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-warn px-4 py-2 text-center text-sm font-semibold text-brand-ink shadow">
       <span>
         {describeClockProblem(problem)} {t('Prayer times and countdowns follow this clock: set the date and time in the device settings, with automatic time on.')}
       </span>

@@ -558,7 +558,7 @@ export const ur: Record<string, string> = {
   "Hadith number": "حدیث نمبر",
   // Guest demo
   "Guest demo": "مہمان ڈیمو",
-  "Sample prayer times on a sample clock, without an account. Point at the mosque name, or tap it, to show the screen buttons such as Settings. Changes reset when you reload.": "نمونے کی گھڑی پر نمونے کے اوقاتِ نماز، اکاؤنٹ کے بغیر۔ اسکرین کے بٹن، جیسے ترتیبات، دیکھنے کے لیے مسجد کے نام پر ماؤس لے جائیں یا اسے چھوئیں۔ صفحہ دوبارہ کھولنے پر تبدیلیاں ختم ہو جاتی ہیں۔",
+  "Sample prayer times on a sample clock, without an account; changes reset when you reload. Settings and the other screen buttons sit beside the mosque name: on a computer, point at the name to show them.": "نمونے کی گھڑی پر نمونے کے اوقاتِ نماز، اکاؤنٹ کے بغیر؛ صفحہ دوبارہ کھولنے پر تبدیلیاں ختم ہو جاتی ہیں۔ ترتیبات اور اسکرین کے دوسرے بٹن مسجد کے نام کے ساتھ ہیں: کمپیوٹر پر انہیں دیکھنے کے لیے نام پر ماؤس لے جائیں۔",
   "Demo Mosque": "ڈیمو مسجد",
   "Sample location · device-local time": "نمونے کا مقام · اس آلے کا وقت",
   "Sample schedule": "نمونے کے اوقات",
