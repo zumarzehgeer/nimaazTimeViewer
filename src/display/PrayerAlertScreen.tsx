@@ -15,21 +15,26 @@ function minutesSeconds(total: number) {
  * cannot be reached with Tab or a click meanwhile; an element beside it marked `data-not-covered`
  * (the demo's controls) stays usable.
  */
-export function PrayerAlertScreen({ alert, hidden = false }: {
+export function PrayerAlertScreen({ alert, suppressed = false }: {
   alert: PrayerAlert | null
   /** While Settings or setup is open: nothing shows, but an alert put away stays put away. */
-  hidden?: boolean
+  suppressed?: boolean
 }) {
   const [dismissed, setDismissed] = useState<string | null>(null)
   const section = useRef<HTMLElement>(null)
+  const putAway = useRef<HTMLButtonElement>(null)
   const id = alert ? `${alert.prayer.key}@${alert.prayer.time}` : null
   // Forget a dismissal once its prayer has passed, so it applies again tomorrow.
   if (dismissed && dismissed !== id) setDismissed(null)
-  const shown = Boolean(alert) && dismissed !== id && !hidden
+  const shown = Boolean(alert) && dismissed !== id && !suppressed
   useEffect(() => {
     const covered = [...section.current?.parentElement?.children ?? []]
       .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== section.current && !element.inert && !element.hasAttribute('data-not-covered'))
+    // Focus left in what is now covered (or nowhere) moves to the one control in view, for a remote.
+    const active = document.activeElement
+    const stranded = !active || active === document.body || covered.some((element) => element.contains(active))
     for (const element of covered) element.inert = true
+    if (stranded) putAway.current?.focus()
     return () => { for (const element of covered) element.inert = false }
   }, [shown])
   if (!alert || !shown) return null
@@ -64,6 +69,7 @@ export function PrayerAlertScreen({ alert, hidden = false }: {
         </>
       )}
       <button
+        ref={putAway}
         type="button"
         onClick={() => setDismissed(id)}
         className='btn btn-secondary btn-sm'

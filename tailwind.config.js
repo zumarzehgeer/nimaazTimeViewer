@@ -5,6 +5,8 @@
 const token = (name) => `var(--nt-${name})`
 
 export default {
+  // A tap on a touch screen leaves no hover behind: hover styles only where a pointer really hovers.
+  future: { hoverOnlyWhenSupported: true },
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -34,7 +36,7 @@ export default {
         off: token('toggle-off'),
       },
       fontSize: Object.fromEntries([
-        'screen-clock', 'screen-countdown', 'screen-time', 'screen-time-tight', 'screen-prayer-time', 'screen-prayer-time-tight', 'screen-title', 'screen-date',
+        'screen-clock', 'screen-countdown', 'screen-time', 'screen-prayer-time', 'screen-prayer-time-tight', 'screen-title', 'screen-date',
         'screen-body', 'screen-name', 'screen-heading', 'screen-small', 'screen-label', 'screen-micro',
         'alert-text', 'alert-time', 'alert-title', 'alert-name', 'alert-countdown',
       ].map((name) => [name, token(name)])),

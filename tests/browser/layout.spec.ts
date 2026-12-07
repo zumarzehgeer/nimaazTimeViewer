@@ -137,3 +137,27 @@ test('a click with the keyboard is never taken for the tap that brings the butto
   await expect(page.getByRole('dialog')).toBeVisible()
   await context.close()
 })
+
+test('typing in Settings does not bring up the screen buttons', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'on a phone they stay in place')
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/demo')
+  const buttons = page.locator('[data-screen-buttons]')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.mouse.move(900, 600)
+  await page.getByRole('dialog').getByLabel('Display name').pressSequentially(' typed')
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+  await expect(buttons).toHaveCSS('opacity', '0')
+})
+
+test('prayer cards are all the same height, in Urdu too', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the column of a mosque screen')
+  await page.setViewportSize({ width: 1366, height: 768 })
+  for (const address of ['/demo', '/demo?lang=ur']) {
+    await page.goto(address)
+    await expect(page.locator('[data-prayer-card]').filter({ visible: true }).first()).toBeVisible()
+    const heights = await page.evaluate(() => [...new Set([...document.querySelectorAll('[data-prayer-card]')]
+      .filter((card) => card.getClientRects().length).map((card) => Math.round(card.getBoundingClientRect().height)))])
+    expect(heights, address).toHaveLength(1)
+  }
+})

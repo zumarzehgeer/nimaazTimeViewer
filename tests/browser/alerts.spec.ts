@@ -34,6 +34,17 @@ test('the alert can be put away', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Prayer alert' })).toHaveCount(0)
 })
 
+test('an alert takes the focus left nowhere, so a remote can put it away', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-04T09:00:00') })
+  await page.goto('/?demo=1')
+  await page.getByLabel('Sample day').selectOption('adhan')
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.clock.runFor(10_000)
+  await expect(page.getByRole('button', { name: 'Show prayer times', exact: true })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('region', { name: 'Prayer alert' })).toHaveCount(0)
+})
+
 test('an alert that begins while Settings is open waits for it to close', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-04T09:00:00') })
   await page.goto('/?demo=1')

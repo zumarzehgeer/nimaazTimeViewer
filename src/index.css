@@ -37,7 +37,6 @@
   --nt-screen-clock: clamp(1.75rem, min(3.5vw, 8vh), 4.5rem);
   --nt-screen-countdown: clamp(1rem, min(2vw, 5vh), 3rem);
   --nt-screen-time: clamp(1rem, min(1.8vw, 3.4vh), 2rem);
-  --nt-screen-time-tight: clamp(0.8rem, min(1.6vw, 2.6vh), 1.6rem);
   /* The prayer cards' times: a step below the panels' times, so the column does not outshout the rest of the screen. */
   --nt-screen-prayer-time: clamp(1rem, min(1.5vw, 2.9vh), 1.75rem);
   --nt-screen-prayer-time-tight: clamp(0.8rem, min(1.35vw, 2.4vh), 1.45rem);
@@ -362,9 +361,12 @@ html[lang='ur'] .script-hero {
 .highlights[data-fit='1'] > * { padding-block: 0.15rem; line-height: 1.25; }
 .highlights[data-fit='1'] > * * { line-height: 1.25; margin-top: 0; }
 
-/* The hadith's text. On a mosque screen it grows to use the room it has (see HadithCard). */
-.hadith-arabic { font-size: var(--nt-screen-heading); }
-.hadith-english { font-size: var(--nt-screen-body); }
+/* The hadith's text. On a phone it is at least body size, to be read in the hand; on a mosque screen
+   it grows to use the room it has (see HadithCard). */
+.hadith-arabic { font-size: max(1.125rem, var(--nt-screen-heading)); }
+.hadith-english { font-size: max(1rem, var(--nt-screen-body)); }
+/* More text waits below: the last line fades out (see HadithCard). */
+[data-more] { mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent); }
 
 /* Too little room for a hadith or a picture to be read: leave it out rather than show a sliver. */
 @media (min-width: 1024px), (min-width: 800px) and (min-height: 480px) and (orientation: landscape) {

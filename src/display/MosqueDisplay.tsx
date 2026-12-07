@@ -72,7 +72,6 @@ export function MosqueDisplay({
   useWakeLock(awakeOnlyInFullScreen);
   // In view while called up, and while Settings has something to point out.
   const buttons = useScreenButtons(settings.school === null);
-  const buttonsHeld = buttons.called || settings.school === null;
   // A column too short for every card drops to one line a card, then leaves out the night times,
   // then closes the gaps and the margins around them.
   const column = useRef<HTMLDivElement>(null);
@@ -95,11 +94,11 @@ export function MosqueDisplay({
             <div className='flex justify-between gap-4 items-start'>
               {/* Pointing anywhere around the name and dates brings up the screen buttons. The paired
                   margins and padding widen that area without moving anything. */}
-              <div {...buttons.area} className='group wide:-mt-12 wide:pt-12 wide:-ms-12 wide:ps-12 wide:-me-24 wide:pe-24'>
+              <div {...buttons.area} className='group min-w-0 wide:-mt-12 wide:pt-12 wide:-ms-12 wide:ps-12 wide:-me-24 wide:pe-24'>
                 {/* A name too long to share its line keeps it whole; the buttons take the next. */}
                 <div className='flex flex-wrap items-center gap-x-4 gap-y-2 mb-1'>
                   {settings.mosqueName && (
-                    <p className='min-w-0 text-screen-title font-bold leading-tight text-heritage'>
+                    <p className='min-w-0 [overflow-wrap:anywhere] text-screen-title font-bold leading-tight text-heritage'>
                       {settings.mosqueName}
                     </p>
                   )}
@@ -109,7 +108,7 @@ export function MosqueDisplay({
                   <div
                     ref={buttons.bar}
                     data-screen-buttons
-                    className={`flex flex-shrink-0 items-center gap-2 absolute top-[clamp(0.5rem,min(2vw,2.5vh),2rem)] end-[clamp(1rem,3vw,3rem)] wide:static wide:-my-1 transition-opacity duration-300 ${buttonsHeld ? '' : 'wide:opacity-0 wide:group-hover:opacity-100'}`}
+                    className={`flex flex-shrink-0 items-center gap-2 absolute top-[clamp(0.5rem,min(2vw,2.5vh),2rem)] end-[clamp(1rem,3vw,3rem)] wide:static wide:-my-1 transition-opacity duration-300 ${buttons.held ? '' : 'wide:opacity-0 wide:group-hover:opacity-100'}`}
                   >
                     {/* Theme toggle */}
                     <button
