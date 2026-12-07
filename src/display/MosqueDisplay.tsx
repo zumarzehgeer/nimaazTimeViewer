@@ -19,7 +19,6 @@ const SCREEN_BUTTON = 'btn-icon p-[clamp(0.35rem,1.1vh,0.625rem)]';
 const COLUMN_ENDS = 'wide:py-[clamp(min(2.5vh,1rem),10vh_-_3rem,3.5rem)]';
 
 interface MosqueDisplayProps {
-  infoContent?: ReactNode;
   /** Time-limited panels (Ramadan, Eid) shown under the clock. */
   highlights?: ReactNode;
   /** A picture announcement taking the hadith's place for now. */
@@ -42,10 +41,11 @@ interface MosqueDisplayProps {
   syncTotal?: number;
   isDark: boolean;
   onToggleTheme: () => void;
+  /** Keep the screen on only in full screen: a visitor's phone or laptop is not a mosque screen. */
+  awakeOnlyInFullScreen?: boolean;
 }
 
 export function MosqueDisplay({
-  infoContent,
   highlights,
   picture,
   now,
@@ -66,9 +66,10 @@ export function MosqueDisplay({
   syncTotal,
   isDark,
   onToggleTheme,
+  awakeOnlyInFullScreen = false,
 }: MosqueDisplayProps) {
 
-  useWakeLock();
+  useWakeLock(awakeOnlyInFullScreen);
   // In view while called up, and while Settings has something to point out.
   const buttons = useScreenButtons(settings.school === null);
   const buttonsHeld = buttons.called || settings.school === null;
@@ -189,10 +190,7 @@ export function MosqueDisplay({
 
             {highlights && <div ref={panels} data-fit={squeeze} className='highlights'>{highlights}</div>}
 
-            {/* Optional display content; account mode retains the daily hadith. */}
-            {infoContent ? (
-              <div className='fill-slot hidden wide:block w-full mt-[clamp(0.5rem,min(1.5vw,2vh),1.5rem)] wide:h-0 wide:flex-1 wide:overflow-hidden'>{infoContent}</div>
-            ) : picture ? (
+            {picture ? (
               <div className='fill-slot w-full mt-[clamp(0.5rem,min(1.5vw,2vh),2rem)] h-72 wide:h-0 wide:flex-1'>{picture}</div>
             ) : settings.hadith.enabled && (
               <div className='fill-slot w-full mt-[clamp(0.5rem,min(1.5vw,2vh),2rem)] flex-1 h-0'>

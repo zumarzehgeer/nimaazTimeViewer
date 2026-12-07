@@ -33,6 +33,14 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - A list showing when each mosque screen was last seen.
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
+### Guest demo, after the review of 7 December 2026
+- A sample hadith with its Arabic shows on every sample day. The short explanation moved into the header, where phones see it too, and says where the screen buttons are.
+- The Ramadan sample's day now leads to the sample Eid, and its Hijri date moves on after midnight.
+- The header has a Privacy link, its text and the sample settings follow the Urdu interface, and "synthetic" is now "sample".
+- The demo keeps a visitor's screen awake only in full screen.
+- Fixed: the adhan sample covered the demo controls, and putting the alert away was forgotten after opening Settings.
+- Fixed: the sample settings now close on a click outside, the iqamah offset field can be cleared to type a new number, and older `?demo=1` links with other options are passed on in older browsers too.
+
 ### Fixed after a further review of the whole application, 5 December 2026
 - Prayer cards were still cut off with several Jumu'ah times or on 800x480 screens. The column now tightens until everything fits: one line a card, then without Midnight and Last Third.
 - More than two janazah notices take turns, and panels never cover the screen buttons.

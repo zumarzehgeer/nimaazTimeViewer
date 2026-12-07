@@ -33,8 +33,7 @@ for (const [width, height] of [[1366, 768], [1280, 720], [1024, 600], [960, 540]
     await expect(page.getByRole('region', { name: 'Eid al-Fitr prayer' }).filter({ visible: true }).first()).toBeVisible()
     const covered = await page.evaluate(() => {
       const bar = document.querySelector('button[title="Settings"]')!.parentElement!.getBoundingClientRect()
-      return [...document.querySelectorAll('.demo-info')].map((e) => e.parentElement!.getBoundingClientRect())
-        .concat([...document.querySelectorAll('.demo-info')].map((e) => e.getBoundingClientRect()))
+      return [...document.querySelectorAll('.fill-slot, .fill-slot > *')].map((e) => e.getBoundingClientRect())
         .filter((b) => b.height > 0 && b.left < bar.right && bar.left < b.right && b.top < bar.bottom - 1 && bar.top < b.bottom - 1).length
     })
     expect(covered).toBe(0)
