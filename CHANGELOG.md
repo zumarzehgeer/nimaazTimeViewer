@@ -34,11 +34,12 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - Fixed: two problems on older browsers, when marking a screen and in the height of Settings.
 
 ### Guest demo, after the review of 7 December 2026
-- A sample hadith with its Arabic shows on every sample day. The short explanation moved into the header, where phones see it too, and says where the screen buttons are.
+- A sample hadith with its Arabic shows on every sample day. The short explanation moved into the header, where phones see it too, and says how to show the screen buttons.
 - The Ramadan sample's day now leads to the sample Eid, and its Hijri date moves on after midnight.
-- The header has a Privacy link, its text and the sample settings follow the Urdu interface, and "synthetic" is now "sample".
+- The header has a Privacy link. The header, the sample settings, the ticker and the sample mosque's details follow the Urdu interface, and "synthetic" is now "sample", in the README too.
 - The demo keeps a visitor's screen awake only in full screen.
-- Fixed: the adhan sample covered the demo controls, and putting the alert away was forgotten after opening Settings.
+- Fixed: the adhan sample covered the demo controls, and putting the alert away was forgotten after opening Settings. The alert now starts below the demo header.
+- While the full-screen prayer alert shows, on the demo and on mosque screens, the buttons it covers can no longer be reached with Tab.
 - Fixed: the sample settings now close on a click outside, the iqamah offset field can be cleared to type a new number, and older `?demo=1` links with other options are passed on in older browsers too.
 
 ### Fixed after a further review of the whole application, 5 December 2026

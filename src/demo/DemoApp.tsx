@@ -39,7 +39,7 @@ function SampleSettings({ settings, onSave, onClose }: {
     onClick={(event) => { if (pressedOutside.current && event.target === event.currentTarget) onClose() }}>
     <form onSubmit={(event) => {
       event.preventDefault()
-      onSave({ ...settings, mosqueName: name.trim() || 'Demo Mosque', iqamahOffsets: { ...settings.iqamahOffsets, Dhuhr: Number(offset) } })
+      onSave({ ...settings, mosqueName: name.trim() || t('Demo Mosque'), iqamahOffsets: { ...settings.iqamahOffsets, Dhuhr: Number(offset) } })
     }}>
       <h2 id="demo-settings-title">{t('Demo display settings')}</h2>
       <p>{t('Changes last only while this demo is open.')}</p>
@@ -55,7 +55,8 @@ function SampleSettings({ settings, onSave, onClose }: {
 }
 
 export default function DemoApp() {
-  const [scenario, setScenario] = useState<ScenarioName>('weekday')
+  const [scenarioName, setScenarioName] = useState<ScenarioName>('weekday')
+  const scenario: Scenario = scenarios[scenarioName]
   const [now, setNow] = useState(() => new Date(scenarios.weekday.at))
   const [settings, setSettings] = useState(createDemoSettings)
   const [isDark, setIsDark] = useState(true)
@@ -63,11 +64,23 @@ export default function DemoApp() {
   useLayoutEffect(() => applyTheme(isDark), [isDark])
   const [resetVersion, setResetVersion] = useState(0)
   useEffect(() => {
-    const started = Date.now(), initial = scenarios[scenario].at.getTime()
+    const started = Date.now(), initial = scenario.at.getTime()
     setNow(new Date(initial))
     const interval = setInterval(() => setNow(new Date(initial + Date.now() - started)), 1000)
     return () => clearInterval(interval)
   }, [scenario, resetVersion])
+  // The adhan sample's message starts below the part of the header in view, so another day can be chosen.
+  const page = useRef<HTMLDivElement>(null)
+  const header = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const update = () => page.current!.style.setProperty('--demo-header-bottom', `${Math.max(0, header.current!.getBoundingClientRect().bottom)}px`)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(header.current!)
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => { observer.disconnect(); window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+  }, [])
   const tomorrow = new Date(now)
   tomorrow.setDate(tomorrow.getDate() + 1)
   const isFriday = now.getDay() === 5
@@ -80,17 +93,16 @@ export default function DemoApp() {
     prayers: allPrayers, tomorrowPrayers: allPrayers,
   })
   const eids = activeEidAnnouncements(settings.eidAnnouncements, now)
-  const sample: Scenario = scenarios[scenario]
-  const alert = prayerAlert(prayers, now, { ...settings.alerts, enabled: !!sample.alerts })
-  return <div className="guest-demo">
-    <header className="demo-controls">
+  const alert = prayerAlert(prayers, now, { ...settings.alerts, enabled: !!scenario.alerts })
+  return <div ref={page} className="guest-demo">
+    <header ref={header} className="demo-controls" data-not-covered>
       <div><h1>{t('Guest demo')}</h1>
-        <p>{t('Sample prayer times on a sample clock, without an account. The theme, full screen and Settings buttons sit beside the mosque name. Changes reset when you reload.')}</p></div>
+        <p>{t('Sample prayer times on a sample clock, without an account. Point at the mosque name, or tap it, to show the screen buttons such as Settings. Changes reset when you reload.')}</p></div>
       <div className="demo-actions">
-        <label>{t('Sample day')}<select className="field-sm" value={scenario} onChange={(e) => setScenario(e.target.value as ScenarioName)}>
+        <label>{t('Sample day')}<select className="field-sm" value={scenarioName} onChange={(e) => setScenarioName(e.target.value as ScenarioName)}>
           {Object.entries(scenarios).map(([key, value]) => <option key={key} value={key}>{t(value.label)}</option>)}
         </select></label>
-        <button type="button" className="btn btn-sm btn-secondary" onClick={() => { setSettings(createDemoSettings()); setIsDark(true); setScenario('weekday'); setResetVersion((value) => value + 1) }}>{t('Reset demo')}</button>
+        <button type="button" className="btn btn-sm btn-secondary" onClick={() => { setSettings(createDemoSettings()); setIsDark(true); setScenarioName('weekday'); setResetVersion((value) => value + 1) }}>{t('Reset demo')}</button>
         <a className="link" href={`${DEMO_URL}?lang=${isRtl ? 'en' : 'ur'}`}>{isRtl ? 'English' : 'اردو (draft)'}</a>
         <a className="link" href={HOME_URL}>{t('Account sign-in')}</a>
         <a className="link" href={PRIVACY_URL}>{t('Privacy')}</a>
@@ -99,10 +111,10 @@ export default function DemoApp() {
       </div>
     </header>
     {/* A new sample day starts afresh, so a squeeze needed by one day's panels does not stay for the next. */}
-    <MosqueDisplay key={scenario} now={now} prayers={listedOn(allPrayers, isFriday)} nextPrayer={next.nextPrayer} countdown={next.countdown}
+    <MosqueDisplay key={scenarioName} now={now} prayers={listedOn(allPrayers, isFriday)} nextPrayer={next.nextPrayer} countdown={next.countdown}
       highlights={<>{ramadan && <RamadanPanel ramadan={ramadan} now={now} />}<EidBanner announcements={eids} now={now} /></>}
       isTomorrow={next.isTomorrow} hijri={hijri} nextHoliday={null} hadith={demoHadith} hadithLoading={false}
-      hadithTransitioning={false} settings={settings} method={demoSchedule.method} awakeOnlyInFullScreen
+      hadithTransitioning={false} settings={settings} method={t(demoSchedule.method)} awakeOnlyInFullScreen
       onOpenSettings={() => setShowSettings(true)} isDark={isDark} onToggleTheme={() => setIsDark((value) => !value)} />
     <PrayerAlertScreen alert={alert} />
     {showSettings && <SampleSettings settings={settings} onClose={() => setShowSettings(false)}

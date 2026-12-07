@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { IconDeviceMobileOff } from '@tabler/icons-react'
 import type { PrayerAlert } from './alerts'
 import { twelveHour } from '../shared/format'
@@ -10,17 +10,31 @@ function minutesSeconds(total: number) {
   return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`
 }
 
-/** Covers the display around each prayer. Anyone can put it away until the next prayer. */
+/**
+ * Covers the display around each prayer. Anyone can put it away until the next prayer. What it covers
+ * cannot be reached with Tab or a click meanwhile; an element beside it marked `data-not-covered`
+ * (the demo's controls) stays usable.
+ */
 export function PrayerAlertScreen({ alert }: { alert: PrayerAlert | null }) {
   const [dismissed, setDismissed] = useState<string | null>(null)
+  const section = useRef<HTMLElement>(null)
   const id = alert ? `${alert.prayer.key}@${alert.prayer.time}` : null
   // Forget a dismissal once its prayer has passed, so it applies again tomorrow.
   if (dismissed && dismissed !== id) setDismissed(null)
-  if (!alert || dismissed === id) return null
+  const shown = Boolean(alert) && dismissed !== id
+  useEffect(() => {
+    const covered = [...section.current?.parentElement?.children ?? []]
+      .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== section.current && !element.inert && !element.hasAttribute('data-not-covered'))
+    for (const element of covered) element.inert = true
+    return () => { for (const element of covered) element.inert = false }
+  }, [shown])
+  if (!alert || !shown) return null
   const big = 'font-bold leading-tight text-ink'
   const accent = 'text-heritage'
   return (
     <section
+      ref={section}
+      data-prayer-alert
       aria-label={t('Prayer alert')}
       className='lattice fixed inset-0 z-[45] flex flex-col items-center justify-center gap-[clamp(1rem,3vh,2.5rem)] bg-ground px-6 text-center'
     >
