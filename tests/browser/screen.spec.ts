@@ -22,7 +22,8 @@ test('the demo keeps the screen awake only in full screen, and takes the lock ag
   await page.goto('/?demo=1')
   // A visitor's own phone or laptop is left to sleep as usual.
   await expect(page.getByRole('heading', { name: 'Guest demo' })).toBeVisible()
-  await page.waitForTimeout(300)
+  // The display asks as it mounts, before the next frames are drawn.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
   expect(await page.evaluate(() => (window as unknown as { wakeRequests: number }).wakeRequests)).toBe(0)
   await page.getByRole('button', { name: 'Enter full screen', exact: true }).click()
   await expect.poll(() => page.evaluate(() => (window as unknown as { wakeRequests: number }).wakeRequests)).toBe(1)

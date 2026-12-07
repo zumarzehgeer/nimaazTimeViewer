@@ -66,8 +66,13 @@ test('the demo controls stay usable over the adhan sample', async ({ page }) => 
   await page.clock.runFor(10_000)
   const alert = page.getByRole('region', { name: 'Prayer alert' })
   await expect(alert).toBeVisible()
+  // The message starts below the header, and what it covers cannot be reached with Tab or a click.
+  const headerBottom = (await page.locator('header.demo-controls').boundingBox())!
+  expect((await alert.boundingBox())!.y).toBeGreaterThanOrEqual(headerBottom.y + headerBottom.height - 1)
+  expect(await page.locator('[data-screen-buttons]').evaluate((bar) => bar.closest('[inert]') !== null)).toBe(true)
   await page.getByLabel('Sample day').selectOption('weekday')
   await expect(alert).toHaveCount(0)
+  expect(await page.locator('[data-screen-buttons]').evaluate((bar) => bar.closest('[inert]') !== null)).toBe(false)
 })
 
 test('theme toggle and settings Escape work with keyboard access', async ({ page }) => {

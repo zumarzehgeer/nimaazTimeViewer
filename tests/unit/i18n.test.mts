@@ -7,7 +7,7 @@ import { ur } from '../../src/i18n/ur.ts'
 import { translate } from '../../src/i18n/index.ts'
 import { ASR_METHOD_LABELS, SCHOOL_PRESETS } from '../../src/settings/settings.ts'
 import { THEME_MODE_LABELS } from '../../src/display/theme.ts'
-import { scenarios } from '../../src/demo/fixtures.ts'
+import { demoSchedule, scenarios } from '../../src/demo/fixtures.ts'
 
 const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
   .flatMap((entry) => entry.isDirectory() ? sources(join(dir, entry.name)) : /\.tsx?$/.test(entry.name) ? [join(dir, entry.name)] : [])
@@ -36,6 +36,7 @@ const indirect = [
   ...Object.values(ASR_METHOD_LABELS),
   ...Object.values(THEME_MODE_LABELS),
   ...Object.values(scenarios).map((scenario) => scenario.label),
+  demoSchedule.method,
   'Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Imsak', 'Midnight', 'Last Third', "Jumu'ah", 'Jumuah',
   'Muḥarram', 'Ṣafar', 'Rabīʿ al-awwal', 'Rabīʿ al-thānī', 'Jumādá al-ūlá', 'Jumādá al-ākhirah', 'Rajab', 'Shaʿbān',
   'Ramaḍān', 'Shawwāl', 'Dhū al-Qaʿdah', 'Dhū al-Ḥijjah',

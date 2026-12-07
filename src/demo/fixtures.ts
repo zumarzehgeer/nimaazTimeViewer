@@ -1,12 +1,13 @@
 import { DEFAULT_SETTINGS } from '../types/index.ts'
 import type { DisplayHadith, MosqueSettings } from '../types/index.ts'
 import type { PrayerTimesResult } from '../prayer-times/aladhan.ts'
+import { t } from '../i18n/index.ts'
 
 export function createDemoSettings(): MosqueSettings {
   return {
     ...DEFAULT_SETTINGS,
-    mosqueName: 'Demo Mosque',
-    location: { label: 'Sample location · device-local time', lat: 0, lng: 0 },
+    mosqueName: t('Demo Mosque'),
+    location: { label: t('Sample location · device-local time'), lat: 0, lng: 0 },
     school: 'custom',
     iqamahOffsets: { ...DEFAULT_SETTINGS.iqamahOffsets },
     manualTimes: {},
@@ -14,12 +15,12 @@ export function createDemoSettings(): MosqueSettings {
     extraJumuah: [],
     scheduledNotices: [],
     alerts: { enabled: false, adhanMinutes: 2, silenceMinutes: 10 },
-    announcements: ['Guest demo: every time on this screen is a sample.', 'Choose a sample day above to see Friday, Ramadan, Eid or the adhan alert.'],
+    announcements: [t('Guest demo: every time on this screen is a sample.'), t('Choose a sample day above to see Friday, Ramadan, Eid or the adhan alert.')],
     // The sample hadith below is passed in directly: nothing is fetched.
     hadith: { ...DEFAULT_SETTINGS.hadith, enabled: true, showArabic: true, enabledCollections: [] },
     ramadan: { mode: 'auto', sehriMarginMinutes: 10, taraweehAfterIsha: 15 },
     eidAnnouncements: [
-      { id: 'demo-eid', name: 'Eid al-Fitr', date: '2026-11-20', times: ['07:30', '09:00'], note: 'Takbeer begins 15 minutes before each jamaat.', showFrom: '2026-11-18' },
+      { id: 'demo-eid', name: 'Eid al-Fitr', date: '2026-11-20', times: ['07:30', '09:00'], note: t('Takbeer begins 15 minutes before each jamaat.'), showFrom: '2026-11-18' },
     ],
   }
 }
@@ -53,17 +54,17 @@ export const scenarios = {
   weekday: { label: 'Weekday', at: new Date(2026, 10, 16, 12, 15) },
   friday: { label: 'Friday', at: new Date(2026, 10, 13, 12, 15) },
   overnight: { label: 'After Isha', at: new Date(2026, 10, 16, 23, 30) },
-  // Day 27 on the 16th: the 30th falls on the 19th, the day before the sample Eid.
+  // Day 27 on the 16th, so the 30th falls on the 19th, the day before the sample Eid.
   ramadan: { label: 'Ramadan afternoon', at: new Date(2026, 10, 16, 16, 0), ramadanDay: 27 },
+  // No Hijri date, as on the other days: 30 Ramaḍān would bring the Ramadan panel, crowding out the hadith.
   eidEve: { label: 'Day before Eid', at: new Date(2026, 10, 19, 18, 0) },
   adhan: { label: 'At the Dhuhr adhan', at: new Date(2026, 10, 16, 12, 29, 55), alerts: true },
 } satisfies Record<string, Scenario>
 
 export type ScenarioName = keyof typeof scenarios
 
-/** The sample Hijri date on a day of the sample, which moves on when the sample clock passes midnight. */
-export function demoHijri(name: ScenarioName, date: Date): PrayerTimesResult['hijri'] {
-  const scenario: Scenario = scenarios[name]
+/** The sample Hijri date on a day of a sample, which moves on when the sample clock passes midnight. */
+export function demoHijri(scenario: Scenario, date: Date): PrayerTimesResult['hijri'] {
   if (!scenario.ramadanDay) return null
   const start = new Date(scenario.at)
   start.setHours(0, 0, 0, 0)

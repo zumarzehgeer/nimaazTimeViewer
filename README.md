@@ -2,11 +2,11 @@
 
 A React and TypeScript prayer-time display for a mosque screen, with configurable adhan/iqamah times, a next-prayer countdown, announcements, account-synced settings and a draft Urdu interface.
 
-**[Try the synthetic guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/demo)** · [Mosque setup guide](docs/SETUP-GUIDE.md) · [Send feedback](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml) · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaztimeviewer.zumarzehgeer.workers.dev) · [Code tour](#code-tour)
+**[Try the guest demo](https://nimaaztimeviewer.zumarzehgeer.workers.dev/demo)** · [Mosque setup guide](docs/SETUP-GUIDE.md) · [Send feedback](https://github.com/zumarzehgeer/nimaazTimeViewer/issues/new?template=feedback.yml) · [Local guest setup](#try-the-guest-demo-locally) · [Account application](https://nimaaztimeviewer.zumarzehgeer.workers.dev) · [Code tour](#code-tour)
 
-The guest demo uses synthetic prayer times and an example clock. It needs no account, Firebase configuration or prayer-provider connection. Switch between sample days, such as a Friday, Ramadan and Eid; try the theme toggle or change the sample display name and iqamah offset. Changes remain in memory and reset on reload. The account application still requires sign-in.
+The guest demo uses sample prayer times, a sample clock and a sample hadith. It needs no account, Firebase configuration or prayer-provider connection. Switch between sample days, such as a Friday, Ramadan, Eid and the adhan alert; try the theme toggle or change the sample display name and iqamah offset. Changes remain in memory and reset on reload. The account application still requires sign-in.
 
-Guest mode and the account application are available from the same Cloudflare Workers deployment. The guest URL above opens synthetic data without an account; Account sign-in opens the separate authenticated flow. The implementation and its validation are merged into the default branch.
+Guest mode and the account application are available from the same Cloudflare Workers deployment. The guest URL above opens sample data without an account; Account sign-in opens the separate authenticated flow. The implementation and its validation are merged into the default branch.
 
 ![Nimaaz guest demo on desktop](docs/images/nimaaz-guest-desktop.png)
 
@@ -204,7 +204,7 @@ Remaining one-minute differences come from rounding and the two libraries' astro
 ## Current limitations
 
 - The app has not reached version 1.0. The [version 1.0 checklist](docs/RELEASE-V1.md) lists what is still unproven, and the [changelog](CHANGELOG.md) what has changed.
-- Guest mode uses synthetic data and omits cloud synchronization and live optional content; account mode remains gated by authentication.
+- Guest mode uses sample data, including a fixed sample hadith, and omits cloud synchronization and live optional content; account mode remains gated by authentication.
 - Firestore rules and local emulator tests are versioned. Merging code does not publish them: see [docs/SECURITY-SETUP.md](docs/SECURITY-SETUP.md).
 - Without a mosque time zone in Settings, the clock and countdown use the screen's own time zone. Set it (Settings → General → Location) when they may differ.
 - Offline fallback can reuse stale calendar data, including previous-year data when available. Treat this as approximate fallback behavior and confirm schedules against local mosque guidance.

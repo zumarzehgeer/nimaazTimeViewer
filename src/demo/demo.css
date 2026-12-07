@@ -1,5 +1,4 @@
-/* Above the adhan sample's full-screen message, so another sample day can still be chosen. */
-.demo-controls { position:relative; z-index:50; display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1rem 1.5rem; background:var(--nt-surface); color:var(--nt-text); border-bottom:2px solid var(--nt-teal); }
+.demo-controls { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1rem 1.5rem; background:var(--nt-surface); color:var(--nt-text); border-bottom:2px solid var(--nt-teal); }
 .demo-controls h1 { font-size:var(--nt-text-lg); font-weight:800; color:var(--nt-heritage); }
 .demo-controls p { font-size:var(--nt-text-sm); max-width:72ch; line-height:1.6; }
 /* Nastaliq's tall words need more room between lines. */
@@ -15,6 +14,8 @@ html[lang='ur'] .demo-controls p { line-height:2.2; }
 .demo-settings p { margin:.5rem 0 1rem; font-size:var(--nt-text-sm); }
 .demo-settings label { display:grid; gap:.35rem; margin:1rem 0; font-size:var(--nt-text-sm); font-weight:700; }
 .demo-settings-actions { display:flex; justify-content:flex-end; gap:.75rem; margin-top:1.5rem; }
+/* The adhan sample's message covers the screen below the header in view (set by DemoApp), not the header. */
+.guest-demo [data-prayer-alert] { top:var(--demo-header-bottom, 0px); overflow-y:auto; }
 /* The header and the sample screen share the window, so the screen buttons are in view without scrolling.
    Shorter windows are left to scroll: the prayer times need the height more. */
 @media(min-width:1024px) and (min-height:600px) {
