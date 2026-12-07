@@ -155,7 +155,8 @@ export default function App() {
       {inSetup && (
         <SetupWizard key={accountUid} again={runningAgain} onDone={() => setSetupAgain(null)} accountUid={accountUid} settings={settings} onSave={(next) => { setSettings(next); flushSettings(); }} themeMode={themeMode} onThemeModeChange={setThemeMode} />
       )}
-      {!waiting && !showSettings && !inSetup && <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} />}
+      {/* Kept while hidden, so an alert put away is not shown again when Settings closes. */}
+      <PrayerAlertScreen alert={prayerAlert(congregationalPrayers, now, settings.alerts)} hidden={Boolean(waiting) || showSettings || inSetup} />
       <AccountNotices>
         {saveFailed && <SaveFailedPrompt onDismiss={dismissSaveError} />}
         {privacyNotice.due && <PrivacyNoticePrompt onAcknowledge={privacyNotice.acknowledge} />}

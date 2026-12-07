@@ -40,6 +40,7 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 - The demo keeps a visitor's screen awake only in full screen.
 - Fixed: the adhan sample covered the demo controls, and putting the alert away was forgotten after opening Settings. The alert now starts below the demo header.
 - While the full-screen prayer alert shows, on the demo and on mosque screens, the buttons it covers can no longer be reached with Tab.
+- Fixed: on mosque screens, a prayer alert put away came back after Settings was opened and closed. An alert that begins while Settings is open now waits for it to close.
 - Fixed: the sample settings now close on a click outside, the iqamah offset field can be cleared to type a new number, and older `?demo=1` links with other options are passed on in older browsers too.
 
 ### Fixed after a further review of the whole application, 5 December 2026
