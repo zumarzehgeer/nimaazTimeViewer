@@ -45,7 +45,7 @@ What is left before 1.0 is listed in the [version 1.0 checklist](docs/RELEASE-V1
 ### Fixed after the review of all mosque-screen and demo changes, 7 December 2026
 - A prayer alert takes the focus when it is left nowhere, so a TV remote can put it away; the clock warning above it stays usable.
 - Typing in Settings or another dialog no longer brings up the screen buttons, and on touch screens a tap leaves no hover behind to keep them in view.
-- A hadith with more text below fades at its last line, so it reads as continuing rather than cut off. On a phone its text is larger.
+- A hadith with more text below fades at its last line, so it reads as continuing rather than cut off; in a short space the fade stays light, so the line is still readable. On a phone its text is larger.
 - Prayer cards are all the same height in Urdu, and a very long one-word mosque name wraps instead of running into the clock.
 - The hadith finds its text size in about 7 measurements instead of up to 26, for slower TV sticks.
 - In the demo, a drag between the backdrop and the sample settings no longer closes them, and the header says how to show the screen buttons on a computer.
