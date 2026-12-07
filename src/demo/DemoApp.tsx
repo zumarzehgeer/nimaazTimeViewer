@@ -116,7 +116,7 @@ export default function DemoApp() {
       isTomorrow={next.isTomorrow} hijri={hijri} nextHoliday={null} hadith={demoHadith} hadithLoading={false}
       hadithTransitioning={false} settings={settings} method={t(demoSchedule.method)} awakeOnlyInFullScreen
       onOpenSettings={() => setShowSettings(true)} isDark={isDark} onToggleTheme={() => setIsDark((value) => !value)} />
-    <PrayerAlertScreen alert={alert} />
+    <PrayerAlertScreen alert={alert} hidden={showSettings} />
     {showSettings && <SampleSettings settings={settings} onClose={() => setShowSettings(false)}
       onSave={(value) => { setSettings(value); setShowSettings(false) }} />}
   </div>

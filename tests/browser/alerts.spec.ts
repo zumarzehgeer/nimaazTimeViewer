@@ -26,4 +26,25 @@ test('the alert can be put away', async ({ page }) => {
   await page.getByRole('button', { name: 'Show prayer times', exact: true }).click()
   await page.clock.runFor(5 * 60_000)
   await expect(page.getByRole('region', { name: 'Prayer alert' })).toHaveCount(0)
+  // Opening and closing Settings does not bring it back.
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.clock.runFor(2_000)
+  await expect(page.getByRole('region', { name: 'Prayer alert' })).toHaveCount(0)
+})
+
+test('an alert that begins while Settings is open waits for it to close', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-04T09:00:00') })
+  await page.goto('/?demo=1')
+  await page.getByLabel('Sample day').selectOption('adhan')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.clock.runFor(10_000)
+  // Settings stays usable: nothing behind the alert-to-be is made unreachable.
+  const name = page.getByRole('dialog').getByLabel('Display name')
+  await name.fill('Typed during the adhan')
+  await expect(name).toHaveValue('Typed during the adhan')
+  await expect(page.getByRole('region', { name: 'Prayer alert' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('region', { name: 'Prayer alert' })).toBeVisible()
 })

@@ -15,13 +15,17 @@ function minutesSeconds(total: number) {
  * cannot be reached with Tab or a click meanwhile; an element beside it marked `data-not-covered`
  * (the demo's controls) stays usable.
  */
-export function PrayerAlertScreen({ alert }: { alert: PrayerAlert | null }) {
+export function PrayerAlertScreen({ alert, hidden = false }: {
+  alert: PrayerAlert | null
+  /** While Settings or setup is open: nothing shows, but an alert put away stays put away. */
+  hidden?: boolean
+}) {
   const [dismissed, setDismissed] = useState<string | null>(null)
   const section = useRef<HTMLElement>(null)
   const id = alert ? `${alert.prayer.key}@${alert.prayer.time}` : null
   // Forget a dismissal once its prayer has passed, so it applies again tomorrow.
   if (dismissed && dismissed !== id) setDismissed(null)
-  const shown = Boolean(alert) && dismissed !== id
+  const shown = Boolean(alert) && dismissed !== id && !hidden
   useEffect(() => {
     const covered = [...section.current?.parentElement?.children ?? []]
       .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== section.current && !element.inert && !element.hasAttribute('data-not-covered'))
