@@ -33,6 +33,43 @@ test('guest demo stays independent of Firebase, providers and existing browser d
   expect(errors).toEqual([])
 })
 
+test('the demo shows a sample hadith with its Arabic, on every sample day', async ({ page }) => {
+  await page.goto('/demo')
+  await expect(page.getByText('Sahih Bukhari · #6114')).toBeVisible()
+  await expect(page.getByText(/the strong is the one who controls himself while in anger/)).toBeVisible()
+  await expect(page.locator('p[lang="ar"]')).toContainText('لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ')
+  await page.getByLabel('Sample day').selectOption('eidEve')
+  await expect(page.getByText('Sahih Bukhari · #6114')).toBeVisible()
+})
+
+test('the sample settings close on a click outside, and the offset field can be cleared to type a new number', async ({ page }) => {
+  await page.goto('/demo')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  const offset = dialog.getByLabel('Dhuhr iqamah offset (minutes)')
+  await offset.fill('')
+  await expect(offset).toHaveValue('')
+  await offset.pressSequentially('7')
+  await expect(offset).toHaveValue('7')
+  // A click inside the dialog keeps it open; one on the backdrop closes it without applying.
+  await dialog.getByRole('heading').click()
+  await expect(dialog).toBeVisible()
+  await page.mouse.click(5, 5)
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByText('12:45 PM', { exact: true }).filter({ visible: true })).toBeVisible()
+})
+
+test('the demo controls stay usable over the adhan sample', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-04T09:00:00') })
+  await page.goto('/demo')
+  await page.getByLabel('Sample day').selectOption('adhan')
+  await page.clock.runFor(10_000)
+  const alert = page.getByRole('region', { name: 'Prayer alert' })
+  await expect(alert).toBeVisible()
+  await page.getByLabel('Sample day').selectOption('weekday')
+  await expect(alert).toHaveCount(0)
+})
+
 test('theme toggle and settings Escape work with keyboard access', async ({ page }) => {
   await page.goto('/?demo=1')
   await page.getByRole('button', { name: 'Switch to light theme', exact: true }).click()

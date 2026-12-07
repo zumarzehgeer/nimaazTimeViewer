@@ -33,7 +33,7 @@ export function demoAddress(url: URL): { isDemo: boolean; rewrite: string | null
   if (url.searchParams.get('demo') !== '1') return { isDemo: onPath, rewrite: null }
   const rest = new URLSearchParams(url.search)
   rest.delete('demo')
-  return { isDemo: true, rewrite: `${DEMO_URL}${rest.size ? `?${rest}` : ''}${url.hash}` }
+  return { isDemo: true, rewrite: `${DEMO_URL}${rest.toString() ? `?${rest}` : ''}${url.hash}` }
 }
 
 /** The legal page for a path such as /privacy, or null for any other path. */

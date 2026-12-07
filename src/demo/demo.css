@@ -1,33 +1,20 @@
-.demo-controls { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1rem 1.5rem; background:var(--nt-surface); color:var(--nt-text); border-bottom:2px solid var(--nt-teal); }
+/* Above the adhan sample's full-screen message, so another sample day can still be chosen. */
+.demo-controls { position:relative; z-index:50; display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1rem 1.5rem; background:var(--nt-surface); color:var(--nt-text); border-bottom:2px solid var(--nt-teal); }
 .demo-controls h1 { font-size:var(--nt-text-lg); font-weight:800; color:var(--nt-heritage); }
-.demo-controls p { font-size:var(--nt-text-sm); max-width:58ch; }
+.demo-controls p { font-size:var(--nt-text-sm); max-width:72ch; line-height:1.6; }
+/* Nastaliq's tall words need more room between lines. */
+html[lang='ur'] .demo-controls p { line-height:2.2; }
 .demo-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.8rem; font-size:var(--nt-text-sm); }
 .demo-actions label { display:flex; align-items:center; gap:.5rem; }
 .demo-actions select { width:auto; }
-.demo-settings { width:min(92vw,420px); border:1px solid var(--nt-line-strong); border-radius:var(--nt-radius-panel); padding:1.5rem; background:var(--nt-surface); color:var(--nt-text); }
+.demo-settings { width:min(92vw,420px); border:1px solid var(--nt-line-strong); border-radius:var(--nt-radius-panel); padding:0; background:var(--nt-surface); color:var(--nt-text); }
 .demo-settings::backdrop { background:rgb(0 0 0 / .6); }
+/* The form fills the dialog: a click on the dialog itself is outside the form, on the backdrop. */
+.demo-settings form { padding:1.5rem; }
 .demo-settings h2 { font-size:var(--nt-text-lg); font-weight:800; }
 .demo-settings p { margin:.5rem 0 1rem; font-size:var(--nt-text-sm); }
 .demo-settings label { display:grid; gap:.35rem; margin:1rem 0; font-size:var(--nt-text-sm); font-weight:700; }
 .demo-settings-actions { display:flex; justify-content:flex-end; gap:.75rem; margin-top:1.5rem; }
-.demo-info { padding:1.5rem; max-width:38rem; border:1px solid var(--nt-line); border-radius:var(--nt-radius-block); background:var(--nt-surface); }
-.demo-info h2 { color:var(--nt-heritage); font-size:var(--nt-screen-title); font-weight:800; margin-bottom:.75rem; }
-.demo-info p { line-height:1.7; font-size:var(--nt-text-sm); max-width:54ch; }
-.demo-info dl { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin:1.5rem 0; }
-.demo-info dt { color:var(--nt-iqamah); font-weight:800; margin-bottom:.3rem; }
-.demo-info dd { font-size:var(--nt-text-sm); line-height:1.6; }
-.demo-info .demo-info-note { font-size:var(--nt-text-xs); color:var(--nt-muted); }
-/* A card taller than the room left for it scrolls, and is tighter on a short screen. */
-.demo-info { max-height:100%; overflow-y:auto; }
-/* Beside the prayer times it stands on the background like the hadith: no box, centred in the room left. */
-@media(min-width:1024px), (min-width:800px) and (min-height:480px) and (orientation:landscape) {
-  .demo-info { height:100%; max-width:none; display:flex; flex-direction:column; text-align:center; background:transparent; border-color:transparent; }
-  .demo-info p { margin-left:auto; margin-right:auto; }
-  .demo-info > * { flex-shrink:0; }
-  .demo-info > :first-child { margin-top:auto; }
-  .demo-info > :last-child { margin-bottom:auto; }
-}
-@media(max-height:800px) { .demo-info { padding:1rem 1.25rem; } .demo-info h2 { margin-bottom:.35rem; } .demo-info p,.demo-info dd { line-height:1.5; } .demo-info dl { margin:.75rem 0; } }
 /* The header and the sample screen share the window, so the screen buttons are in view without scrolling.
    Shorter windows are left to scroll: the prayer times need the height more. */
 @media(min-width:1024px) and (min-height:600px) {
